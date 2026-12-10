@@ -1,0 +1,83 @@
+.rv-matrix {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--r-xl);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.rv-cell {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--l0);
+  border: 1px solid var(--line);
+}
+.rv-missing {
+  border: 1.5px dashed var(--line-focus);
+  color: var(--text-3);
+  font-size: 26px;
+  font-weight: 300;
+}
+.rv-missing.filled {
+  border-style: solid;
+  border-color: var(--sage);
+  animation: pop var(--t-slow) var(--ease) both;
+}
+.rv-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+}
+.rv-opt {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 14px;
+  background: var(--l1);
+  border: 1px solid var(--line);
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease),
+    opacity var(--t) var(--ease);
+}
+.rv-opt:hover {
+  background: var(--l2);
+  border-color: var(--line-focus);
+}
+.rv-opt:active {
+  transform: scale(0.96);
+}
+.rv-opt.bad {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  opacity: 0.55;
+  animation: shake 180ms var(--ease);
+}
+.rv-opt.good {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+.rv-key {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font-size: 10px;
+  color: var(--text-3);
+  font-weight: 600;
+}
+.rv-hints {
+  width: 100%;
+  max-width: 420px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: var(--amber-soft);
+  border: 1px solid rgba(194, 149, 83, 0.3);
+}

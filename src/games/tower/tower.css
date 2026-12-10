@@ -1,0 +1,25 @@
+.tw-goal {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 6px;
+  border-radius: var(--r-lg);
+  background: var(--l1);
+  border: 1px dashed var(--line-focus);
+}
+.tw-main {
+  width: min(94vw, 460px);
+  padding: 16px 8px 6px;
+  border-radius: var(--r-xl);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: grid;
+  place-items: center;
+}
+.tw-board {
+  width: 100%;
+  height: auto;
+  user-select: none;
+  touch-action: manipulation;
+}

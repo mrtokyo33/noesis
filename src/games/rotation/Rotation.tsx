@@ -1,0 +1,209 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { generateRotation, matMul, mirror, renderFaces, type M3, type V3 } from './logic';
+import { eventTime, fmtMs, stampOnset, useKeyDown, useTimers } from '../common';
+import type { GameProps } from '../types';
+import type { ItemResponse } from '@/lib/psychometrics/irt';
+import { useT } from '@/lib/i18n';
+import { sfx, haptic } from '@/lib/audio';
+import { useNoesis } from '@/store/useNoesis';
+import { Kbd, Segments } from '@/components/ui';
+import { mean, slope } from '@/lib/psychometrics/normal';
+import './rotation.css';
+
+const MIN_DELIBERATE_MS = 400; // faster than this cannot include a mental rotation
+const PENALTY_MS = 1600;
+
+export function Polycube({
+  cubes,
+  transform,
+  px = 180,
+}: {
+  cubes: V3[];
+  transform: M3;
+  px?: number;
+}) {
+  const faces = useMemo(() => renderFaces(cubes, transform, 20), [cubes, transform]);
+  const xs = faces.flatMap((f) => f.points.map((p) => p[0]));
+  const ys = faces.flatMap((f) => f.points.map((p) => p[1]));
+  const pad = 8;
+  const minX = Math.min(...xs) - pad,
+    maxX = Math.max(...xs) + pad;
+  const minY = Math.min(...ys) - pad,
+    maxY = Math.max(...ys) + pad;
+  const span = Math.max(maxX - minX, maxY - minY);
+  const cx = (minX + maxX) / 2,
+    cy = (minY + maxY) / 2;
+  return (
+    <svg
+      viewBox={`${cx - span / 2} ${cy - span / 2} ${span} ${span}`}
+      width={px}
+      height={px}
+      aria-hidden="true"
+    >
+      {faces.map((f, i) => {
+        const s = f.shade;
+        const fill = `rgb(${Math.round(30 + 120 * s)}, ${Math.round(34 + 138 * s)}, ${Math.round(40 + 158 * s)})`;
+        return (
+          <polygon
+            key={i}
+            points={f.points.map((p) => p.join(',')).join(' ')}
+            fill={fill}
+            stroke="rgba(18,19,22,0.85)"
+            strokeWidth={1.1}
+            strokeLinejoin="round"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+export default function Rotation({ rng, variant, onComplete }: GameProps) {
+  const t = useT();
+  const haptics = useNoesis((s) => s.settings.haptics);
+  const dense = variant === 'dense';
+  const pairs = useMemo(
+    () => generateRotation(rng, dense ? 12 : 8, dense ? 10 : undefined),
+    [rng, dense],
+  );
+  const [i, setI] = useState(0);
+  const [locked, setLocked] = useState(false);
+  const [flash, setFlash] = useState<'good' | 'bad' | null>(null);
+  const onset = useRef(0);
+  const items = useRef<ItemResponse[]>([]);
+  const rts = useRef<{ rt: number; angle: number; ok: boolean }[]>([]);
+  const actions = useRef<string[]>([]);
+  const busy = useRef(false);
+  const later = useTimers();
+  const p = pairs[i];
+
+  const views = useMemo(() => {
+    if (!p) return null;
+    return {
+      left: { cubes: p.shape, transform: p.baseView },
+      right: {
+        cubes: p.mirrored ? mirror(p.shape) : p.shape,
+        transform: matMul(p.rotation, p.baseView),
+      },
+    };
+  }, [p]);
+
+  useEffect(() => {
+    busy.current = false;
+    stampOnset((ts) => (onset.current = ts));
+  }, [i]);
+
+  function respond(saysMirror: boolean, ts: number) {
+    if (!p || busy.current || locked) return;
+    busy.current = true;
+    const rt = ts - onset.current;
+    const correct = saysMirror === p.mirrored;
+    const deliberate = rt >= MIN_DELIBERATE_MS;
+    const ok = correct && deliberate;
+    items.current.push({ item: p.item, score: ok ? 1 : 0 });
+    rts.current.push({ rt, angle: p.angle, ok });
+    actions.current.push(`${i}:${saysMirror ? 'M' : 'S'}:${Math.round(rt)}`);
+    setFlash(ok ? 'good' : 'bad');
+    const next = () => {
+      setFlash(null);
+      setLocked(false);
+      if (i + 1 < pairs.length) setI(i + 1);
+      else finish();
+    };
+    if (ok) {
+      sfx.good();
+      later(next, 320);
+    } else {
+      sfx.bad();
+      if (haptics) haptic([20, 40, 20]);
+      setLocked(true); // severe time penalty for trial-and-error clicking
+      later(next, PENALTY_MS);
+    }
+  }
+
+  function finish() {
+    const good = rts.current.filter((r) => r.ok);
+    const accuracy = good.length / pairs.length;
+    const rate =
+      good.length >= 3
+        ? slope(
+            good.map((r) => r.angle),
+            good.map((r) => r.rt),
+          )
+        : NaN;
+    onComplete({
+      raw: {
+        reactionTimesMs: rts.current.map((r) => r.rt),
+        accuracyRatio: accuracy,
+        actionSequence: actions.current,
+        falseAlarms: rts.current.filter((r) => r.rt < MIN_DELIBERATE_MS).length,
+      },
+      items: items.current,
+      // Speed only counts once accuracy is clearly above the 50 % guessing floor.
+      measures: accuracy >= 0.75 ? { 'rotation.rt': mean(good.map((r) => r.rt)) } : {},
+      highlights: [
+        { label: 'hl.accuracy', value: `${good.length}/${pairs.length}` },
+        { label: 'hl.meanRt', value: fmtMs(mean(good.map((r) => r.rt))) },
+        {
+          label: 'hl.slope',
+          value: Number.isFinite(rate) && rate > 0 ? `${rate.toFixed(1)} ms/°` : '—',
+        },
+      ],
+    });
+  }
+
+  useKeyDown((e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'f' || k === 'arrowleft') respond(false, eventTime(e));
+    if (k === 'j' || k === 'arrowright') respond(true, eventTime(e));
+  });
+
+  if (!p || !views) return null;
+
+  return (
+    <div className="game-body">
+      <div className="game-hud">
+        <span className="chip num">{t('rot.pair', { i: i + 1, n: pairs.length })}</span>
+        <div style={{ width: 160 }}>
+          <Segments total={pairs.length} done={i} current={i} />
+        </div>
+        <span className="chip num">{p.angle}°</span>
+      </div>
+
+      <div
+        className={`rt-stage ${flash === 'good' ? 'flash-good' : flash === 'bad' ? 'flash-bad' : ''}`}
+        key={i}
+      >
+        <div className="rt-fig pop">
+          <Polycube {...views.left} />
+        </div>
+        <div className="rt-sep" />
+        <div className="rt-fig pop" style={{ animationDelay: '40ms' }}>
+          <Polycube {...views.right} />
+        </div>
+        {locked && <div className="rt-penalty">{t('rot.penalty')}</div>}
+      </div>
+
+      <div className="answer-row">
+        <button
+          type="button"
+          className="answer-btn"
+          disabled={locked}
+          onPointerDown={(e) => respond(false, eventTime(e))}
+        >
+          <span>{t('rot.same')}</span>
+          <Kbd>F</Kbd>
+        </button>
+        <button
+          type="button"
+          className="answer-btn"
+          disabled={locked}
+          onPointerDown={(e) => respond(true, eventTime(e))}
+        >
+          <span>{t('rot.mirror')}</span>
+          <Kbd>J</Kbd>
+        </button>
+      </div>
+    </div>
+  );
+}

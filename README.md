@@ -1,0 +1,72 @@
+# Noesis
+
+**A daily cognitive game built on psychometric research.** Three short games a day (3–5 min),
+identical for every player worldwide, scored by a real IRT engine and growing a personal
+Cognitive Graph — with streaks, XP, levels, Synapse points and unlockable variants.
+
+## The games
+
+| | Game | Construct (CHC) | Metric |
+|---|---|---|---|
+| G1 | Dual Echo — Dual N-Back | Working memory (Gwm) | d′ (log-linear) |
+| G2 | Matrix — procedural progressive matrices | Fluid reasoning (Gf) | 3PL θ + latency |
+| G3 | Switch — Stroop task-switching | Inhibition / flexibility | switch cost, inverse efficiency |
+| G4 | Rotation — Shepard–Metzler 3D | Visuospatial (Gv) | 3PL θ, ms/° |
+| G5 | Periphery — Schulte table | Speed (Gs) + attention | scan time |
+| G6 | Deduction — logic grid | Deductive reasoning | 3PL θ, contradictions |
+| G7 | Tower — Tower of London | Planning | ΔBFS excess moves |
+
+## Quick start
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # engine + generator tests (Vitest)
+npm run build      # typecheck + production PWA build → dist/
+```
+
+Optional sync server (Phase 2):
+
+```bash
+cd server && npm install && npm start          # in-memory store on :8787
+docker compose up                              # API + PostgreSQL + Redis
+# then set VITE_API_URL=http://localhost:8787 in .env.local
+```
+
+## Stack
+
+- **Client:** Vite + React 19 + TypeScript (strict), React Router, Zustand persisted to IndexedDB
+  (`idb-keyval`), installable offline PWA (`vite-plugin-pwa`), Inter variable font (self-hosted).
+- **Determinism:** Mulberry32 seeded by the UTC date (`src/lib/prng.ts`).
+- **Psychometrics:** `src/lib/psychometrics/` — 3PL IRT (D = 1.702), MAP θ, d′, norms → Z/T/percentile.
+  See [docs/PSYCHOMETRICS.md](docs/PSYCHOMETRICS.md).
+- **Identity:** guest-first; a non-extractable ECDSA P-256 device key is generated in IndexedDB on first
+  visit. Every session is stored as an immutable record hashed with SHA-256.
+- **Server:** Fastify (`server/`), signature + hash verification, biological-RT filter, grow-only merge,
+  PostgreSQL schema in `server/schema.sql`. OAuth/passkey/magic-link endpoints are stubs awaiting
+  provider credentials.
+
+## Project layout
+
+```
+src/
+  lib/            prng, date, i18n (pt-BR / en), audio, crypto, records, share, sync
+  lib/psychometrics/   irt, norms, scoring, sdt, normal (+ tests)
+  lib/game/       battery selection, profile/graph math, rewards
+  games/          one folder per game: logic.ts (pure, tested) + Component.tsx + css
+  components/     GameShell, CognitiveGraph, Icon (custom SVG set), Logo, ui
+  screens/        Home, Play, Results, Mind, Arena, ArenaPlay, Settings, Science
+  store/          Zustand store (IndexedDB)
+server/           sync API
+docs/             psychometric documentation
+```
+
+## Design rules (GDD §2)
+
+Palette L0 `#121316` / L1 `#1A1C20` / L2 `#24272D`; accents sage `#5E8A75`, amber `#C29553`,
+slate `#5B7B9A`, coral `#A65D57`. No pure black, no neon, **no emoji**: every icon is a custom
+monochrome SVG (1.5 px stroke, round caps). Motion: `cubic-bezier(0.16, 1, 0.3, 1)`, 150–220 ms.
+
+## Regenerating icons
+
+`npm i -D sharp && node scripts/generate-icons.mjs`

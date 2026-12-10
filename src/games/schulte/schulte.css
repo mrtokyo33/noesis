@@ -1,0 +1,81 @@
+.sc-grid {
+  position: relative;
+  width: min(90vw, 440px);
+  aspect-ratio: 1;
+  display: grid;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--r-xl);
+  background: var(--l1);
+  border: 1px solid var(--line);
+}
+.sc-cell {
+  border: 1px solid var(--line);
+  background: var(--l0);
+  border-radius: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: clamp(17px, 4.6vw, 24px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.sc-cell span {
+  display: inline-block;
+}
+.sc-cell:hover {
+  background: var(--l2);
+}
+.sc-cell.found {
+  color: var(--text-3);
+  background: transparent;
+}
+.sc-cell.bad {
+  background: var(--coral-soft);
+  border-color: var(--coral);
+}
+.sc-anchor {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid var(--slate);
+  pointer-events: none;
+  animation: anchor 2.4s ease-in-out infinite;
+}
+.sc-anchor::before,
+.sc-anchor::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  width: 1.5px;
+  height: 7px;
+  margin-left: -0.75px;
+  background: var(--slate);
+  border-radius: 2px;
+}
+.sc-anchor::before {
+  top: -4px;
+}
+.sc-anchor::after {
+  bottom: -4px;
+}
+@keyframes anchor {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+}

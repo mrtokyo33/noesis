@@ -1,0 +1,42 @@
+.rt-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(94vw, 520px);
+  padding: 18px 10px;
+  border-radius: var(--r-xl);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.rt-fig {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.rt-fig svg {
+  width: 100%;
+  height: auto;
+  max-width: 220px;
+}
+.rt-sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+}
+.rt-penalty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: rgba(18, 19, 22, 0.78);
+  color: #d89a94;
+  font-weight: 600;
+  font-size: 14px;
+  text-align: center;
+  padding: 20px;
+  animation: rise var(--t) var(--ease) both;
+}

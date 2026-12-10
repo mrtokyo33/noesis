@@ -1,0 +1,28 @@
+# Local stack for Phase 2/3: sync API + PostgreSQL + Redis (norm aggregation cache).
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: noesis
+      POSTGRES_PASSWORD: noesis
+      POSTGRES_DB: noesis
+    ports: ['5432:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+  redis:
+    image: redis:7-alpine
+    ports: ['6379:6379']
+  api:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm install --omit=dev && node src/index.ts"
+    environment:
+      PORT: 8787
+      DATABASE_URL: postgres://noesis:noesis@db:5432/noesis
+      CLIENT_ORIGIN: http://localhost:5173
+    ports: ['8787:8787']
+    volumes: ['./server:/app']
+    depends_on: [db]
+volumes:
+  pgdata:

@@ -1,0 +1,106 @@
+.cg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  overflow: visible;
+  user-select: none;
+}
+.cg-orbit {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.04);
+  stroke-width: 1;
+}
+.cg-edge {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.cg-edge.locked {
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-dasharray: 2 4;
+}
+.cg-edge.on,
+.cg-edge.consolidated {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+.cg-edge.training {
+  stroke: var(--slate);
+  stroke-dasharray: 4 6;
+  animation:
+    cg-flow 3s linear infinite,
+    pulse 3s ease-in-out infinite;
+}
+.cg-edge.mastery {
+  stroke: rgba(94, 138, 117, 0.7);
+}
+@keyframes cg-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.cg-node .cg-body {
+  stroke-width: 1.5;
+  transition: r var(--t-slow) var(--ease);
+}
+.cg-node.locked .cg-body {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-dasharray: 2 3;
+}
+.cg-node.training .cg-body {
+  stroke: var(--slate);
+  animation: pulse 3s ease-in-out infinite;
+}
+.cg-node.consolidated .cg-body {
+  stroke: rgba(242, 243, 245, 0.7);
+}
+.cg-node.mastery .cg-body {
+  stroke: #8fc0a8;
+}
+.cg-node:hover .cg-body {
+  stroke: var(--text);
+}
+.cg-mesh {
+  fill: none;
+  stroke: rgba(242, 243, 245, 0.22);
+  stroke-width: 1;
+}
+.cg-ring {
+  fill: none;
+  stroke: rgba(94, 138, 117, 0.6);
+  stroke-width: 1;
+}
+.cg-ring.faint {
+  stroke: rgba(94, 138, 117, 0.28);
+}
+.cg-sel {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  animation: spin 12s linear infinite;
+  transform-origin: center;
+}
+.cg-owned {
+  fill: var(--amber);
+}
+.cg-glyph {
+  color: var(--text);
+}
+.cg-glyph.locked {
+  color: var(--text-3);
+}
+.cg-core {
+  fill: var(--l1);
+  stroke: rgba(242, 243, 245, 0.6);
+  stroke-width: 1.5;
+}
+.cg-core.locked {
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-dasharray: 2 3;
+}
+.cg-core.sel {
+  stroke: var(--text);
+}
