@@ -26,6 +26,21 @@ export default function AuthCallback() {
     const fail = (code: string) =>
       navigate('/login', { replace: true, state: { error: errText(t, new ApiError(0, code)) } });
 
+    // Linking a provider from Edit profile: the session stays the same.
+    const linked = params.get('linked');
+    if (linked || params.get('link')) {
+      const error = params.get('error');
+      void refreshMe()
+        .catch(() => null)
+        .then(() =>
+          navigate(linked ? `/profile/edit?linked=${linked}` : '/profile/edit', {
+            replace: true,
+            state: error ? { error: errText(t, new ApiError(0, error)) } : null,
+          }),
+        );
+      return;
+    }
+
     if (!token) {
       void fail(params.get('error') ?? 'oauth_failed');
       return;

@@ -3,10 +3,13 @@ import type { Pool } from 'pg';
 import { uniqueViolation } from './db.ts';
 import { meResponse } from './auth.ts';
 import {
+  ABOUT,
   ARENA_GAMES,
   ARENA_PLACEMENT,
   USER_COLS,
   UUID_RE,
+  cleanBio,
+  unexpectedKey,
   cleanText,
   currentUser,
   profileUser,
@@ -21,7 +24,8 @@ import {
 type Relation = 'self' | 'none' | 'friends' | 'outgoing' | 'incoming';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const AVATAR_MAX = 512 * 1024;
+/** Uploaded avatars are 256×256 WebP/JPEG made in the browser (~20–40 KB); 100 KB is a hard cap. */
+const AVATAR_MAX = 100 * 1024;
 
 /** Accepts only real JPEG / PNG / WebP bytes (checked by magic number, not by the claimed type). */
 function sniffImage(buf: Buffer): string | null {
@@ -75,6 +79,10 @@ export function registerSocial(app: FastifyInstance, pool: Pool | null) {
     const me = await requireUser(req);
     if (!me) return sendError(reply, 401, 'unauthorized');
     const b = (req.body ?? {}) as Record<string, unknown>;
+    if (unexpectedKey(req.body, ['username', 'displayName', 'bio', 'about']))
+      return sendError(reply, 400, 'unexpected_field');
+    if (unexpectedKey(b.about, ['gender', 'ageRange', 'occupation', 'goal', 'cognitive']))
+      return sendError(reply, 400, 'unexpected_field');
     const sets: string[] = [];
     const vals: unknown[] = [];
     if (b.username !== undefined) {
@@ -90,8 +98,44 @@ export function registerSocial(app: FastifyInstance, pool: Pool | null) {
       sets.push(`display_name = $${vals.length}`);
     }
     if (b.bio !== undefined) {
-      vals.push(cleanText(b.bio, 160));
+      vals.push(cleanBio(b.bio));
       sets.push(`bio = $${vals.length}`);
+    }
+    // Optional "about me" answers: an allowed value, or null to clear ("prefer not to say").
+    const about = (b.about ?? {}) as Record<string, unknown>;
+    const pick = (key: keyof typeof ABOUT, col: string) => {
+      if (!(key in about)) return true;
+      const v = about[key];
+      if (v !== null && !(typeof v === 'string' && ABOUT[key].has(v))) return false;
+      vals.push(v);
+      sets.push(`${col} = $${vals.length}`);
+      return true;
+    };
+    if (
+      !pick('gender', 'gender') ||
+      !pick('ageRange', 'age_range') ||
+      !pick('occupation', 'occupation') ||
+      !pick('goal', 'goal')
+    )
+      return sendError(reply, 400, 'invalid_about');
+    if ('cognitive' in about) {
+      // Each quiz part may be skipped (null); a result with every part skipped is stored as null.
+      const c = about.cognitive as Record<string, unknown> | null;
+      if (c !== null && (typeof c !== 'object' || unexpectedKey(c, ['chrono', 'nfc', 'sleep'])))
+        return sendError(reply, 400, 'invalid_about');
+      const chrono = c?.chrono ?? null;
+      const nfc = c?.nfc ?? null;
+      const sleep = c?.sleep ?? null;
+      const okChrono = chrono === null || (Number.isInteger(chrono) && (chrono as number) >= 4 && (chrono as number) <= 25);
+      const okNfc = nfc === null || (typeof nfc === 'number' && nfc >= 1 && nfc <= 5);
+      const okSleep = sleep === null || (typeof sleep === 'string' && ABOUT.sleep.has(sleep));
+      if (!okChrono || !okNfc || !okSleep) return sendError(reply, 400, 'invalid_about');
+      vals.push(
+        chrono === null && nfc === null && sleep === null
+          ? null
+          : JSON.stringify({ chrono, nfc: nfc === null ? null : Math.round((nfc as number) * 100) / 100, sleep }),
+      );
+      sets.push(`cognitive = $${vals.length}`);
     }
     if (sets.length) {
       vals.push(me.id);
@@ -105,7 +149,8 @@ export function registerSocial(app: FastifyInstance, pool: Pool | null) {
     return meResponse(pool, (await userById(pool, me.id))!);
   });
 
-  app.put('/api/v1/me/avatar', async (req, reply) => {
+  // Base64 of a 100 KB image is ~137 KB: the body limit sits just above that.
+  app.put('/api/v1/me/avatar', { bodyLimit: 160 * 1024 }, async (req, reply) => {
     const me = await requireUser(req);
     if (!me) return sendError(reply, 401, 'unauthorized');
     if (rateLimited(`avatar:${me.id}`, 20, 60 * 60_000)) return sendError(reply, 429, 'rate_limited');
@@ -117,8 +162,13 @@ export function registerSocial(app: FastifyInstance, pool: Pool | null) {
     if (!mime) return sendError(reply, 400, 'invalid_image');
     if (buf.length > AVATAR_MAX) return sendError(reply, 413, 'image_too_large');
     await pool.query(
-      'UPDATE users SET avatar = $1, avatar_mime = $2, avatar_version = avatar_version + 1 WHERE id = $3',
-      [buf, mime, me.id],
+      `INSERT INTO avatars (user_id, data, mime) VALUES ($1,$2,$3)
+       ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, mime = EXCLUDED.mime, updated_at = now()`,
+      [me.id, buf, mime],
+    );
+    await pool.query(
+      'UPDATE users SET has_avatar = true, avatar_version = avatar_version + 1 WHERE id = $1',
+      [me.id],
     );
     return meResponse(pool, (await userById(pool, me.id))!);
   });
@@ -126,8 +176,9 @@ export function registerSocial(app: FastifyInstance, pool: Pool | null) {
   app.delete('/api/v1/me/avatar', async (req, reply) => {
     const me = await requireUser(req);
     if (!me) return sendError(reply, 401, 'unauthorized');
+    await pool.query('DELETE FROM avatars WHERE user_id = $1', [me.id]);
     await pool.query(
-      'UPDATE users SET avatar = NULL, avatar_mime = NULL, avatar_url = NULL, avatar_version = avatar_version + 1 WHERE id = $1',
+      'UPDATE users SET has_avatar = false, avatar_url = NULL, avatar_version = avatar_version + 1 WHERE id = $1',
       [me.id],
     );
     return meResponse(pool, (await userById(pool, me.id))!);
@@ -144,18 +195,20 @@ export function registerSocial(app: FastifyInstance, pool: Pool | null) {
   app.get('/api/v1/avatars/:id', async (req, reply) => {
     const { id } = req.params as { id: string };
     if (!UUID_RE.test(id)) return sendError(reply, 404, 'not_found');
-    const { rows } = await pool.query<{ avatar: Buffer | null; avatar_mime: string | null }>(
-      'SELECT avatar, avatar_mime FROM users WHERE id = $1',
+    const { rows } = await pool.query<{ data: Buffer; mime: string }>(
+      'SELECT data, mime FROM avatars WHERE user_id = $1',
       [id],
     );
     const r = rows[0];
-    if (!r?.avatar || !r.avatar_mime) return sendError(reply, 404, 'not_found');
+    if (!r) return sendError(reply, 404, 'not_found');
+    // URLs carry ?v=<version>, so a new upload is a new URL and this can be cached for good.
     return reply
-      .header('Content-Type', r.avatar_mime)
+      .header('Content-Type', r.mime)
+      .header('Content-Security-Policy', "default-src 'none'; sandbox")
       .header('Cache-Control', 'public, max-age=31536000, immutable')
       .header('X-Content-Type-Options', 'nosniff')
       .header('Cross-Origin-Resource-Policy', 'cross-origin')
-      .send(r.avatar);
+      .send(r.data);
   });
 
   // ── Public profiles & search ─────────────────────────────────────────

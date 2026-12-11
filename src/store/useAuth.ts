@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import type { About } from '@/lib/aboutMe';
 
 export interface PublicUser {
   id: string;
@@ -21,6 +22,8 @@ export interface Me extends PublicUser {
   hasPassword: boolean;
   providers: string[];
   incomingRequests: number;
+  /** Optional profile answers and quiz result (older servers omit it). */
+  about?: About;
 }
 
 interface AuthState {

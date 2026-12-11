@@ -1,0 +1,101 @@
+/* ── Photo editor (ImageCropper) ──────────────────────────────────────── */
+.crop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 11, 13, 0.72);
+  backdrop-filter: blur(6px);
+}
+.crop-dialog {
+  width: min(100%, 380px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--l1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+.crop-stage {
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--l0);
+}
+.crop-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+.crop-canvas:active {
+  cursor: grabbing;
+}
+.crop-canvas:focus-visible + .crop-mask {
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+/* Dims everything outside the circle the avatar will show. */
+.crop-mask {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, transparent 99.2%, rgba(10, 11, 13, 0.62) 100%);
+}
+.crop-mask::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
+.crop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--t) var(--ease);
+  background:
+    linear-gradient(90deg, transparent 33%, rgba(255, 255, 255, 0.18) 33.3%, transparent 33.6%),
+    linear-gradient(90deg, transparent 66.4%, rgba(255, 255, 255, 0.18) 66.7%, transparent 67%),
+    linear-gradient(transparent 33%, rgba(255, 255, 255, 0.18) 33.3%, transparent 33.6%),
+    linear-gradient(transparent 66.4%, rgba(255, 255, 255, 0.18) 66.7%, transparent 67%);
+  border-radius: 50%;
+}
+.crop-stage:active .crop-grid {
+  opacity: 1;
+}
+.crop-tabs {
+  align-self: center;
+}
+.crop-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.crop-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.crop-slider input[type='range'] {
+  width: 100%;
+  accent-color: var(--slate);
+  cursor: pointer;
+}

@@ -17,6 +17,7 @@ import Auth from './screens/Auth';
 import AuthCallback from './screens/AuthCallback';
 import Profile, { MyProfile } from './screens/Profile';
 import EditProfile from './screens/EditProfile';
+import CognitiveQuiz from './screens/CognitiveQuiz';
 import Friends from './screens/Friends';
 import Ranking from './screens/Ranking';
 import Streak from './screens/Streak';
@@ -119,6 +120,7 @@ export default function App() {
           <Route path="friends" element={<Friends />} />
           <Route path="profile" element={<MyProfile />} />
           <Route path="profile/edit" element={<EditProfile />} />
+          <Route path="profile/quiz" element={<CognitiveQuiz />} />
           <Route path="u/:username" element={<Profile />} />
           <Route path="*" element={<Home />} />
         </Route>

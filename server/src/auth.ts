@@ -10,7 +10,10 @@ import {
   hashToken,
   profileUser,
   rateLimited,
+  revokeOtherSessions,
+  safeImageUrl,
   sendError,
+  unexpectedKey,
   uniqueUsername,
   userById,
   validEmail,
@@ -174,7 +177,16 @@ async function upsertOAuthUser(
 
   const email = prof.email && prof.emailVerified ? prof.email.toLowerCase() : null;
   if (email) {
-    const byEmail = await pool.query<{ id: string }>('SELECT id FROM users WHERE lower(email) = $1', [email]);
+    // Auto-link only into an account whose email was itself verified by a provider. A password
+    // sign-up never proves it owns its email, so linking into it would let a stranger who
+    // registered someone else's address take over that person's Google/GitHub login.
+    const byEmail = await pool.query<{ id: string }>(
+      'SELECT id FROM users WHERE lower(email) = $1 AND email_verified',
+      [email],
+    );
+    // The verified owner wins the address: an unverified holder keeps its account, minus the email.
+    if (!byEmail.rows[0])
+      await pool.query('UPDATE users SET email = NULL WHERE lower(email) = $1 AND NOT email_verified', [email]);
     if (byEmail.rows[0]) {
       await pool.query(
         'INSERT INTO identities (provider, subject, user_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',
@@ -189,8 +201,9 @@ async function upsertOAuthUser(
     const display = cleanText(prof.name ?? prof.login ?? username, 40) || username;
     try {
       const { rows } = await pool.query<{ id: string }>(
-        `INSERT INTO users (username, display_name, email, avatar_url) VALUES ($1,$2,$3,$4) RETURNING id`,
-        [username, display, email, prof.picture],
+        `INSERT INTO users (username, display_name, email, email_verified, avatar_url)
+         VALUES ($1,$2,$3,$4,$5) RETURNING id`,
+        [username, display, email, email !== null, safeImageUrl(prof.picture)],
       );
       const id = rows[0]!.id;
       await pool.query('INSERT INTO identities (provider, subject, user_id) VALUES ($1,$2,$3)', [
@@ -249,17 +262,20 @@ export function registerAuth(app: FastifyInstance, { pool, publicUrl, allowedOri
   app.post('/api/v1/auth/signup', async (req, reply) => {
     if (limitAuth(req.ip)) return sendError(reply, 429, 'rate_limited');
     const b = (req.body ?? {}) as Record<string, unknown>;
+    if (unexpectedKey(req.body, ['email', 'username', 'password', 'displayName']))
+      return sendError(reply, 400, 'unexpected_field');
     const email = cleanText(b.email, 254).toLowerCase();
     const username = cleanText(b.username, 40).toLowerCase();
     const password = typeof b.password === 'string' ? b.password : '';
     const displayName = cleanText(b.displayName, 40) || username;
-    if (!validEmail(email)) return sendError(reply, 400, 'invalid_email');
+    // Email is optional: a username + password is enough to own an account.
+    if (email && !validEmail(email)) return sendError(reply, 400, 'invalid_email');
     if (!validUsername(username)) return sendError(reply, 400, 'invalid_username');
     if (password.length < 8 || password.length > 200) return sendError(reply, 400, 'weak_password');
     try {
       const { rows } = await pool.query<{ id: string }>(
         `INSERT INTO users (username, display_name, email, password_hash) VALUES ($1,$2,$3,$4) RETURNING id`,
-        [username, displayName, email, await hashPassword(password)],
+        [username, displayName, email || null, await hashPassword(password)],
       );
       const user = (await userById(pool, rows[0]!.id))!;
       return { token: await createSession(pool, user.id), user: await meResponse(pool, user) };
@@ -274,6 +290,7 @@ export function registerAuth(app: FastifyInstance, { pool, publicUrl, allowedOri
   app.post('/api/v1/auth/login', async (req, reply) => {
     if (limitAuth(req.ip)) return sendError(reply, 429, 'rate_limited');
     const b = (req.body ?? {}) as Record<string, unknown>;
+    if (unexpectedKey(req.body, ['identifier', 'password'])) return sendError(reply, 400, 'unexpected_field');
     const identifier = cleanText(b.identifier, 254).toLowerCase().replace(/^@/, '');
     const password = typeof b.password === 'string' ? b.password : '';
     if (!identifier || !password) return sendError(reply, 400, 'invalid_credentials');
@@ -314,20 +331,17 @@ export function registerAuth(app: FastifyInstance, { pool, publicUrl, allowedOri
   };
   const redirectUri = (provider: string) => `${publicUrl}/api/v1/auth/oauth/${provider}/callback`;
 
-  app.get('/api/v1/auth/oauth/:provider/start', async (req, reply) => {
-    const { provider } = req.params as { provider: string };
-    const q = req.query as { return?: string };
-    const returnTo = q.return && isAllowedReturn(q.return) ? q.return : `${allowedOrigins[0]}/auth/callback`;
-    const p = PROVIDERS[provider];
-    if (!enabled(p)) return reply.redirect(`${returnTo}#error=provider_unavailable`);
-    if (rateLimited(`oauth:${req.ip}`, 30, 10 * 60_000)) return reply.redirect(`${returnTo}#error=rate_limited`);
+  const returnFor = (raw: unknown) =>
+    typeof raw === 'string' && isAllowedReturn(raw) ? raw : `${allowedOrigins[0]}/auth/callback`;
+
+  /** Stores a one-time state and builds the provider's consent URL. */
+  async function authorizeUrl(provider: string, p: Provider, returnTo: string, linkUserId: string | null) {
     const state = randomBytes(24).toString('base64url');
-    await pool.query("DELETE FROM oauth_states WHERE created_at < now() - interval '1 hour'");
-    await pool.query('INSERT INTO oauth_states (state, provider, return_to) VALUES ($1,$2,$3)', [
-      state,
-      provider,
-      returnTo,
-    ]);
+    await pool!.query("DELETE FROM oauth_states WHERE created_at < now() - interval '1 hour'");
+    await pool!.query(
+      'INSERT INTO oauth_states (state, provider, return_to, link_user_id) VALUES ($1,$2,$3,$4)',
+      [state, provider, returnTo, linkUserId],
+    );
     const url = new URL(p.authorizeUrl);
     url.searchParams.set('client_id', p.clientId ?? '');
     url.searchParams.set('redirect_uri', redirectUri(provider));
@@ -335,32 +349,123 @@ export function registerAuth(app: FastifyInstance, { pool, publicUrl, allowedOri
     url.searchParams.set('scope', p.scope);
     url.searchParams.set('state', state);
     for (const [k, v] of Object.entries(p.extra ?? {})) url.searchParams.set(k, v);
-    return reply.redirect(url.toString());
+    return url.toString();
+  }
+
+  app.get('/api/v1/auth/oauth/:provider/start', async (req, reply) => {
+    const { provider } = req.params as { provider: string };
+    const returnTo = returnFor((req.query as { return?: string }).return);
+    const p = PROVIDERS[provider];
+    if (!enabled(p)) return reply.redirect(`${returnTo}#error=provider_unavailable`);
+    if (rateLimited(`oauth:${req.ip}`, 30, 10 * 60_000)) return reply.redirect(`${returnTo}#error=rate_limited`);
+    return reply.redirect(await authorizeUrl(provider, p, returnTo, null));
+  });
+
+  // Link another provider to the signed-in account. POST so the bearer token never sits in a URL.
+  app.post('/api/v1/auth/oauth/:provider/link', async (req, reply) => {
+    const me = await currentUser(pool, req);
+    if (!me) return sendError(reply, 401, 'unauthorized');
+    const { provider } = req.params as { provider: string };
+    const p = PROVIDERS[provider];
+    if (!enabled(p)) return sendError(reply, 400, 'provider_unavailable');
+    if (rateLimited(`oauth:${req.ip}`, 30, 10 * 60_000)) return sendError(reply, 429, 'rate_limited');
+    if (unexpectedKey(req.body, ['return'])) return sendError(reply, 400, 'unexpected_field');
+    const returnTo = returnFor((req.body as { return?: unknown } | null)?.return);
+    return { url: await authorizeUrl(provider, p, returnTo, me.id) };
+  });
+
+  app.delete('/api/v1/auth/identities/:provider', async (req, reply) => {
+    const me = await currentUser(pool, req);
+    if (!me) return sendError(reply, 401, 'unauthorized');
+    const { provider } = req.params as { provider: string };
+    const { rows } = await pool.query<{ provider: string }>('SELECT provider FROM identities WHERE user_id = $1', [
+      me.id,
+    ]);
+    // Never leave an account with no way to sign in.
+    const others = rows.filter((r) => r.provider !== provider).length;
+    if (!me.has_password && others === 0) return sendError(reply, 409, 'last_login_method');
+    await pool.query('DELETE FROM identities WHERE user_id = $1 AND provider = $2', [me.id, provider]);
+    return meResponse(pool, me);
+  });
+
+  // Create a password (OAuth-only accounts) or change it (current password required).
+  app.put('/api/v1/auth/password', async (req, reply) => {
+    const me = await currentUser(pool, req);
+    if (!me) return sendError(reply, 401, 'unauthorized');
+    if (rateLimited(`pw:${me.id}`, 10, 10 * 60_000)) return sendError(reply, 429, 'rate_limited');
+    const b = (req.body ?? {}) as Record<string, unknown>;
+    if (unexpectedKey(req.body, ['password', 'current'])) return sendError(reply, 400, 'unexpected_field');
+    const password = typeof b.password === 'string' ? b.password : '';
+    const current = typeof b.current === 'string' ? b.current : '';
+    if (password.length < 8 || password.length > 200) return sendError(reply, 400, 'weak_password');
+    if (me.has_password) {
+      const { rows } = await pool.query<{ password_hash: string | null }>(
+        'SELECT password_hash FROM users WHERE id = $1',
+        [me.id],
+      );
+      if (!(await verifyPassword(current, rows[0]?.password_hash ?? null)))
+        return sendError(reply, 401, 'wrong_password');
+    }
+    await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [await hashPassword(password), me.id]);
+    // A new password signs out every other device.
+    await revokeOtherSessions(pool, me.id, bearer(req));
+    return meResponse(pool, (await userById(pool, me.id))!);
   });
 
   app.get('/api/v1/auth/oauth/:provider/callback', async (req, reply) => {
     const { provider } = req.params as { provider: string };
     const q = req.query as { code?: string; state?: string; error?: string };
-    const { rows } = await pool.query<{ return_to: string; provider: string }>(
+    const { rows } = await pool.query<{ return_to: string; provider: string; link_user_id: string | null }>(
       `DELETE FROM oauth_states WHERE state = $1 AND created_at > now() - interval '10 minutes'
-       RETURNING return_to, provider`,
+       RETURNING return_to, provider, link_user_id`,
       [q.state ?? ''],
     );
     const st = rows[0];
     const fallback = `${allowedOrigins[0]}/auth/callback`;
     if (!st || st.provider !== provider) return reply.redirect(`${fallback}#error=oauth_state`);
-    if (q.error || !q.code) return reply.redirect(`${st.return_to}#error=oauth_cancelled`);
+    const link = st.link_user_id ? '&link=1' : '';
+    if (q.error || !q.code) return reply.redirect(`${st.return_to}#error=oauth_cancelled${link}`);
     const p = PROVIDERS[provider];
-    if (!enabled(p)) return reply.redirect(`${st.return_to}#error=provider_unavailable`);
+    if (!enabled(p)) return reply.redirect(`${st.return_to}#error=provider_unavailable${link}`);
     try {
       const accessToken = await p.exchange(q.code, redirectUri(provider), p);
       const prof = await p.profile(accessToken);
+      if (st.link_user_id) {
+        const owner = await pool.query<{ user_id: string }>(
+          'SELECT user_id FROM identities WHERE provider = $1 AND subject = $2',
+          [provider, prof.subject],
+        );
+        const ownerId = owner.rows[0]?.user_id;
+        if (ownerId && ownerId !== st.link_user_id)
+          return reply.redirect(`${st.return_to}#error=identity_in_use${link}`);
+        // One account per provider: linking a new GitHub replaces the old one.
+        await pool.query('DELETE FROM identities WHERE user_id = $1 AND provider = $2 AND subject <> $3', [
+          st.link_user_id,
+          provider,
+          prof.subject,
+        ]);
+        await pool.query(
+          'INSERT INTO identities (provider, subject, user_id) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING',
+          [provider, prof.subject, st.link_user_id],
+        );
+        await pool.query(
+          'UPDATE users SET avatar_url = $1 WHERE id = $2 AND avatar_url IS NULL AND NOT has_avatar',
+          [safeImageUrl(prof.picture), st.link_user_id],
+        );
+        // The provider vouches for this address: the account's email is now verified.
+        if (prof.email && prof.emailVerified)
+          await pool.query('UPDATE users SET email_verified = true WHERE id = $1 AND lower(email) = $2', [
+            st.link_user_id,
+            prof.email.toLowerCase(),
+          ]);
+        return reply.redirect(`${st.return_to}#linked=${provider}`);
+      }
       const { userId, isNew } = await upsertOAuthUser(pool, provider, prof);
       const token = await createSession(pool, userId);
       return reply.redirect(`${st.return_to}#token=${encodeURIComponent(token)}${isNew ? '&new=1' : ''}`);
     } catch (e) {
       req.log.error(e, 'oauth callback failed');
-      return reply.redirect(`${st.return_to}#error=oauth_failed`);
+      return reply.redirect(`${st.return_to}#error=oauth_failed${link}`);
     }
   });
 

@@ -5,7 +5,8 @@ import { MemoryStore, createPgStore, type SessionRecord, type Store } from './st
 import { connectDb } from './db.ts';
 import { registerAuth } from './auth.ts';
 import { registerSocial } from './social.ts';
-import { ARENA_GAMES, BANNERS, FRAMES, currentUser } from './users.ts';
+import { ARENA_GAMES, BANNERS, FRAMES, currentUser, sweepExpired } from './users.ts';
+import { MAX_RECORDS_PER_SYNC, recordProblem, validPublicKey } from './validate.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
 /** Comma-separated list of front-end origins allowed to call the API. */
@@ -24,7 +25,12 @@ const MIN_RT_MS = 120;
 
 const pool = process.env.DATABASE_URL ? await connectDb(process.env.DATABASE_URL) : null;
 const store: Store = pool ? createPgStore(pool) : new MemoryStore();
-const app = Fastify({ logger: true, bodyLimit: 8 * 1024 * 1024, trustProxy: true });
+// Small default body limit; the two routes that carry more (sync, avatar) raise their own.
+const app = Fastify({ logger: true, bodyLimit: 256 * 1024, trustProxy: true });
+if (pool) {
+  // Expired sessions and stale OAuth states are swept every hour.
+  setInterval(() => void sweepExpired(pool).catch(() => undefined), 60 * 60_000).unref();
+}
 await app.register(cors, {
   origin: ORIGINS,
   credentials: true,
@@ -69,7 +75,7 @@ async function verifyDevice(
   }
 }
 
-app.post('/api/v1/sync/merge', async (req, reply) => {
+app.post('/api/v1/sync/merge', { bodyLimit: 4 * 1024 * 1024 }, async (req, reply) => {
   const body = req.body as {
     deviceId?: string;
     publicKey?: JsonWebKey;
@@ -89,10 +95,13 @@ app.post('/api/v1/sync/merge', async (req, reply) => {
   };
   const sig = req.headers['x-noesis-signature'];
   if (
-    !body?.deviceId ||
-    !body.publicKey ||
+    typeof body?.deviceId !== 'string' ||
+    body.deviceId.length > 100 ||
+    !validPublicKey(body.publicKey) ||
     !Array.isArray(body.records) ||
-    typeof sig !== 'string'
+    body.records.length > MAX_RECORDS_PER_SYNC ||
+    typeof sig !== 'string' ||
+    sig.length > 200
   ) {
     return reply.code(400).send({ error: 'bad request' });
   }
@@ -107,6 +116,13 @@ app.post('/api/v1/sync/merge', async (req, reply) => {
   const accepted: SessionRecord[] = [];
   const rejected: { sessionId: string; reason: string }[] = [];
   for (const r of body.records) {
+    // Shape and domain limits first: nothing malformed reaches the hash, the DB or the norms.
+    const problem = recordProblem(r);
+    if (problem) {
+      const id = (r as { sessionId?: unknown })?.sessionId;
+      rejected.push({ sessionId: typeof id === 'string' ? id.slice(0, 40) : '?', reason: problem });
+      continue;
+    }
     const { signature, ...rest } = r;
     if ((await sha256Hex(canonicalJson(rest))) !== signature) {
       rejected.push({ sessionId: r.sessionId, reason: 'hash mismatch' });

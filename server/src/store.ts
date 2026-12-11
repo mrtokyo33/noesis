@@ -87,8 +87,12 @@ export function createPgStore(pool: Pool): Store {
         }
         await client.query('COMMIT');
         const { rows } = await client.query(
-          `SELECT session_id, seed_date, game_id, raw_metrics, psychometrics, extract(epoch from client_ts)*1000 AS ts, signature
-           FROM session_records WHERE owner_id = $1 ORDER BY client_ts`,
+          // Newest 2000 records only: history never grows the response without bound.
+          `SELECT * FROM (
+             SELECT session_id, seed_date, game_id, raw_metrics, psychometrics,
+                    extract(epoch from client_ts)*1000 AS ts, signature, client_ts
+             FROM session_records WHERE owner_id = $1 ORDER BY client_ts DESC LIMIT 2000
+           ) recent ORDER BY client_ts`,
           [owner],
         );
         return rows.map((x) => ({

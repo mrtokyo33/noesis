@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { avatarSrc } from '@/lib/api';
 import { cosmeticClass } from '@/lib/game/shop';
+import './cosmetics.css';
 
 const TINTS = [
   ['#2c3f37', '#9cc4b0'],

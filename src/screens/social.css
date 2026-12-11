@@ -790,3 +790,501 @@ html:not(.reduce-motion) .profile-banner.bn-aurora {
     background-position: 100% 50%;
   }
 }
+
+/* ── Ways to sign in (Edit profile) ───────────────────────────────────── */
+.login-method {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+}
+.login-method-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.login-method-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.login-method-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.login-pw {
+  padding: 4px 2px 0;
+}
+
+/* ── Free banner colours (Edit profile) ───────────────────────────────── */
+.profile-banner.bn-ocean {
+  background:
+    radial-gradient(80% 160% at 85% 0%, rgba(110, 178, 210, 0.85), transparent 70%),
+    radial-gradient(70% 150% at 10% 10%, rgba(72, 108, 178, 0.8), transparent 70%), #1a2836;
+}
+.profile-banner.bn-rose {
+  background:
+    radial-gradient(80% 160% at 20% 0%, rgba(214, 138, 162, 0.85), transparent 70%),
+    radial-gradient(70% 150% at 90% 20%, rgba(150, 112, 186, 0.7), transparent 70%), #2c1e26;
+}
+.profile-banner.bn-sand {
+  background:
+    radial-gradient(80% 160% at 75% 0%, rgba(228, 190, 140, 0.85), transparent 70%),
+    radial-gradient(70% 150% at 15% 20%, rgba(204, 138, 104, 0.7), transparent 70%), #2c251c;
+}
+.profile-banner.bn-forest {
+  background:
+    radial-gradient(80% 160% at 30% 0%, rgba(92, 160, 120, 0.85), transparent 70%),
+    radial-gradient(70% 150% at 90% 20%, rgba(64, 126, 136, 0.75), transparent 70%), #18261f;
+}
+
+/* ── Edit profile: look card, banner picker, bio, about-me ─────────────── */
+.edit-look .profile-banner {
+  transition: background var(--t-slow) var(--ease);
+}
+.edit-look-body {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0 20px;
+  margin-top: -46px;
+}
+.edit-look-body .avatar-edit {
+  box-shadow: 0 0 0 4px var(--l1);
+}
+.edit-look-banners {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px 20px;
+}
+.banner-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.banner-dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-dim);
+  background: var(--l2);
+  overflow: hidden;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  transition:
+    transform var(--t) var(--ease),
+    box-shadow var(--t) var(--ease);
+}
+.banner-dot .profile-banner {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.banner-dot:hover {
+  transform: scale(1.06);
+}
+.banner-dot.on {
+  box-shadow:
+    0 0 0 2px var(--l1),
+    0 0 0 4px var(--text);
+}
+.banner-dot.more {
+  border-style: dashed;
+}
+.bio-box textarea {
+  min-height: 110px;
+  line-height: 1.55;
+  resize: none;
+}
+.bio-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.prompt-chip {
+  cursor: pointer;
+  height: 28px;
+  font-size: 12px;
+  color: var(--text-2);
+  background: transparent;
+  border-style: dashed;
+  transition:
+    color var(--t) var(--ease),
+    border-color var(--t) var(--ease);
+}
+.prompt-chip:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--line-focus);
+}
+.prompt-chip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.about-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chip-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-picker button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--l2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+  transition:
+    background var(--t) var(--ease),
+    color var(--t) var(--ease),
+    border-color var(--t) var(--ease);
+}
+.chip-picker button:hover {
+  color: var(--text);
+}
+.chip-picker button.on {
+  background: var(--slate-soft);
+  border-color: rgba(91, 123, 154, 0.55);
+  color: #c4d5e6;
+}
+.chip-picker button.quiet {
+  background: transparent;
+  border-style: dashed;
+}
+.chip-picker button.quiet.on {
+  background: var(--l2);
+  border-style: solid;
+  border-color: var(--line-dim);
+  color: var(--text-2);
+}
+.save-bar.floating {
+  position: sticky;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 5;
+}
+.amber-text {
+  color: #ddb67c;
+}
+
+/* ── Cognitive profile (edit card, profile card) ──────────────────────── */
+.cog-summary,
+.about-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.profile-bio {
+  color: var(--text);
+  white-space: pre-wrap;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.cog-cta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+  border-style: dashed;
+  transition: border-color var(--t) var(--ease);
+}
+.cog-cta:hover {
+  border-color: var(--line-focus);
+}
+.cog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+.cog-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+}
+.cog-tile > svg {
+  color: var(--text-2);
+  margin-bottom: 4px;
+}
+
+/* ── Quiz (/profile/quiz) ─────────────────────────────────────────────── */
+.quiz {
+  max-width: 620px;
+  margin: 0 auto;
+  width: 100%;
+}
+.quiz-part {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.quiz-part:last-child {
+  border-bottom: 0;
+}
+.quiz-part .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.quiz-part-n {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--l2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.quiz-part-ref {
+  text-align: right;
+  max-width: 40%;
+}
+.quiz-progress {
+  display: flex;
+  gap: 4px;
+}
+.quiz-progress > span {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--l2);
+  overflow: hidden;
+}
+.quiz-progress > span > span {
+  display: block;
+  height: 100%;
+  background: var(--slate);
+  border-radius: inherit;
+  transition: width var(--t-slow) var(--ease);
+}
+.quiz-why {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r);
+  background: var(--slate-soft);
+  color: #c4d5e6;
+}
+.quiz-why > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.quiz-why p + p {
+  margin-top: 4px;
+}
+.quiz-q {
+  font-size: clamp(20px, 4.6vw, 24px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 16px;
+  text-align: left;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition:
+    background var(--t) var(--ease),
+    border-color var(--t) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.quiz-option:hover {
+  background: var(--l2);
+  border-color: var(--line-dim);
+}
+.quiz-option:active {
+  transform: scale(0.985);
+}
+.quiz-option.on {
+  background: var(--slate-soft);
+  border-color: rgba(91, 123, 154, 0.6);
+}
+.quiz-dot {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line-dim);
+  font-size: 12px;
+  color: var(--text-2);
+}
+.quiz-option.on .quiz-dot {
+  background: var(--slate);
+  border-color: var(--slate);
+  color: var(--text);
+}
+.result-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.result-row .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.scale-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+.scale-track {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--l2);
+}
+.scale-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-right: 2px solid var(--l1);
+}
+.scale-zone:nth-child(1) {
+  background: rgba(143, 127, 192, 0.35);
+  border-radius: 99px 0 0 99px;
+}
+.scale-zone:nth-child(2) {
+  background: rgba(91, 123, 154, 0.35);
+}
+.scale-zone:nth-child(3) {
+  background: rgba(194, 149, 83, 0.35);
+  border-right: 0;
+  border-radius: 0 99px 99px 0;
+}
+.scale-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-3);
+  border-radius: 2px;
+}
+.scale-value {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow:
+    0 0 0 4px var(--l1),
+    0 2px 10px rgba(0, 0, 0, 0.4);
+}
+html:not(.reduce-motion) .scale-value {
+  animation: pop var(--t-slow) var(--ease) both;
+}
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+}
+.quiz-sources summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.quiz-sources ul {
+  margin: 10px 0 8px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.quiz-pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition:
+    background var(--t) var(--ease),
+    border-color var(--t) var(--ease),
+    opacity var(--t) var(--ease);
+}
+.quiz-pick:not(.on) {
+  opacity: 0.6;
+}
+.quiz-pick.on {
+  border-color: rgba(91, 123, 154, 0.5);
+}
+.quiz-pick .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.quiz-check {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 1.5px solid var(--line-focus);
+  color: var(--text);
+  transition:
+    background var(--t) var(--ease),
+    border-color var(--t) var(--ease);
+}
+.quiz-pick.on .quiz-check {
+  background: var(--slate);
+  border-color: var(--slate);
+}
+.quiz-skip {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -12px;
+}
+.quiz-skip .btn {
+  color: var(--text-3);
+}

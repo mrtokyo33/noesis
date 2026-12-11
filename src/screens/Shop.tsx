@@ -5,7 +5,17 @@ import { useNoesis } from '@/store/useNoesis';
 import { useAuth } from '@/store/useAuth';
 import { levelFromXp } from '@/lib/game/profile';
 import { ARENA_DAILY_PS, TIER_UP_PS } from '@/lib/game/arena';
-import { COMING_SOON, COSMETICS, SHIELD, cosmeticClass, type Cosmetic } from '@/lib/game/shop';
+import {
+  COMING_SOON,
+  COSMETICS,
+  FOUNDER_UNTIL,
+  SHIELD,
+  cosmeticById,
+  cosmeticClass,
+  onSale,
+  type Cosmetic,
+} from '@/lib/game/shop';
+import { daysBetween, utcDateKey } from '@/lib/date';
 import { UNLOCKS, type Unlock } from '@/games/registry';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
@@ -18,6 +28,8 @@ import './screens.css';
 import './social.css';
 import './progress.css';
 import './guide.css';
+
+const FOUNDER_ID = 'frame:founder';
 
 const SECTIONS = ['visual', 'items', 'battery', 'arena', 'soon'] as const;
 
@@ -189,6 +201,64 @@ function UnlockRow({ u, onBought }: { u: Unlock; onBought: (ok: boolean, el: Ele
   );
 }
 
+/** Limited, featured above everything else while it is on sale (and kept for whoever owns it). */
+function FounderCard({ onBought }: { onBought: (ok: boolean, el: Element) => void }) {
+  const t = useT();
+  const me = useAuth((s) => s.me);
+  const ps = useNoesis((s) => s.ps);
+  const owned = useNoesis((s) => (s.cosmetics?.owned ?? []).includes(FOUNDER_ID));
+  const worn = useNoesis((s) => s.cosmetics?.frame === FOUNDER_ID);
+  const buy = useNoesis((s) => s.buyCosmetic);
+  const equip = useNoesis((s) => s.equip);
+  const c = cosmeticById(FOUNDER_ID);
+  const today = utcDateKey();
+  if (!c || (!owned && !onSale(c, today))) return null;
+  const left = Math.max(0, daysBetween(today, FOUNDER_UNTIL));
+  const [y, m, d] = FOUNDER_UNTIL.split('-');
+  const face = me ?? { username: 'noesis', displayName: t('shop.you') };
+  return (
+    <section className="card founder-card">
+      <div className="founder-stage">
+        <Avatar user={face} size={88} frame={FOUNDER_ID} />
+      </div>
+      <div className="founder-body">
+        <div className="founder-meta">
+          <span className="chip gold">
+            <Icon name="medal" size={14} />
+            {t('shop.founder.tag')}
+          </span>
+          {!owned && (
+            <span className="small muted">
+              {t('shop.founder.until', { date: `${d}/${m}/${y}` })} ·{' '}
+              {t('shop.founder.left', { n: left })}
+            </span>
+          )}
+        </div>
+        <h2>{t('cos.frame:founder')}</h2>
+        <p className="small muted">{t('shop.founder.desc')}</p>
+        <div>
+          {worn ? (
+            <button type="button" className="btn sm primary" onClick={() => equip('frame', null)}>
+              <Icon name="check" size={14} />
+              {t('shop.wearing')}
+            </button>
+          ) : owned ? (
+            <button type="button" className="btn sm" onClick={() => equip('frame', FOUNDER_ID)}>
+              {t('shop.wear')}
+            </button>
+          ) : (
+            <PriceButton
+              cost={c.cost}
+              disabled={ps < c.cost}
+              onBuy={(el) => onBought(buy(FOUNDER_ID), el)}
+            />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Shop() {
   const t = useT();
   const ps = useNoesis((s) => s.ps);
@@ -230,6 +300,8 @@ export default function Shop() {
           {t('shop.subtitle')}
         </p>
       </section>
+
+      <FounderCard onBought={bought} />
 
       <section className="card shop-balance">
         <div className="row" style={{ '--gap': '14px' } as React.CSSProperties}>
@@ -279,13 +351,13 @@ export default function Shop() {
       <Section id="visual" icon="palette" title={t('shop.sec.visual')} hint={t('shop.visualHint')}>
         <span className="eyebrow">{t('shop.frames')}</span>
         <div className="shop-grid">
-          {COSMETICS.filter((c) => c.slot === 'frame').map((c) => (
+          {COSMETICS.filter((c) => c.slot === 'frame' && !c.until).map((c) => (
             <CosmeticCard key={c.id} c={c} onBought={bought} />
           ))}
         </div>
         <span className="eyebrow">{t('shop.banners')}</span>
         <div className="shop-grid">
-          {COSMETICS.filter((c) => c.slot === 'banner').map((c) => (
+          {COSMETICS.filter((c) => c.slot === 'banner' && !c.free).map((c) => (
             <CosmeticCard key={c.id} c={c} onBought={bought} />
           ))}
         </div>

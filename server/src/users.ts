@@ -4,10 +4,11 @@ import type { Pool } from 'pg';
 
 /** Columns every user query selects (never the avatar bytes themselves). */
 export const USER_COLS = `u.id, u.username, u.display_name, u.email, u.bio, u.avatar_url,
-  u.avatar_version, (u.avatar IS NOT NULL) AS has_avatar, (u.password_hash IS NOT NULL) AS has_password,
+  u.avatar_version, u.has_avatar, (u.password_hash IS NOT NULL) AS has_password,
   u.xp, u.level, u.streak, u.best_streak, u.created_at, u.frame, u.banner,
   (u.streak_until IS NULL OR u.streak_until >= current_date) AS streak_alive,
-  u.streak_days, u.shield_days, u.arena`;
+  u.streak_days, u.shield_days, u.arena,
+  u.gender, u.age_range, u.occupation, u.goal, u.cognitive`;
 
 export interface UserRow {
   id: string;
@@ -30,18 +31,58 @@ export interface UserRow {
   streak_days: string[];
   shield_days: string[];
   arena: Record<string, { r: number; n: number }>;
+  gender: string | null;
+  age_range: string | null;
+  occupation: string | null;
+  goal: string | null;
+  cognitive: Cognitive | null;
+}
+
+/** Cognitive-profile quiz: rMEQ total (4–25), NCS-6 mean (1–5), sleep band; skipped parts are null. */
+export interface Cognitive {
+  chrono: number | null;
+  nfc: number | null;
+  sleep: string | null;
 }
 
 /** Shop cosmetics a profile may show (mirrors src/lib/game/shop.ts). */
-export const FRAMES = new Set(['frame:halo', 'frame:amber', 'frame:sage', 'frame:orbit', 'frame:neural']);
-export const BANNERS = new Set(['banner:dusk', 'banner:ember', 'banner:moss', 'banner:grid', 'banner:aurora']);
+export const FRAMES = new Set([
+  'frame:founder', 'frame:halo', 'frame:amber', 'frame:sage', 'frame:rose', 'frame:ocean', 'frame:prism',
+  'frame:orbit', 'frame:aurora', 'frame:laurel', 'frame:neural', 'frame:constellation',
+]);
+export const BANNERS = new Set([
+  'banner:ocean', 'banner:rose', 'banner:sand', 'banner:forest',
+  'banner:midnight', 'banner:dusk', 'banner:ember', 'banner:moss', 'banner:sunset', 'banner:glacier',
+  'banner:grid', 'banner:topo', 'banner:nebula', 'banner:aurora',
+]);
+/** Allowed answers for the optional profile fields (mirrors src/lib/aboutMe.ts). */
+export const ABOUT = {
+  gender: new Set(['woman', 'man', 'nonbinary', 'other']),
+  ageRange: new Set(['13-17', '18-24', '25-34', '35-44', '45-54', '55-64', '65+']),
+  occupation: new Set(['student', 'tech', 'health', 'education', 'science', 'arts', 'business', 'other']),
+  goal: new Set(['gwm', 'gf', 'att', 'gv', 'gs', 'all']),
+  sleep: new Set(['lt6', '6-7', '7-8', 'gt8']),
+};
+export const BIO_MAX = 600;
 export const ARENA_GAMES = new Set(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7']);
 /** Focused runs before an Arena rating is shown or ranked. */
 export const ARENA_PLACEMENT = 3;
 
 /** Relative URL (the client prefixes the API origin) or an external provider picture. */
 export function avatarOf(u: UserRow): string | null {
-  return u.has_avatar ? `/api/v1/avatars/${u.id}?v=${u.avatar_version}` : (u.avatar_url ?? null);
+  if (u.has_avatar) return `/api/v1/avatars/${u.id}?v=${u.avatar_version}`;
+  return safeImageUrl(u.avatar_url);
+}
+
+/** Only plain https URLs may be shown as pictures (no javascript:, data:, http: or quotes). */
+export const safeImageUrl = (url: unknown): string | null =>
+  typeof url === 'string' && url.length <= 2048 && /^https:\/\/[^\s"'<>\\]+$/.test(url) ? url : null;
+
+/** First key of `body` that is not in `allowed` (unexpected fields are rejected, not ignored). */
+export function unexpectedKey(body: unknown, allowed: readonly string[]): string | null {
+  if (body === null || body === undefined) return null;
+  if (typeof body !== 'object' || Array.isArray(body)) return '(body)';
+  return Object.keys(body).find((k) => !allowed.includes(k)) ?? null;
 }
 
 /** What other players may see. Never includes the email. */
@@ -69,6 +110,13 @@ export function profileUser(u: UserRow) {
     streakDays: u.streak_days ?? [],
     shieldDays: u.shield_days ?? [],
     arena: u.arena ?? {},
+    about: {
+      gender: u.gender,
+      ageRange: u.age_range,
+      occupation: u.occupation,
+      goal: u.goal,
+      cognitive: u.cognitive,
+    },
   };
 }
 
@@ -88,6 +136,19 @@ export const validEmail = (s: string) => s.length <= 254 && /^[^\s@]+@[^\s@]+\.[
 export const cleanText = (s: unknown, max: number): string =>
   // eslint-disable-next-line no-control-regex -- stripping control characters is the point
   typeof s === 'string' ? s.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max) : '';
+
+/** Multi-line bio: keeps line breaks (at most one blank line in a row), strips other controls. */
+export const cleanBio = (s: unknown): string =>
+  typeof s === 'string'
+    ? s
+        .replace(/\r\n?/g, '\n')
+        // eslint-disable-next-line no-control-regex -- stripping control characters is the point
+        .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+        .slice(0, BIO_MAX)
+    : '';
 
 /** Turns a provider login / name into a username candidate. */
 export function slugUsername(seed: string): string {
@@ -124,6 +185,20 @@ export async function createSession(pool: Pool, userId: string): Promise<string>
     [hashToken(token), userId, SESSION_DAYS],
   );
   return token;
+}
+
+/** Signs out every other device (after a password change). */
+export async function revokeOtherSessions(pool: Pool, userId: string, keepToken: string | null) {
+  await pool.query('DELETE FROM auth_sessions WHERE user_id = $1 AND token_hash <> $2', [
+    userId,
+    keepToken ? hashToken(keepToken) : '',
+  ]);
+}
+
+/** Deletes expired sessions and stale OAuth states. */
+export async function sweepExpired(pool: Pool) {
+  await pool.query('DELETE FROM auth_sessions WHERE expires_at < now()');
+  await pool.query("DELETE FROM oauth_states WHERE created_at < now() - interval '1 hour'");
 }
 
 export function bearer(req: FastifyRequest): string | null {

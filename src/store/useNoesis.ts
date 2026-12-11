@@ -19,7 +19,7 @@ import {
   type ArenaStat,
   type RatedRun,
 } from '@/lib/game/arena';
-import { cosmeticById, SHIELD, type CosmeticSlot } from '@/lib/game/shop';
+import { canWear, cosmeticById, onSale, SHIELD, type CosmeticSlot } from '@/lib/game/shop';
 import { estimateTheta, updateTrait, type ThetaEstimate } from '@/lib/psychometrics/irt';
 import { measuresToEvidence, scoreOutcome, type PsychResult } from '@/lib/psychometrics/scoring';
 import { sd } from '@/lib/psychometrics/normal';
@@ -374,6 +374,7 @@ export const useNoesis = create<NoesisState>()(
         const cos = s.cosmetics ?? { owned: [], frame: null, banner: null };
         if (!c || cos.owned.includes(id) || s.ps < c.cost) return false;
         if (c.level && levelFromXp(s.xp).level < c.level) return false;
+        if (c.free || !onSale(c, utcDateKey())) return false;
         // A fresh purchase is worn right away.
         setState({
           ps: s.ps - c.cost,
@@ -385,7 +386,7 @@ export const useNoesis = create<NoesisState>()(
       equip: (slot, id) => {
         const s = getState();
         const cos = s.cosmetics ?? { owned: [], frame: null, banner: null };
-        if (id && (!cos.owned.includes(id) || cosmeticById(id)?.slot !== slot)) return;
+        if (id && (!canWear(id, cos.owned) || cosmeticById(id)?.slot !== slot)) return;
         setState({ cosmetics: { ...cos, [slot]: id } });
       },
 

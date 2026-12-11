@@ -16,6 +16,9 @@ import { FriendButton } from '@/components/FriendButton';
 import { StreakWeeks } from '@/components/StreakCalendar';
 import { TierGem } from '@/components/TierBadge';
 import { FormError } from '@/components/forms';
+import { ABOUT_COPY } from '@/content/about';
+import { chronotype, nfcLevel, type About } from '@/lib/aboutMe';
+import type { Lang } from '@/lib/i18n';
 import { useToast } from '@/components/ui';
 import './screens.css';
 import './social.css';
@@ -261,7 +264,8 @@ export default function Profile() {
               </span>
             </div>
           </div>
-          {u.bio && <p style={{ color: 'var(--text)', whiteSpace: 'pre-wrap' }}>{u.bio}</p>}
+          {u.bio && <p className="profile-bio">{u.bio}</p>}
+          <AboutChips about={u.about} lang={lang} />
           <div className="profile-stats">
             {(
               [
@@ -286,6 +290,8 @@ export default function Profile() {
           </div>
         </div>
       </section>
+
+      <CognitiveProfile about={u.about} lang={lang} isMe={isMe} />
 
       <section className="card stack profile-streak">
         <div className="row between">
@@ -364,5 +370,89 @@ export default function Profile() {
       </section>
       {toast}
     </div>
+  );
+}
+
+/** Gender, age range and field: only what the person chose to share. */
+function AboutChips({ about, lang }: { about?: About; lang: Lang }) {
+  const copy = ABOUT_COPY[lang];
+  const items = [
+    about?.gender && copy.gender[about.gender],
+    about?.ageRange && `${copy.ageRange[about.ageRange]} ${lang === 'pt' ? 'anos' : 'yrs'}`,
+    about?.occupation && copy.occupation[about.occupation],
+  ].filter(Boolean) as string[];
+  if (!items.length) return null;
+  return (
+    <div className="about-chips">
+      {items.map((x) => (
+        <span key={x} className="chip">
+          {x}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Quiz result: goal, chronotype with best training time, need for cognition. */
+function CognitiveProfile({ about, lang, isMe }: { about?: About; lang: Lang; isMe: boolean }) {
+  const t = useT();
+  const copy = ABOUT_COPY[lang];
+  const c = about?.cognitive;
+  if (!c?.chrono && !c?.nfc && !about?.goal) {
+    if (!isMe) return null;
+    return (
+      <Link to="/profile/quiz" className="card cog-cta">
+        <div className="game-card-icon">
+          <Icon name="brain" size={20} />
+        </div>
+        <div className="grow">
+          <strong>{t('quiz.cardTitle')}</strong>
+          <p className="tiny muted">{t('quiz.cardBody')}</p>
+        </div>
+        <Icon name="arrowRight" size={18} className="muted" />
+      </Link>
+    );
+  }
+  const type = c?.chrono != null ? chronotype(c.chrono) : null;
+  const level = c?.nfc != null ? nfcLevel(c.nfc) : null;
+  return (
+    <section className="card stack" style={{ '--gap': '12px' } as React.CSSProperties}>
+      <div className="row between">
+        <h3>{t('quiz.cardTitle')}</h3>
+        {isMe && (
+          <Link
+            to="/profile/quiz"
+            className="tiny muted"
+            style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}
+          >
+            {t('quiz.retake')}
+          </Link>
+        )}
+      </div>
+      <div className="cog-grid">
+        {about?.goal && (
+          <div className="surface-2 cog-tile">
+            <Icon name={about.goal === 'all' ? 'target' : about.goal} size={18} />
+            <span className="tiny muted">{copy.goalNote}</span>
+            <strong className="small">{copy.goal[about.goal]}</strong>
+          </div>
+        )}
+        {type && (
+          <div className="surface-2 cog-tile">
+            <Icon name={type === 'evening' ? 'moon' : 'sun'} size={18} />
+            <span className="tiny muted">{t('quiz.chronotype')}</span>
+            <strong className="small">{copy.chrono[type].name}</strong>
+            <span className="tiny dim">{copy.chrono[type].best}</span>
+          </div>
+        )}
+        {level && (
+          <div className="surface-2 cog-tile">
+            <Icon name="brain" size={18} />
+            <span className="tiny muted">{t('quiz.nfc')}</span>
+            <strong className="small">{copy.nfc[level].name}</strong>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

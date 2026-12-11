@@ -1,6 +1,7 @@
 import { API_URL, ApiError, api } from './api';
 import type { TFn } from './i18n';
 import { useAuth, type Me, type PublicUser } from '@/store/useAuth';
+import type { About } from './aboutMe';
 
 export type Relation = 'self' | 'none' | 'friends' | 'outgoing' | 'incoming';
 export type OAuthProvider = 'google' | 'github';
@@ -21,6 +22,7 @@ export interface Profile {
     arena?: Partial<Record<string, ArenaSummary>>;
     streakDays?: string[];
     shieldDays?: string[];
+    about?: About;
   };
   relation: Relation;
   friendsCount: number;
@@ -95,6 +97,20 @@ export function startOAuth(provider: OAuthProvider, after?: string): void {
   );
 }
 
+/** Links Google/GitHub to the signed-in account; comes back to /auth/callback#linked=… */
+export async function linkOAuth(provider: OAuthProvider): Promise<void> {
+  const r = await api<{ url: string }>(`/api/v1/auth/oauth/${provider}/link`, {
+    body: { return: `${window.location.origin}/auth/callback` },
+  });
+  window.location.assign(r.url);
+}
+
+export const unlinkOAuth = (provider: OAuthProvider) =>
+  saveMe(api<Me>(`/api/v1/auth/identities/${provider}`, { method: 'DELETE' }));
+
+export const setPassword = (password: string, current?: string) =>
+  saveMe(api<Me>('/api/v1/auth/password', { method: 'PUT', body: { password, current } }));
+
 // ── Profile ────────────────────────────────────────────────────────────
 async function saveMe(p: Promise<Me>): Promise<Me> {
   const me = await p;
@@ -102,8 +118,12 @@ async function saveMe(p: Promise<Me>): Promise<Me> {
   return me;
 }
 
-export const updateMe = (patch: { username?: string; displayName?: string; bio?: string }) =>
-  saveMe(api<Me>('/api/v1/me', { method: 'PATCH', body: patch }));
+export const updateMe = (patch: {
+  username?: string;
+  displayName?: string;
+  bio?: string;
+  about?: Partial<About>;
+}) => saveMe(api<Me>('/api/v1/me', { method: 'PATCH', body: patch }));
 export const uploadAvatar = (image: string) =>
   saveMe(api<Me>('/api/v1/me/avatar', { method: 'PUT', body: { image } }));
 export const removeAvatar = () => saveMe(api<Me>('/api/v1/me/avatar', { method: 'DELETE' }));
@@ -131,21 +151,6 @@ export const getLeaderboard = (board: Board, scope: 'global' | 'friends', game?:
   api<Leaderboard>(
     `/api/v1/leaderboard?board=${board}&scope=${scope}${game ? `&game=${encodeURIComponent(game)}` : ''}`,
   );
-
-/** Center-crops and downsizes a picked image to a 256×256 WebP (JPEG fallback) data URL. */
-export async function toAvatarDataUrl(file: File): Promise<string> {
-  const bmp = await createImageBitmap(file);
-  const side = Math.min(bmp.width, bmp.height);
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('canvas');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256);
-  bmp.close();
-  const webp = canvas.toDataURL('image/webp', 0.86);
-  return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.88);
-}
 
 /** Human message for an API failure, in the current language. */
 export function errText(t: TFn, e: unknown): string {
