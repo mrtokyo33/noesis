@@ -47,3 +47,6 @@ export function useTimers() {
 export const fmtMs = (ms: number): string => (Number.isFinite(ms) ? `${Math.round(ms)} ms` : '—');
 export const fmtS = (s: number): string => (Number.isFinite(s) ? `${s.toFixed(1)} s` : '—');
 export const fmtPct = (x: number): string => `${Math.round(x * 100)}%`;
+/** Minutes and seconds, e.g. 754 → "12:34". */
+export const fmtClock = (secs: number): string =>
+  `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;

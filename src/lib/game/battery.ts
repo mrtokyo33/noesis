@@ -1,7 +1,7 @@
 import { Rng } from '@/lib/prng';
 import { dayNumber } from '@/lib/date';
 import { GAMES } from '@/games/registry';
-import { AXES, GAME_IDS, type AxisId, type GameId } from '@/games/types';
+import { AXES, DAILY_GAME_IDS, type AxisId, type GameId } from '@/games/types';
 
 export const dailyRng = (dateKey: string): Rng => new Rng(`noesis:${dateKey}`);
 
@@ -10,7 +10,7 @@ export const BATTERY_BUDGET = 400;
 
 /** Games grouped by the skill (CHC axis) they mainly measure. */
 const BY_AXIS: Record<AxisId, GameId[]> = Object.fromEntries(
-  AXES.map((a) => [a, GAME_IDS.filter((g) => GAMES[g].axis === a)]),
+  AXES.map((a) => [a, DAILY_GAME_IDS.filter((g) => GAMES[g].axis === a)]),
 ) as Record<AxisId, GameId[]>;
 
 /**

@@ -223,3 +223,28 @@
 .legal-links a:hover {
   color: var(--text);
 }
+
+/* Automatic sync status (Settings). */
+.sync-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+.sync-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--sage);
+  box-shadow: 0 0 0 3px var(--sage-soft);
+}
+.sync-status.syncing .sync-dot {
+  background: var(--slate);
+  box-shadow: 0 0 0 3px var(--slate-soft);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.sync-status.offline .sync-dot {
+  background: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}

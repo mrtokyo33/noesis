@@ -5,17 +5,19 @@ import { utcDateKey } from '@/lib/date';
 import {
   ARENA_DAILY_PS,
   ARENA_TIERS,
-  FOCUS_ROUNDS,
+  focusRounds,
   PLACEMENT_RUNS,
   placed,
   suggestGame,
   tierId,
   tierProgress,
 } from '@/lib/game/arena';
-import { GAMES, UNLOCKS } from '@/games/registry';
-import { GAME_IDS } from '@/games/types';
+import { GAMES } from '@/games/registry';
+import { GAME_IDS, type GameId } from '@/games/types';
 import { Icon } from '@/components/Icon';
 import { SegControl } from '@/components/ui';
+import { DifficultyPicker } from '@/components/Difficulty';
+import { Term } from '@/components/InfoTip';
 import { TierBadge, TierGem } from '@/components/TierBadge';
 import './screens.css';
 import './progress.css';
@@ -26,13 +28,18 @@ export default function Arena() {
   const t = useT();
   const [params, setParams] = useSearchParams();
   const mode: Mode = params.get('m') === 'free' ? 'free' : 'focus';
-  const unlocks = useNoesis((s) => s.unlocks);
+  const level = useNoesis((s) => s.settings.arenaLevel ?? 'medium');
+  const setSettings = useNoesis((s) => s.setSettings);
   const arena = useNoesis((s) => s.arena ?? {});
   const stats = useNoesis((s) => s.gameStats);
   const arenaDay = useNoesis((s) => s.arenaDay);
   const earnedToday = arenaDay?.date === utcDateKey() ? arenaDay.ps : 0;
   const pick = suggestGame(arena);
   const pickStat = arena[pick];
+  const href = (g: GameId, focus: boolean) =>
+    `/arena/${GAMES[g].slug}?${focus ? 'm=focus&' : ''}d=${level}`;
+  const startLabel = (g: GameId) =>
+    focusRounds(g) > 1 ? t('arena.startSet', { n: focusRounds(g) }) : t('arena.play');
 
   return (
     <div className="stack stagger" style={{ '--gap': '16px' } as React.CSSProperties}>
@@ -60,6 +67,14 @@ export default function Arena() {
         {mode === 'focus' ? t('arena.focusedHint') : t('arena.freeHint')}
       </p>
 
+      <section className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
+        <span className="eyebrow">
+          <Term term="difficulty">{t('diff.label')}</Term>
+        </span>
+        <DifficultyPicker value={level} onChange={(arenaLevel) => setSettings({ arenaLevel })} />
+        <p className="tiny muted">{t(`diff.hint.${level}`)}</p>
+      </section>
+
       {mode === 'focus' ? (
         <>
           <section className="card arena-pick">
@@ -76,9 +91,9 @@ export default function Arena() {
                 {placed(pickStat) ? t('arena.whyWeakest') : t('arena.whyPlacement')}
               </span>
             </div>
-            <Link to={`/arena/${GAMES[pick].slug}?m=focus`} className="btn primary">
+            <Link to={href(pick, true)} className="btn primary">
               <Icon name="play" size={16} />
-              {t('arena.startSet', { n: FOCUS_ROUNDS })}
+              {startLabel(pick)}
             </Link>
           </section>
 
@@ -130,13 +145,9 @@ export default function Arena() {
                       {t('arena.placingBody', { n: PLACEMENT_RUNS - (s?.n ?? 0) })}
                     </p>
                   )}
-                  <Link
-                    to={`/arena/${GAMES[g].slug}?m=focus`}
-                    className="btn sm block"
-                    style={{ marginTop: 'auto' }}
-                  >
+                  <Link to={href(g, true)} className="btn sm block" style={{ marginTop: 'auto' }}>
                     <Icon name="target" size={16} />
-                    {t('arena.startSet', { n: FOCUS_ROUNDS })}
+                    {startLabel(g)}
                   </Link>
                 </div>
               );
@@ -165,7 +176,6 @@ export default function Arena() {
         <section className="arena-grid">
           {GAME_IDS.map((g) => {
             const meta = GAMES[g];
-            const variants = UNLOCKS.filter((u) => u.kind === 'variant' && u.gameId === g);
             const best = stats[g]?.bestT;
             return (
               <div key={g} className="card arena-card">
@@ -188,38 +198,14 @@ export default function Arena() {
                 <p className="small" style={{ color: 'var(--text-2)', minHeight: 42 }}>
                   {t(`game.${g}.desc`)}
                 </p>
-                <div
-                  className="stack"
-                  style={{ '--gap': '6px', marginTop: 'auto' } as React.CSSProperties}
+                <Link
+                  to={href(g, false)}
+                  className="btn primary sm block"
+                  style={{ marginTop: 'auto' }}
                 >
-                  <Link to={`/arena/${meta.slug}`} className="btn primary sm block">
-                    <Icon name="play" size={16} />
-                    {t('arena.standard')}
-                  </Link>
-                  {variants.map((v) => {
-                    const owned = unlocks.includes(v.id);
-                    return owned ? (
-                      <Link
-                        key={v.id}
-                        to={`/arena/${meta.slug}?v=${v.variant}`}
-                        className="btn sm block"
-                      >
-                        <Icon name="flag" size={16} />
-                        {t(`variant.${v.id}`)}
-                      </Link>
-                    ) : (
-                      <Link
-                        key={v.id}
-                        to="/shop#arena"
-                        className="btn sm block ghost"
-                        style={{ color: 'var(--text-3)' }}
-                      >
-                        <Icon name="lock" size={16} />
-                        {t(`variant.${v.id}`)}
-                      </Link>
-                    );
-                  })}
-                </div>
+                  <Icon name="play" size={16} />
+                  {t('arena.play')}
+                </Link>
               </div>
             );
           })}

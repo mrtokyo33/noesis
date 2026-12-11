@@ -1,7 +1,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { GAME_COMPONENTS } from '@/games/components';
 import { GAMES } from '@/games/registry';
-import type { GameId, GameOutcome, Highlight, Mode } from '@/games/types';
+import type { Difficulty, GameId, GameOutcome, Highlight, Mode } from '@/games/types';
+import { NBACK_N, SCHULTE_SIZE } from '@/games/difficulty';
 import type { Rng } from '@/lib/prng';
 import type { PsychResult } from '@/lib/psychometrics/scoring';
 import { displayPercentile, isSpeedMeasure, tierOf } from '@/lib/psychometrics/scoring';
@@ -13,6 +14,7 @@ import { TDial } from './ui';
 import { InfoTip, Term } from './InfoTip';
 import { HL_TERM } from '@/content/glossary';
 import { TUTORIALS } from '@/games/tutorial';
+import { DiffDots } from './Difficulty';
 import '@/games/game.css';
 
 type Phase = 'intro' | 'countdown' | 'play' | 'scoring' | 'result';
@@ -25,7 +27,8 @@ export interface ShellResult {
 interface Props {
   gameId: GameId;
   mode: Mode;
-  variant: string | null;
+  /** Difficulty (the daily battery always plays "medium"). */
+  level: Difficulty;
   rng: Rng;
   nbackLevel: number;
   position?: { i: number; n: number };
@@ -46,7 +49,7 @@ interface Props {
 export function GameShell({
   gameId,
   mode,
-  variant,
+  level,
   rng,
   nbackLevel,
   position,
@@ -71,8 +74,9 @@ export function GameShell({
   const outcomeRef = useRef(onOutcome);
   outcomeRef.current = onOutcome;
 
-  const n = variant === 'n4' ? 4 : variant === 'n3' ? 3 : mode === 'daily' ? nbackLevel : 2;
-  const max = variant === '6x6' ? 36 : 25;
+  const n = mode === 'daily' ? nbackLevel : NBACK_N[level];
+  const max = SCHULTE_SIZE[level] ** 2;
+  const arena = mode !== 'daily';
 
   function start() {
     primeAudio();
@@ -101,19 +105,23 @@ export function GameShell({
     return () => ids.forEach(clearTimeout);
   }, [phase]);
 
-  const handleComplete = useCallback(async (o: GameOutcome) => {
-    setPhase('scoring');
-    const r = await outcomeRef.current(o);
-    // All correct, but a low score that came from speed: say so, or it reads as unfair.
-    setSlowTip(
-      o.raw.accuracyRatio >= 0.999 &&
-        r.psych.tScore < 45 &&
-        (Object.keys(o.measures) as MeasureId[]).some(isSpeedMeasure),
-    );
-    setResult(r);
-    sfx.complete();
-    setPhase('result');
-  }, []);
+  const handleComplete = useCallback(
+    async (o: GameOutcome) => {
+      setPhase('scoring');
+      // Scores are compared with the norms of the level played.
+      const r = await outcomeRef.current({ ...o, level: o.level ?? level });
+      // All correct, but a low score that came from speed: say so, or it reads as unfair.
+      setSlowTip(
+        o.raw.accuracyRatio >= 0.999 &&
+          r.psych.tScore < 45 &&
+          (Object.keys(o.measures) as MeasureId[]).some(isSpeedMeasure),
+      );
+      setResult(r);
+      sfx.complete();
+      setPhase('result');
+    },
+    [level],
+  );
 
   return (
     <div className="container game-stage">
@@ -140,6 +148,7 @@ export function GameShell({
           style={{ fontSize: 11 }}
         >
           {modeLabel ?? (mode === 'daily' ? t('shell.official') : t('shell.practice'))}
+          {arena && ` · ${t(`diff.${level}`)}`}
         </span>
       </div>
 
@@ -161,7 +170,12 @@ export function GameShell({
               </span>
             </div>
             <h1>{t(`game.${gameId}.name`)}</h1>
-            {variant && <span className="chip amber">{t(`variant.${gameId}:${variant}`)}</span>}
+            {arena && (
+              <span className={`chip diff-chip d-${level}`}>
+                <DiffDots level={level} />
+                {t(`diff.${level}`)}
+              </span>
+            )}
           </div>
           <Suspense
             fallback={
@@ -181,7 +195,9 @@ export function GameShell({
             <Icon name="play" size={16} />
             {t('shell.skipTutorial')}
             <span className="tiny" style={{ opacity: 0.55 }}>
-              {t('shell.duration', { s: meta.seconds })}
+              {meta.seconds >= 120
+                ? t('shell.durationMin', { m: Math.round(meta.seconds / 60) })
+                : t('shell.duration', { s: meta.seconds })}
             </span>
           </button>
         </div>
@@ -219,7 +235,7 @@ export function GameShell({
             <Game
               rng={rng}
               mode={mode}
-              variant={variant}
+              level={level}
               nbackLevel={nbackLevel}
               onComplete={handleComplete}
             />

@@ -9,6 +9,7 @@ import {
 } from './logic';
 import { fmtS, useTimers } from '../common';
 import type { GameProps } from '../types';
+import { SYLLOGISM } from '../difficulty';
 import { capitalize, useT, type TFn } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
@@ -48,11 +49,11 @@ export function clueText(c: Clue, p: SylPuzzle, t: TFn): string {
 
 const shortObj = (s: string) => capitalize(s.replace(/^(the|a|o|as|os)\s+/i, ''));
 
-export default function Syllogism({ rng, variant, onComplete }: GameProps) {
+export default function Syllogism({ rng, level, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const n = variant === '4x4' ? 4 : 3;
-  const p = useMemo(() => generateSyllogism(rng, n), [rng, n]);
+  const { n, style } = SYLLOGISM[level];
+  const p = useMemo(() => generateSyllogism(rng, n, style), [rng, n, style]);
   const [pos, setPos] = useState<Mark[][]>(() => empty(n));
   const [obj, setObj] = useState<Mark[][]>(() => empty(n));
   const [msg, setMsg] = useState<{ kind: 'bad' | 'warn'; text: string } | null>(null);

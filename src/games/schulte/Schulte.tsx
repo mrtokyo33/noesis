@@ -2,16 +2,25 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { generateSchulte } from './logic';
 import { eventTime, fmtMs, fmtS, stampOnset, useTimers } from '../common';
 import type { GameProps } from '../types';
+import { SCHULTE_SIZE } from '../difficulty';
+import type { MeasureId } from '@/lib/psychometrics/norms';
 import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
 import { mean } from '@/lib/psychometrics/normal';
 import './schulte.css';
 
-export default function Schulte({ rng, variant, onComplete }: GameProps) {
+const SCHULTE_MEASURE: Record<number, MeasureId> = {
+  4: 'schulte.time.4',
+  5: 'schulte.time',
+  6: 'schulte.time.6',
+  7: 'schulte.time.7',
+};
+
+export default function Schulte({ rng, level, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const size = variant === '6x6' ? 6 : 5;
+  const size = SCHULTE_SIZE[level];
   const total = size * size;
   const cells = useMemo(() => generateSchulte(rng, size), [rng, size]);
   const [next, setNext] = useState(1);
@@ -59,7 +68,7 @@ export default function Schulte({ rng, variant, onComplete }: GameProps) {
           falseAlarms: errors.current,
         },
         items: [],
-        measures: { [size === 6 ? 'schulte.time.6' : 'schulte.time']: effective },
+        measures: { [SCHULTE_MEASURE[size] ?? 'schulte.time']: effective },
         highlights: [
           { label: 'hl.time', value: fmtS(secs) },
           { label: 'hl.errors', value: String(errors.current) },

@@ -31,7 +31,7 @@ import './guide.css';
 
 const FOUNDER_ID = 'frame:founder';
 
-const SECTIONS = ['visual', 'items', 'battery', 'arena', 'soon'] as const;
+const SECTIONS = ['visual', 'items', 'battery', 'soon'] as const;
 
 function scrollToId(id: string) {
   document
@@ -159,37 +159,31 @@ function UnlockRow({ u, onBought }: { u: Unlock; onBought: (ok: boolean, el: Ele
   const unlock = useNoesis((s) => s.unlock);
   const modulator = useNoesis((s) => s.modulator);
   const setModulator = useNoesis((s) => s.setModulator);
-  const label =
-    u.kind === 'variant' ? t(`variant.${u.id}`) : t('mod.label', { axis: t(`axis.${u.axis}`) });
-  const active = u.kind === 'modulator' && modulator === u.axis;
+  const label = t('mod.label', { axis: t(`axis.${u.axis}`) });
+  const active = modulator === u.axis;
   return (
     <div className={`unlock-row ${owned ? 'owned' : ''}`}>
-      <Icon name={u.gameId ?? u.axis ?? 'lock'} size={20} />
+      <Icon name={u.axis} size={20} />
       <div className="grow">
         <div className="small" style={{ fontWeight: 600 }}>
           {label}
         </div>
         <div className="tiny muted">
-          {u.kind === 'variant' ? t(`game.${u.gameId}.name`) : t(`sub.${u.node}`)}
+          {t(`sub.${u.node}`)}
           {!owned && !trained ? ` · ${t('mind.needsData')}` : ''}
           {!owned && trained && !reqOk && u.requires
-            ? ` · ${t('shop.needs', { x: t(`variant.${u.requires}`) })}`
+            ? ` · ${t('shop.needs', { x: t('mod.label', { axis: t(`axis.${u.requires.slice(4)}`) }) })}`
             : ''}
         </div>
       </div>
-      {owned && u.kind === 'modulator' ? (
+      {owned ? (
         <button
           type="button"
           className={`btn sm ${active ? 'primary' : ''}`}
-          onClick={() => setModulator(active ? null : (u.axis ?? null))}
+          onClick={() => setModulator(active ? null : u.axis)}
         >
           {active ? t('mind.active') : t('mind.activate')}
         </button>
-      ) : owned ? (
-        <span className="chip sage">
-          <Icon name="check" size={16} />
-          {t('mind.owned')}
-        </span>
       ) : (
         <PriceButton
           cost={u.cost}
@@ -390,19 +384,7 @@ export default function Shop() {
         hint={t('mind.modulatorsHint')}
         term="modulator"
       >
-        {UNLOCKS.filter((u) => u.kind === 'modulator').map((u) => (
-          <UnlockRow key={u.id} u={u} onBought={bought} />
-        ))}
-      </Section>
-
-      <Section
-        id="arena"
-        icon="arena"
-        title={t('shop.sec.arena')}
-        hint={t('mind.variantsHint')}
-        term="variant"
-      >
-        {UNLOCKS.filter((u) => u.kind === 'variant').map((u) => (
+        {UNLOCKS.map((u) => (
           <UnlockRow key={u.id} u={u} onBought={bought} />
         ))}
       </Section>

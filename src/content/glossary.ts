@@ -20,7 +20,7 @@ export type TermId =
   | 'streak'
   | 'provisional'
   | 'tier'
-  | 'variant'
+  | 'difficulty'
   | 'modulator'
   | 'shield'
   | 'elo'
@@ -167,10 +167,10 @@ const pt: Record<TermId, Term> = {
     short:
       'Abaixo de 40 = Aquecendo · 40–49 = Estável · 50–59 = Afiado · 60–69 = Brilhante · 70+ = Excepcional.',
   },
-  variant: {
-    title: 'Variantes experimentais',
+  difficulty: {
+    title: 'Dificuldade',
     short:
-      'Versões mais difíceis dos jogos (ex.: N = 3 no Eco Duplo). Depois de compradas na Loja, aparecem no modo livre da Arena.',
+      'Cada jogo da Arena tem 4 níveis. Sua nota compara você com quem joga no mesmo nível, então o Elo é justo em qualquer um. A bateria diária usa sempre o Médio.',
   },
   modulator: {
     title: 'Moduladores',
@@ -370,10 +370,10 @@ const en: Record<TermId, Term> = {
     short:
       'Below 40 = Warming up · 40–49 = Steady · 50–59 = Sharp · 60–69 = Brilliant · 70+ = Exceptional.',
   },
-  variant: {
-    title: 'Experimental variants',
+  difficulty: {
+    title: 'Difficulty',
     short:
-      'Harder versions of the games (e.g. N = 3 in Dual Echo). Once bought in the Shop, they appear in the Arena’s free mode.',
+      'Every Arena game has 4 levels. Your score compares you with people playing the same level, so the Elo is fair on any of them. The daily battery always uses Medium.',
   },
   modulator: {
     title: 'Modulators',

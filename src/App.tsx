@@ -26,7 +26,7 @@ import Shop from './screens/Shop';
 import Legal from './screens/Legal';
 import { useAuth } from './store/useAuth';
 import { API_URL, cloudAvailable } from './lib/api';
-import { syncNow } from './lib/sync';
+import { resetSync, startAutoSync } from './lib/sync';
 import { refreshMe } from './lib/social';
 
 function Splash() {
@@ -39,16 +39,12 @@ function Splash() {
   );
 }
 
-/** Keeps the signed-in account fresh and pushes new results to the server automatically. */
+/**
+ * Keeps the signed-in account fresh and in sync on every device, with no button: changes
+ * are pushed right after they happen and other devices' changes are pulled automatically.
+ */
 function CloudSync() {
   const token = useAuth((s) => s.token);
-  const records = useNoesis((s) => s.records.length);
-  const xp = useNoesis((s) => s.xp);
-  // Profile-visible state that changes without new records: cosmetics, shields, Arena runs.
-  const extras = useNoesis(
-    (s) =>
-      `${s.cosmetics?.frame}|${s.cosmetics?.banner}|${s.shields}|${Object.values(s.arena ?? {}).reduce((n, a) => n + a.n, 0)}`,
-  );
 
   useEffect(() => {
     // Wake a sleeping free-tier server early, before the person needs it.
@@ -64,9 +60,13 @@ function CloudSync() {
 
   useEffect(() => {
     if (!token || !cloudAvailable()) return;
-    const id = setTimeout(() => void syncNow().catch(() => undefined), 1500);
-    return () => clearTimeout(id);
-  }, [token, records, xp, extras]);
+    const stop = startAutoSync();
+    return () => {
+      stop();
+      // Signed out or switched account: the next sync starts fresh for that account.
+      void resetSync();
+    };
+  }, [token]);
 
   return null;
 }

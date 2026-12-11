@@ -26,6 +26,7 @@ export const GAME_RECORD_IDS: Record<GameId, string> = {
   G5: 'G5-SCH',
   G6: 'G6-SYL',
   G7: 'G7-TOL',
+  G8: 'G8-SDK',
 };
 
 export async function createRecord(

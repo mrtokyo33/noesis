@@ -134,10 +134,23 @@ export interface RotationPair {
 
 const ANGLE_B: Record<45 | 90 | 135, number> = { 45: -0.9, 90: -0.3, 135: 0.4 };
 
-export function generateRotation(rng: Rng, pairs = 8, cubeCount?: number): RotationPair[] {
-  const r = rng.fork(`rotation-${pairs}-${cubeCount ?? 'v'}`);
+const ANGLE_MIX: (45 | 90 | 135)[] = [45, 45, 45, 90, 90, 90, 135, 135];
+
+/**
+ * `angles` replaces the standard mix (3×45°, 3×90°, 2×135°); either list repeats to fill
+ * `pairs`. The standard call (8 pairs, no options) draws the same stimuli as always.
+ */
+export function generateRotation(
+  rng: Rng,
+  pairs = 8,
+  cubeCount?: number,
+  angleSet?: (45 | 90 | 135)[],
+): RotationPair[] {
+  const label = `rotation-${pairs}-${cubeCount ?? 'v'}${angleSet ? `-${angleSet.join('.')}` : ''}`;
+  const r = rng.fork(label);
+  const pool = angleSet ?? ANGLE_MIX;
   const angles = r.shuffle<45 | 90 | 135>(
-    [45, 45, 45, 90, 90, 90, 135, 135].slice(0, pairs) as (45 | 90 | 135)[],
+    Array.from({ length: pairs }, (_, i) => pool[i % pool.length] as 45 | 90 | 135),
   );
   const mirrors = r.shuffle(Array.from({ length: pairs }, (_, i) => i % 2 === 0));
   return angles.map((angle, i) => {

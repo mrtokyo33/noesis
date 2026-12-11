@@ -32,6 +32,9 @@ Code: `src/lib/psychometrics/` (`irt.ts`, `norms.ts`, `scoring.ts`, `sdt.ts`, `n
 | G7 Tower | 4 / 5 / 7 moves (BFS optimum) | 1.2 | −0.6 / 0 / 0.9 | 0 |
 
 Item parameters are *provisional priors*; Phase 3 calibrates them on aggregated responses.
+Arena difficulty levels reuse these items (e.g. Matrix "hard" = levels 2/3/3, Tower "extreme" =
+7/8/8 moves, B_BY_MOVES 3–8); Deduction adds b = −0.4 for the easy (direct-facts) 3×3 puzzle and
+b = 1.8 for the extreme 4×4 puzzle with no direct facts.
 
 ## 3. Continuous measures as Gaussian evidence
 
@@ -49,6 +52,13 @@ measures (switch cost, r ≈ .5) move θ less than stable ones.
 | Mental rotation correct RT (ms) | ln 3200 | 0.35 | .80 | Shepard & Metzler 1971 (≈ 17–20 ms/°) |
 | Matrix solve time (s) | ln 32 | 0.45 | .55 | Goldhammer et al. 2015 |
 | Tower excess moves | 2.5 | 2.5 | .60 | Tower of London adult norms (PEBL; Michalec et al. 2017) |
+| Sudoku solve time + 30 s/error (s) | ln 720 | 0.50 | .60 | casual players ≈ 10–15 min on medium grids (provisional) |
+
+**Arena difficulty.** Each level is compared with what a typical player does *on that level*
+(`LEVEL_NORMS` in `norms.ts`; N-back N and Schulte size have their own measure ids). A T of 50
+means "typical for this level" on any of them, so the Arena Elo needs no per-level correction.
+Level means: Schulte 4×4 / 6×6 / 7×7 = ln 22.5 / ln 70 / ln 108 s; dual 1-back d′ 2.9; Sudoku
+easy / hard / extreme = ln 400 / ln 1200 / ln 1900 s; the others scale the medium mean (see code).
 
 ## 4. Guards against gaming the score
 

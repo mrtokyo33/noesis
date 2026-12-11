@@ -1,0 +1,104 @@
+.diff-dots {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.diff-dots i {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--l3);
+}
+.diff-dots i:nth-child(1) {
+  height: 5px;
+}
+.diff-dots i:nth-child(2) {
+  height: 7px;
+}
+.diff-dots i:nth-child(3) {
+  height: 9px;
+}
+.diff-dots i:nth-child(4) {
+  height: 12px;
+}
+.diff-dots.d-easy i.on {
+  background: var(--sage);
+}
+.diff-dots.d-medium i.on {
+  background: var(--slate);
+}
+.diff-dots.d-hard i.on {
+  background: var(--amber);
+}
+.diff-dots.d-extreme i.on {
+  background: var(--coral);
+}
+
+.diff-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--r);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  width: 100%;
+  max-width: 560px;
+}
+.diff-picker button {
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 6px;
+  cursor: pointer;
+  line-height: 1.15;
+  text-align: left;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.diff-picker button:hover:not(.on) {
+  background: var(--l2);
+  color: var(--text);
+}
+.diff-picker button.on {
+  color: var(--text);
+  background: var(--l3);
+}
+.diff-picker button.on.d-easy {
+  box-shadow: inset 0 0 0 1px var(--sage);
+  background: var(--sage-soft);
+}
+.diff-picker button.on.d-medium {
+  box-shadow: inset 0 0 0 1px var(--slate);
+  background: var(--slate-soft);
+}
+.diff-picker button.on.d-hard {
+  box-shadow: inset 0 0 0 1px var(--amber);
+  background: var(--amber-soft);
+}
+.diff-picker button.on.d-extreme {
+  box-shadow: inset 0 0 0 1px var(--coral);
+  background: var(--coral-soft);
+}
+@media (max-width: 420px) {
+  .diff-picker button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    text-align: center;
+  }
+}
+
+.diff-chip {
+  gap: 6px;
+}

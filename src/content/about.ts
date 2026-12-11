@@ -202,7 +202,7 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
     nfc: {
       high: {
         name: 'Gosta muito de pensar',
-        body: 'Você busca desafios por prazer. Experimente as variantes difíceis e o modo focado da Arena.',
+        body: 'Você busca desafios por prazer. Experimente o Sudoku e os níveis Difícil e Extra difícil da Arena.',
       },
       mid: {
         name: 'Gosto equilibrado',
@@ -350,7 +350,7 @@ export const ABOUT_COPY: Record<Lang, AboutCopy> = {
     nfc: {
       high: {
         name: 'Loves to think',
-        body: 'You seek out challenges for fun. Try the hard variants and the Arena focused mode.',
+        body: 'You seek out challenges for fun. Try Sudoku and the Hard and Extra hard levels in the Arena.',
       },
       mid: {
         name: 'Balanced',

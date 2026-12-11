@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { applyMove, CAPACITY, generateTower, stateKey, type TowerState } from './logic';
 import { fmtS, stampOnset, useKeyDown, useTimers } from '../common';
 import type { GameProps } from '../types';
+import { TOWER_MOVES } from '../difficulty';
 import type { ItemResponse } from '@/lib/psychometrics/irt';
 import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
@@ -100,13 +101,10 @@ export function Board({
   );
 }
 
-export default function Tower({ rng, variant, onComplete }: GameProps) {
+export default function Tower({ rng, level, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const problems = useMemo(
-    () => generateTower(rng, variant === 'deep' ? [6, 7, 8] : [4, 5, 7]),
-    [rng, variant],
-  );
+  const problems = useMemo(() => generateTower(rng, TOWER_MOVES[level]), [rng, level]);
   const [pi, setPi] = useState(0);
   const [state, setState] = useState<TowerState>(() => problems[0]?.start ?? [[], [], []]);
   const [held, setHeld] = useState<{ peg: number } | null>(null);

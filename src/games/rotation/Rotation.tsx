@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { generateRotation, matMul, mirror, renderFaces, type M3, type V3 } from './logic';
 import { eventTime, fmtMs, stampOnset, useKeyDown, useTimers } from '../common';
 import type { GameProps } from '../types';
+import { ROTATION } from '../difficulty';
 import type { ItemResponse } from '@/lib/psychometrics/irt';
 import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
@@ -59,13 +60,13 @@ export function Polycube({
   );
 }
 
-export default function Rotation({ rng, variant, onComplete }: GameProps) {
+export default function Rotation({ rng, level, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const dense = variant === 'dense';
+  const spec = ROTATION[level];
   const pairs = useMemo(
-    () => generateRotation(rng, dense ? 12 : 8, dense ? 10 : undefined),
-    [rng, dense],
+    () => generateRotation(rng, spec.pairs, spec.cubes ?? undefined, spec.angles ?? undefined),
+    [rng, spec],
   );
   const [i, setI] = useState(0);
   const [locked, setLocked] = useState(false);

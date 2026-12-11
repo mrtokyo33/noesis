@@ -5,6 +5,7 @@ import { MemoryStore, createPgStore, type SessionRecord, type Store } from './st
 import { connectDb } from './db.ts';
 import { registerAuth } from './auth.ts';
 import { registerSocial } from './social.ts';
+import { registerStateSync } from './state.ts';
 import { ARENA_GAMES, BANNERS, FRAMES, currentUser, sweepExpired } from './users.ts';
 import { MAX_RECORDS_PER_SYNC, recordProblem, validPublicKey } from './validate.ts';
 
@@ -38,6 +39,7 @@ await app.register(cors, {
 });
 registerAuth(app, { pool, publicUrl: PUBLIC_URL, allowedOrigins: ORIGINS });
 registerSocial(app, pool);
+registerStateSync(app, pool);
 
 app.get('/api/v1/health', async () => ({
   ok: true,

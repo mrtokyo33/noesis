@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { generateStroop, scoreStroop, type StroopColor, type StroopResponse } from './logic';
 import { eventTime, fmtMs, fmtPct, stampOnset, useKeyDown, useTimers } from '../common';
 import type { GameProps } from '../types';
+import { STROOP_WINDOW_MS } from '../difficulty';
 import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
@@ -20,10 +21,10 @@ const KEYS: Record<string, StroopColor> = {
 /** Fixation between cards; the next card's rule is already shown (pre-cue). */
 const ITI_MS = 500;
 
-export default function Stroop({ rng, variant, onComplete }: GameProps) {
+export default function Stroop({ rng, level, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const windowMs = variant === 'fast' ? 1875 : 2500;
+  const windowMs = STROOP_WINDOW_MS[level];
   const trials = useMemo(() => generateStroop(rng, 30), [rng]);
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<'iti' | 'stim'>('iti');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '@/lib/date';
 import { GAMES } from '@/games/registry';
-import { AXES } from '@/games/types';
+import { AXES, DAILY_GAME_IDS } from '@/games/types';
 import { BATTERY_BUDGET, dayPicks, selectBattery } from './battery';
 import { computeRewards, liveStreak, nextStreak } from './profile';
 import {
@@ -47,7 +47,9 @@ describe('smart daily battery', () => {
   it('covers every game and skill regularly', () => {
     const seen = new Map<string, number>();
     for (const d of days) for (const g of selectBattery(d)) seen.set(g, (seen.get(g) ?? 0) + 1);
-    for (const g of Object.keys(GAMES)) expect(seen.get(g) ?? 0).toBeGreaterThan(80);
+    for (const g of DAILY_GAME_IDS) expect(seen.get(g) ?? 0).toBeGreaterThan(80);
+    // Sudoku is Arena-only: far too long for the daily battery.
+    expect(seen.get('G8') ?? 0).toBe(0);
   });
 
   it('a modulator keeps its skill in and puts it first', () => {

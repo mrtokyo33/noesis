@@ -77,6 +77,34 @@ export interface TowerProblem {
 
 const B_BY_MOVES: Record<number, number> = { 3: -1.2, 4: -0.6, 5: 0, 6: 0.5, 7: 0.9, 8: 1.3 };
 
+/** Distance between every pair of the 36 states: one BFS per state, computed once. */
+let distTable: Map<string, number> | null = null;
+function distance(a: TowerState, b: TowerState): number {
+  if (!distTable) {
+    distTable = new Map();
+    for (const s of allStates()) {
+      const from = stateKey(s);
+      const seen = new Map([[from, 0]]);
+      let frontier = [s];
+      for (let d = 1; frontier.length; d++) {
+        const next: TowerState[] = [];
+        for (const x of frontier)
+          for (const [f, t] of legalMoves(x)) {
+            const ns = applyMove(x, f, t);
+            const k = stateKey(ns);
+            if (!seen.has(k)) {
+              seen.set(k, d);
+              next.push(ns);
+            }
+          }
+        frontier = next;
+      }
+      for (const [to, d] of seen) distTable.set(`${from}>${to}`, d);
+    }
+  }
+  return distTable.get(`${stateKey(a)}>${stateKey(b)}`) ?? Infinity;
+}
+
 export function generateTower(rng: Rng, targets: number[] = [4, 5, 7]): TowerProblem[] {
   const r = rng.fork(`tower-${targets.join('-')}`);
   const states = allStates();
@@ -86,7 +114,7 @@ export function generateTower(rng: Rng, targets: number[] = [4, 5, 7]): TowerPro
     for (const a of states)
       for (const b of states) {
         // Prefer full-tower or spread goals that aren't trivial; any exact-distance pair is valid.
-        if (bfsDistance(a, b) === d && !used.has(stateKey(a) + stateKey(b))) pairs.push([a, b]);
+        if (distance(a, b) === d && !used.has(stateKey(a) + stateKey(b))) pairs.push([a, b]);
       }
     const [start, goal] = r.pick(pairs);
     used.add(stateKey(start) + stateKey(goal));

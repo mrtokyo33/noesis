@@ -2,7 +2,8 @@
 
 **A daily cognitive game built on psychometric research.** Three short games a day (3–5 min),
 identical for every player worldwide, scored by a real IRT engine and growing a personal
-Cognitive Graph — with streaks, XP, levels, Synapse points and unlockable variants.
+Cognitive Graph — with streaks, XP, levels, Synapse points and an Arena with four difficulty
+levels per game. Signed-in progress syncs automatically across devices.
 
 ## The games
 
@@ -15,6 +16,12 @@ Cognitive Graph — with streaks, XP, levels, Synapse points and unlockable vari
 | G5 | Periphery — Schulte table | Speed (Gs) + attention | scan time |
 | G6 | Deduction — logic grid | Deductive reasoning | 3PL θ, contradictions |
 | G7 | Tower — Tower of London | Planning | ΔBFS excess moves |
+| G8 | Sudoku — classic 9×9 (Arena only) | Deductive reasoning | solve time + 30 s per wrong digit |
+
+Sudoku puzzles are generated with a unique solution and graded by the techniques a person needs
+(singles → pairs and locked candidates → triples, X-wing, XY-wing). In the Arena every game has
+four levels (Easy, Medium, Hard, Extra hard); Medium is the daily-battery game, and scores are
+normed per level so the Arena Elo is fair at any difficulty.
 
 ## Quick start
 

@@ -112,6 +112,16 @@ CREATE TABLE IF NOT EXISTS oauth_states (
 ALTER TABLE oauth_states ADD COLUMN IF NOT EXISTS link_user_id uuid REFERENCES users(id) ON DELETE CASCADE;
 CREATE INDEX IF NOT EXISTS oauth_states_created_idx ON oauth_states (created_at);
 
+-- Whole game state of an account (XP, Synapse points, streak, daily battery, Arena, shop),
+-- so every device shows the same progress. Written by the app with optimistic concurrency:
+-- each write names the revision it read, and a stale write gets the current copy back.
+CREATE TABLE IF NOT EXISTS user_state (
+  user_id    uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  rev        int NOT NULL,
+  state      jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- Friendships: one row per pair; pending until the addressee accepts.
 CREATE TABLE IF NOT EXISTS friendships (
   requester_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,

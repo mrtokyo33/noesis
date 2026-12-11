@@ -3,8 +3,9 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useNoesis, type ArenaRunResult } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
 import { Rng } from '@/lib/prng';
-import { ARENA_TIERS, FOCUS_ROUNDS, PLACEMENT_RUNS, tierId, tierProgress } from '@/lib/game/arena';
-import { gameBySlug, UNLOCKS } from '@/games/registry';
+import { ARENA_TIERS, focusRounds, PLACEMENT_RUNS, tierId, tierProgress } from '@/lib/game/arena';
+import { gameBySlug } from '@/games/registry';
+import { isDifficulty } from '@/games/types';
 import { GameShell } from '@/components/GameShell';
 import { Icon } from '@/components/Icon';
 import { TierBadge } from '@/components/TierBadge';
@@ -97,9 +98,10 @@ function RunPanel({
 }
 
 /**
- * Arena run. Focused mode (?m=focus) is ranked: standard rules, sets of three rounds, and
- * every run moves the game's mastery rating. Free mode allows any unlocked variant and
- * leaves the rating alone. Neither feeds θ or XP.
+ * Arena run at the difficulty in ?d= (default medium). Focused mode (?m=focus) is ranked:
+ * sets of three rounds (one sudoku), and every run moves the game's mastery rating; scores
+ * are normed per level, so any difficulty rates fairly. Free mode leaves the rating alone.
+ * Neither feeds θ or XP.
  */
 export default function ArenaPlay() {
   const t = useT();
@@ -108,7 +110,8 @@ export default function ArenaPlay() {
   const [params] = useSearchParams();
   const meta = gameBySlug(slug);
   const ranked = params.get('m') === 'focus';
-  const unlocks = useNoesis((s) => s.unlocks);
+  const d = params.get('d');
+  const level = isDifficulty(d) ? d : 'medium';
   const nbackLevel = useNoesis((s) => s.nbackLevel);
   const scorePractice = useNoesis((s) => s.scorePractice);
   const recordArenaRun = useNoesis((s) => s.recordArenaRun);
@@ -118,15 +121,9 @@ export default function ArenaPlay() {
   const rng = useMemo(() => new Rng(`practice:${Date.now()}:${round}`), [round]);
 
   if (!meta) return <Navigate to="/arena" replace />;
-  const requested = params.get('v');
-  const allowed =
-    requested &&
-    unlocks.includes(
-      UNLOCKS.find((u) => u.gameId === meta.id && u.variant === requested)?.id ?? '-',
-    );
-  const variant = !ranked && allowed ? requested : null;
-  const inSet = round % FOCUS_ROUNDS;
-  const setDone = ranked && inSet === FOCUS_ROUNDS - 1;
+  const rounds = focusRounds(meta.id);
+  const inSet = round % rounds;
+  const setDone = ranked && inSet === rounds - 1;
   const back = () => nav(ranked ? '/arena' : '/arena?m=free');
 
   return (
@@ -134,13 +131,13 @@ export default function ArenaPlay() {
       key={round}
       gameId={meta.id}
       mode="practice"
-      variant={variant}
+      level={level}
       rng={rng}
       nbackLevel={nbackLevel}
       autoStart={round > 0}
-      position={ranked ? { i: inSet + 1, n: FOCUS_ROUNDS } : undefined}
+      position={ranked && rounds > 1 ? { i: inSet + 1, n: rounds } : undefined}
       positionKey="arena.roundOf"
-      modeLabel={ranked ? t('arena.focused') : undefined}
+      modeLabel={ranked ? t('arena.focused') : t('arena.free')}
       onOutcome={(o) => {
         const psych = scorePractice(o);
         const res = recordArenaRun(meta.id, psych, ranked);
@@ -163,11 +160,11 @@ export default function ArenaPlay() {
         <>
           <button type="button" className="btn primary lg" onClick={() => setRound((r) => r + 1)}>
             <Icon name={ranked && !setDone ? 'play' : 'refresh'} size={16} />
-            {!ranked
+            {!ranked || rounds === 1
               ? t('shell.again')
               : setDone
                 ? t('arena.newSet')
-                : t('arena.nextRound', { i: inSet + 2, n: FOCUS_ROUNDS })}
+                : t('arena.nextRound', { i: inSet + 2, n: rounds })}
           </button>
           <button type="button" className="btn lg" onClick={back}>
             {t('shell.toArena')}

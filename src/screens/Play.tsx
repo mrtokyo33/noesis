@@ -39,7 +39,7 @@ export default function Play() {
       key={current}
       gameId={current}
       mode="daily"
-      variant={null}
+      level="medium"
       rng={rng}
       nbackLevel={nbackLevel}
       position={{ i: index + 1, n: daily.games.length }}

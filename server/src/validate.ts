@@ -10,7 +10,16 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 /** Daily-battery record ids (mirrors GAME_RECORD_IDS in src/lib/records.ts). */
-export const RECORD_GAME_IDS = new Set(['G1-DNB', 'G2-RPM', 'G3-STS', 'G4-SMR', 'G5-SCH', 'G6-SYL', 'G7-TOL']);
+export const RECORD_GAME_IDS = new Set([
+  'G1-DNB',
+  'G2-RPM',
+  'G3-STS',
+  'G4-SMR',
+  'G5-SCH',
+  'G6-SYL',
+  'G7-TOL',
+  'G8-SDK',
+]);
 const DAY = 86_400_000;
 
 const num = (v: unknown, lo: number, hi: number) =>
@@ -29,7 +38,8 @@ export function recordProblem(r: unknown, now = Date.now()): string | null {
   if (typeof x.seedDate !== 'string' || !DATE_RE.test(x.seedDate)) return 'bad seedDate';
   const seed = Date.parse(`${x.seedDate}T00:00:00Z`);
   // Time zones put "today" up to ~14 h either side of UTC; a year of history is plenty.
-  if (!Number.isFinite(seed) || seed > now + DAY || seed < now - 400 * DAY) return 'seedDate out of range';
+  if (!Number.isFinite(seed) || seed > now + DAY || seed < now - 400 * DAY)
+    return 'seedDate out of range';
   if (!num(x.clientTimestamp, seed - DAY, now + 10 * 60_000)) return 'timestamp out of range';
 
   const m = x.rawMetrics as Record<string, unknown> | undefined;
@@ -40,7 +50,11 @@ export function recordProblem(r: unknown, now = Date.now()): string | null {
   if (!num(m.accuracyRatio, 0, 1)) return 'bad accuracy';
   if (!num(m.falseAlarms, 0, 100_000) || !Number.isInteger(m.falseAlarms)) return 'bad falseAlarms';
   const seq = m.actionSequence;
-  if (!Array.isArray(seq) || seq.length > 5000 || !seq.every((v) => typeof v === 'string' && v.length <= 64))
+  if (
+    !Array.isArray(seq) ||
+    seq.length > 5000 ||
+    !seq.every((v) => typeof v === 'string' && v.length <= 64)
+  )
     return 'bad actionSequence';
 
   const p = x.psychometrics as Record<string, unknown> | undefined;

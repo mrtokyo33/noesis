@@ -9,6 +9,7 @@ import {
 } from './logic';
 import { eventTime, fmtPct, stampOnset, useKeyDown } from '../common';
 import type { GameProps } from '../types';
+import { NBACK_N } from '../difficulty';
 import { useT } from '@/lib/i18n';
 import { useNoesis } from '@/store/useNoesis';
 import { playLetterTone, sfx, speakLetter } from '@/lib/audio';
@@ -18,11 +19,11 @@ import './nback.css';
 
 type Fb = 'good' | 'bad' | 'miss' | null;
 
-export default function NBack({ rng, mode, variant, nbackLevel, onComplete }: GameProps) {
+export default function NBack({ rng, mode, level, nbackLevel, onComplete }: GameProps) {
   const t = useT();
   const lang = useNoesis((s) => s.settings.lang);
   const audioMode = useNoesis((s) => s.settings.audioMode);
-  const n = variant === 'n4' ? 4 : variant === 'n3' ? 3 : mode === 'daily' ? nbackLevel : 2;
+  const n = mode === 'daily' ? nbackLevel : NBACK_N[level];
   const trials = useMemo(() => generateNBack(rng, n), [rng, n]);
 
   const [idx, setIdx] = useState(-1);
@@ -84,7 +85,7 @@ export default function NBack({ rng, mode, variant, nbackLevel, onComplete }: Ga
     if (done.current) return;
     done.current = true;
     const s = scoreNBack(trials, responses.current, n);
-    const measure = `nback.dprime.n${Math.min(4, Math.max(2, n))}` as MeasureId;
+    const measure = `nback.dprime.n${Math.min(4, Math.max(1, n))}` as MeasureId;
     onComplete({
       raw: {
         reactionTimesMs: s.rts,

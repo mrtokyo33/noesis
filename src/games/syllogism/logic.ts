@@ -105,11 +105,21 @@ export function countSolutions(n: number, clues: Clue[]): number {
   return allAssignments(n).filter((a) => clues.every((c) => holds(c, a))).length;
 }
 
-export function generateSyllogism(rng: Rng, n = 3): SylPuzzle {
-  const r = rng.fork(`syllogism-${n}`);
+/**
+ * How premises are picked: "normal" is the standard puzzle; "direct" lists direct facts
+ * first (easier); "indirect" never states a fact directly (harder: all chained inference).
+ */
+export type SylStyle = 'direct' | 'normal' | 'indirect';
+
+const ITEM_B: Record<string, number> = { '3-direct': -0.4, '3-normal': 0.2, '4-normal': 1.2 };
+
+export function generateSyllogism(rng: Rng, n = 3, style: SylStyle = 'normal'): SylPuzzle {
+  const r = rng.fork(style === 'normal' ? `syllogism-${n}` : `syllogism-${n}-${style}`);
   const space = allAssignments(n);
   const solution = r.pick(space);
-  const trueClues = allClues(n).filter((c) => holds(c, solution));
+  const trueClues = allClues(n).filter(
+    (c) => holds(c, solution) && (style !== 'indirect' || !DIRECT.has(c.t)),
+  );
   const target = n === 3 ? 4 : 7;
   let best: Clue[] | null = null;
   let bestScore = Infinity;
@@ -117,9 +127,14 @@ export function generateSyllogism(rng: Rng, n = 3): SylPuzzle {
     let cands = space;
     const chosen: Clue[] = [];
     // Weaker (negative / relational) premises first: they demand chained inference.
+    // The easy style does the opposite: direct facts first.
+    const sign = style === 'direct' ? -1 : 1;
     const ordered = r
       .shuffle(trueClues)
-      .sort((a, b) => Number(DIRECT.has(a.t)) - Number(DIRECT.has(b.t)) + (r.next() - 0.5) * 1.2);
+      .sort(
+        (a, b) =>
+          sign * (Number(DIRECT.has(a.t)) - Number(DIRECT.has(b.t))) + (r.next() - 0.5) * 1.2,
+      );
     for (const c of ordered) {
       const next = cands.filter((a) => holds(c, a));
       if (next.length < cands.length) {
@@ -128,13 +143,17 @@ export function generateSyllogism(rng: Rng, n = 3): SylPuzzle {
       }
       if (cands.length === 1) break;
     }
+    if (cands.length !== 1) continue; // only possible without direct facts
     // Prune redundant premises.
     for (let i = chosen.length - 1; i >= 0; i--) {
       const without = chosen.filter((_, k) => k !== i);
       if (countSolutions(n, without) === 1) chosen.splice(i, 1);
     }
     const direct = chosen.filter((c) => DIRECT.has(c.t)).length;
-    const score = Math.abs(chosen.length - target) * 3 + direct;
+    // Standard: as few direct facts as possible. Easy: at least two of them.
+    const score =
+      Math.abs(chosen.length - target) * 3 +
+      (style === 'direct' ? Math.max(0, 2 - direct) : direct);
     if (score < bestScore) {
       bestScore = score;
       best = chosen;
@@ -147,7 +166,7 @@ export function generateSyllogism(rng: Rng, n = 3): SylPuzzle {
     objectNames: r.shuffle(Array.from({ length: OBJECT_POOL_SIZE }, (_, i) => i)).slice(0, n),
     solution,
     clues: r.shuffle(best ?? trueClues),
-    item: n === 3 ? { a: 1.2, b: 0.2, c: 0 } : { a: 1.3, b: 1.2, c: 0 },
+    item: { a: n === 3 ? 1.2 : 1.3, b: ITEM_B[`${n}-${style}`] ?? 1.8, c: 0 },
   };
 }
 

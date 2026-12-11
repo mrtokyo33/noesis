@@ -13,20 +13,26 @@
  * less than a stable one (completion time on a Schulte table, r ≈ .75).
  */
 
+import type { Difficulty } from '@/games/types';
+
 export type MeasureId =
+  | 'nback.dprime.n1'
   | 'nback.dprime.n2'
   | 'nback.dprime.n3'
   | 'nback.dprime.n4'
   | 'stroop.switchCost'
   | 'stroop.accuracy'
   | 'stroop.ies'
+  | 'schulte.time.4'
   | 'schulte.time'
   | 'schulte.time.6'
+  | 'schulte.time.7'
   | 'rotation.rt'
   | 'raven.time'
   | 'syllogism.time'
   | 'syllogism.contradictions'
-  | 'tower.excess';
+  | 'tower.excess'
+  | 'sudoku.time';
 
 export interface Norm {
   mean: number;
@@ -40,6 +46,16 @@ export interface Norm {
 }
 
 export const NORMS: Record<MeasureId, Norm> = {
+  'nback.dprime.n1': {
+    mean: 2.9,
+    sd: 0.8,
+    log: false,
+    higherIsBetter: true,
+    reliability: 0.6,
+    unit: "d'",
+    source:
+      'Dual 1-back (Arena "easy"): near-ceiling for most adults; extrapolated upward from the 2-back norm.',
+  },
   'nback.dprime.n2': {
     mean: 2.0,
     sd: 0.9,
@@ -98,6 +114,15 @@ export const NORMS: Record<MeasureId, Norm> = {
     source:
       'Inverse efficiency score (median correct RT / accuracy; Townsend & Ashby, 1983) — neutralises speed–accuracy trade-offs. Anchored on ≈ 880 ms median RT at 92 % accuracy in mixed cued-switching blocks.',
   },
+  'schulte.time.4': {
+    mean: Math.log(22.5),
+    sd: 0.33,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.7,
+    unit: 's',
+    source: '4×4 scaled from the 5×5 norm by item count (16/25) with a search-cost exponent ≈ 1.4.',
+  },
   'schulte.time': {
     mean: Math.log(42),
     sd: 0.33,
@@ -116,6 +141,15 @@ export const NORMS: Record<MeasureId, Norm> = {
     reliability: 0.75,
     unit: 's',
     source: '6×6 scaled from the 5×5 norm by item count (36/25) with a search-cost exponent ≈ 1.4.',
+  },
+  'schulte.time.7': {
+    mean: Math.log(108),
+    sd: 0.35,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.75,
+    unit: 's',
+    source: '7×7 scaled from the 5×5 norm by item count (49/25) with a search-cost exponent ≈ 1.4.',
   },
   'rotation.rt': {
     // Naive adults on a phone or laptop, not trained lab observers: slower and more spread.
@@ -167,10 +201,67 @@ export const NORMS: Record<MeasureId, Norm> = {
     source:
       'Excess moves over the BFS optimum on 4-, 5- and 7-move problems; scaled from Tower of London adult norms (PEBL; Michalec et al., 2017).',
   },
+  'sudoku.time': {
+    // Medium (≈ 30 givens, singles only); the other levels are in LEVEL_NORMS.
+    mean: Math.log(720),
+    sd: 0.5,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.6,
+    unit: 's',
+    source:
+      'Solve time + 30 s per wrong digit. Casual adult players take ≈ 5–8 min on easy, 10–15 on medium, 15–25 on hard and 25–40 on expert grids (app and puzzle-book benchmarks). Provisional.',
+  },
 };
 
-export function standardize(id: MeasureId, raw: number): number {
-  const n = NORMS[id];
+/**
+ * Arena difficulty: what a typical player scores on each level. A level missing here
+ * uses the standard ("medium") norm above. Measures whose id already names the level
+ * (N-back N, Schulte size) need no entry.
+ */
+export const LEVEL_NORMS: Partial<Record<MeasureId, Partial<Record<Difficulty, Partial<Norm>>>>> = {
+  'stroop.accuracy': { easy: { mean: 0.95 }, hard: { mean: 0.88 }, extreme: { mean: 0.82 } },
+  'stroop.ies': {
+    easy: { mean: Math.log(950 / 0.95) },
+    hard: { mean: Math.log(800 / 0.88) },
+    extreme: { mean: Math.log(700 / 0.82) },
+  },
+  'rotation.rt': {
+    easy: { mean: Math.log(3100) },
+    hard: { mean: Math.log(4700) },
+    extreme: { mean: Math.log(5400) },
+  },
+  'raven.time': {
+    easy: { mean: Math.log(22) },
+    hard: { mean: Math.log(40) },
+    extreme: { mean: Math.log(50) },
+  },
+  'syllogism.time': {
+    easy: { mean: Math.log(90) },
+    hard: { mean: Math.log(240) },
+    extreme: { mean: Math.log(330) },
+  },
+  'syllogism.contradictions': { hard: { mean: 0.5, sd: 0.8 }, extreme: { mean: 0.7, sd: 0.9 } },
+  'tower.excess': {
+    easy: { mean: 1.5, sd: 2 },
+    hard: { mean: 4, sd: 3.5 },
+    extreme: { mean: 5, sd: 4 },
+  },
+  'sudoku.time': {
+    easy: { mean: Math.log(400) },
+    hard: { mean: Math.log(1200) },
+    extreme: { mean: Math.log(1900) },
+  },
+};
+
+/** The norm of a measure on a given level (the standard one when the level has none). */
+export function normFor(id: MeasureId, level?: Difficulty): Norm {
+  const over = level ? LEVEL_NORMS[id]?.[level] : undefined;
+  return over ? { ...NORMS[id], ...over } : NORMS[id];
+}
+
+export function standardize(id: MeasureId, raw: number, level?: Difficulty): number {
+  const n = normFor(id, level);
   const x = n.log ? Math.log(Math.max(raw, 1e-6)) : raw;
   const z = (x - n.mean) / n.sd;
   return n.higherIsBetter ? z : -z;

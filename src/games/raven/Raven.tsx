@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { generateMatrix, SEGMENTS, type Figure } from './logic';
 import { fmtS, stampOnset, useKeyDown, useTimers } from '../common';
 import type { GameProps } from '../types';
+import { RAVEN } from '../difficulty';
 import type { ItemResponse } from '@/lib/psychometrics/irt';
 import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
@@ -61,13 +62,17 @@ function polygon(n: number, r: number): string {
   }).join(' ');
 }
 
-export default function Raven({ rng, variant, onComplete }: GameProps) {
+export default function Raven({ rng, level, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const size = variant === '4x4' ? 4 : 3;
+  const { size, levels } = RAVEN[level];
   const matrices = useMemo(
-    () => ([1, 2, 3] as const).map((lv) => generateMatrix(rng, lv, size)),
-    [rng, size],
+    // A rule level drawn twice gets its own sub-stream, or both puzzles would be the same.
+    () =>
+      levels.map((lv, k) =>
+        generateMatrix(levels.indexOf(lv) === k ? rng : rng.fork(`again-${k}`), lv, size),
+      ),
+    [rng, size, levels],
   );
   const [mi, setMi] = useState(0);
   const [attempts, setAttempts] = useState(2);

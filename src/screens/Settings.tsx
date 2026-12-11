@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { useNoesis } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
-import { cloudAvailable, syncNow } from '@/lib/sync';
+import { cloudAvailable, useSyncStatus } from '@/lib/sync';
 import { downloadBlob } from '@/lib/share';
 import { useAuth } from '@/store/useAuth';
 import { Icon } from '@/components/Icon';
@@ -17,26 +17,15 @@ export default function Settings() {
   const deviceId = useNoesis((x) => x.deviceId);
   const records = useNoesis((x) => x.records);
   const lastSync = useNoesis((x) => x.cloud.lastSync);
+  const sync = useSyncStatus();
   const exportData = useNoesis((x) => x.exportData);
   const importData = useNoesis((x) => x.importData);
   const resetAll = useNoesis((x) => x.resetAll);
   const me = useAuth((x) => x.me);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [syncing, setSyncing] = useState(false);
   const [toast, show] = useToast();
   const cloud = cloudAvailable();
-
-  async function sync() {
-    setSyncing(true);
-    try {
-      const res = await syncNow();
-      show(t('settings.synced', { n: res.records.length }));
-    } catch {
-      show(t('settings.syncError'));
-    } finally {
-      setSyncing(false);
-    }
-  }
+  const syncedAt = sync.at ?? lastSync;
 
   return (
     <div className="stack stagger" style={{ '--gap': '16px' } as React.CSSProperties}>
@@ -126,23 +115,22 @@ export default function Settings() {
             </Link>
           </>
         )}
-        {cloud && (
-          <div className="row wrap" style={{ '--gap': '10px' } as React.CSSProperties}>
-            <button type="button" className="btn sm" onClick={sync} disabled={syncing}>
-              <Icon name="refresh" size={16} />
-              {t('settings.sync')}
-            </button>
-            {lastSync && (
-              <span className="tiny dim">
-                {t('settings.lastSync', {
-                  when: new Date(lastSync).toLocaleString(s.lang === 'pt' ? 'pt-BR' : 'en-US', {
-                    dateStyle: 'short',
-                    timeStyle: 'short',
-                  }),
-                })}
-              </span>
-            )}
-          </div>
+        {cloud && me && (
+          <p className={`small sync-status ${sync.phase}`} aria-live="polite">
+            <span className="sync-dot" aria-hidden="true" />
+            {sync.phase === 'syncing'
+              ? t('settings.syncing')
+              : sync.phase === 'offline'
+                ? t('settings.syncRetry')
+                : syncedAt
+                  ? `${t('settings.syncAuto')} ${t('settings.syncedAt', {
+                      when: new Date(syncedAt).toLocaleTimeString(
+                        s.lang === 'pt' ? 'pt-BR' : 'en-US',
+                        { hour: '2-digit', minute: '2-digit' },
+                      ),
+                    })}.`
+                  : t('settings.syncAuto')}
+          </p>
         )}
         <div className="tiny dim mono">
           {t('settings.device')}: {deviceId}

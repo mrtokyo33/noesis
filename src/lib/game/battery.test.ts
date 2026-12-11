@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reconcileBattery, selectBattery } from './battery';
-import { GAME_IDS, type GameId } from '@/games/types';
+import { DAILY_GAME_IDS as GAME_IDS, type GameId } from '@/games/types';
 
 const day = '2026-12-11';
 const fresh = selectBattery(day);

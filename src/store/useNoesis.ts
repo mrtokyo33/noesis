@@ -25,8 +25,8 @@ import { measuresToEvidence, scoreOutcome, type PsychResult } from '@/lib/psycho
 import { sd } from '@/lib/psychometrics/normal';
 import { createRecord, type CognitiveSessionRecord } from '@/lib/records';
 import { uuid } from '@/lib/crypto';
-import { GAMES, UNLOCKS } from '@/games/registry';
-import type { AxisId, GameId, GameOutcome, Highlight, SubnodeId } from '@/games/types';
+import { GAMES, RETIRED_VARIANTS, UNLOCKS } from '@/games/registry';
+import type { AxisId, Difficulty, GameId, GameOutcome, Highlight, SubnodeId } from '@/games/types';
 import type { Lang } from '@/lib/i18n';
 
 /** How much animation the interface uses: full "juice", calm (subtle) or off. */
@@ -38,6 +38,8 @@ export interface Settings {
   haptics: boolean;
   audioMode: 'voice' | 'tone';
   motion: MotionLevel;
+  /** Difficulty last picked in the Arena (kept per device). */
+  arenaLevel?: Difficulty;
 }
 
 export interface DailyGameResult {
@@ -125,6 +127,7 @@ interface Actions {
 }
 
 export type NoesisState = Data & Actions & { hydrated: boolean };
+export type NoesisData = Data;
 
 const initialLang = (): Lang =>
   typeof navigator !== 'undefined' && navigator.language.toLowerCase().startsWith('pt')
@@ -140,6 +143,7 @@ const freshData = (): Data => ({
     haptics: true,
     audioMode: 'voice',
     motion: 'full',
+    arenaLevel: 'medium',
   },
   daily: null,
   history: [],
@@ -458,13 +462,23 @@ export const useNoesis = create<NoesisState>()(
     }),
     {
       name: 'noesis-state',
-      version: 2,
-      // v2: the "reduce motion" toggle became a three-level animation setting.
+      version: 3,
       migrate: (persisted, version) => {
-        const st = persisted as { settings?: Partial<Settings> & { reducedMotion?: boolean } };
+        const st = persisted as {
+          settings?: Partial<Settings> & { reducedMotion?: boolean };
+          unlocks?: string[];
+          ps?: number;
+        };
+        // v2: the "reduce motion" toggle became a three-level animation setting.
         if (version < 2 && st?.settings) {
           const { reducedMotion, ...rest } = st.settings;
           st.settings = { ...rest, motion: reducedMotion ? 'off' : 'full' };
+        }
+        // v3: Arena variants became free difficulty levels; their price is refunded.
+        if (version < 3 && st && Array.isArray(st.unlocks)) {
+          const refund = st.unlocks.reduce((n, id) => n + (RETIRED_VARIANTS[id] ?? 0), 0);
+          st.unlocks = st.unlocks.filter((id) => !(id in RETIRED_VARIANTS));
+          st.ps = (st.ps ?? 0) + refund;
         }
         return st as unknown as NoesisState;
       },

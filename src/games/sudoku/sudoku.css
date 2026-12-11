@@ -1,0 +1,326 @@
+.sd-body {
+  justify-content: flex-start;
+  gap: 14px;
+  padding-top: 4px;
+}
+.sd-note {
+  margin: -6px 0 -4px;
+}
+
+/* Board: 3×3 boxes with thick gaps, 3×3 cells inside with thin ones. */
+.sd-board {
+  --sd-w: min(94vw, 468px);
+  width: var(--sd-w);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--line-focus);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sd-box {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.sd-box:nth-child(1) {
+  border-top-left-radius: 11px;
+}
+.sd-box:nth-child(3) {
+  border-top-right-radius: 11px;
+}
+.sd-box:nth-child(7) {
+  border-bottom-left-radius: 11px;
+}
+.sd-box:nth-child(9) {
+  border-bottom-right-radius: 11px;
+}
+.sd-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: var(--l0);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  font: inherit;
+  font-size: calc(var(--sd-w) / 9 * 0.52);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.sd-cell:focus-visible {
+  outline: 2px solid var(--slate);
+  outline-offset: -2px;
+}
+.sd-cell.given {
+  font-weight: 700;
+  color: var(--text);
+}
+.sd-cell.user {
+  color: #9db6cf;
+  font-weight: 600;
+}
+.sd-cell.wrong {
+  color: #e3b1ac;
+  font-weight: 600;
+  background: var(--coral-soft);
+}
+.sd-cell.peer {
+  background: #191b1f;
+}
+.sd-cell.same {
+  background: rgba(91, 123, 154, 0.24);
+}
+.sd-cell.sel {
+  background: rgba(91, 123, 154, 0.42);
+  box-shadow: inset 0 0 0 2px var(--slate);
+}
+.sd-cell.wrong.sel {
+  box-shadow: inset 0 0 0 2px var(--coral);
+}
+.sd-cell.flash {
+  background: var(--sage-soft);
+}
+.motion-full .sd-cell.flash .sd-digit {
+  animation: sd-pop 420ms var(--spring, var(--ease));
+}
+@keyframes sd-pop {
+  40% {
+    transform: scale(1.22);
+  }
+}
+.sd-board.solved {
+  box-shadow:
+    0 0 0 1px var(--sage),
+    0 0 32px -6px rgba(94, 138, 117, 0.6);
+}
+
+/* Pencil notes: a 3×3 mini grid of small digits. */
+.sd-notes {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  font-size: calc(var(--sd-w) / 9 * 0.24);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.sd-notes i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+}
+.sd-notes i.hot {
+  color: var(--text);
+  background: var(--slate-soft);
+}
+
+/* Tools: pen / pencil toggle, eraser, undo. */
+.sd-tools {
+  width: var(--sd-w, min(94vw, 468px));
+  max-width: min(94vw, 468px);
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 8px;
+}
+.sd-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  gap: 3px;
+  border-radius: var(--r);
+  background: var(--l1);
+  border: 1px solid var(--line);
+}
+.sd-mode button,
+.sd-tool {
+  min-height: 50px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    transform 200ms var(--spring, var(--ease));
+}
+.sd-mode button.on {
+  background: var(--slate-soft);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--slate);
+}
+.sd-tool {
+  border: 1px solid var(--line);
+  background: var(--l1);
+}
+.sd-tool:hover:not(:disabled),
+.sd-mode button:hover:not(.on) {
+  background: var(--l2);
+  color: var(--text);
+}
+.sd-tool:active:not(:disabled),
+.sd-mode button:active {
+  transform: scale(0.95);
+}
+.sd-tool:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Number pad: one row of 1–9, with how many of each are still missing. */
+.sd-pad {
+  width: min(94vw, 468px);
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+}
+.sd-pad button {
+  height: 58px;
+  min-width: 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--l1);
+  color: var(--text);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform 200ms var(--spring, var(--ease));
+}
+.sd-pad button .d {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.sd-pad button .left {
+  font-size: 10.5px;
+  color: var(--text-3);
+  min-height: 12px;
+  line-height: 12px;
+}
+.sd-pad button:hover:not(:disabled) {
+  background: var(--l2);
+  border-color: var(--line-focus);
+}
+.sd-pad button:active:not(:disabled) {
+  transform: scale(0.93);
+}
+.sd-pad button.on {
+  border-color: var(--slate);
+}
+.sd-pad button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+/* In pencil mode the digits look like notes: smaller, lighter. */
+.sd-pad.pencil button .d {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.sd-pad.pencil button {
+  border-style: dashed;
+}
+.sd-hint {
+  margin-top: -4px;
+  text-align: center;
+  min-height: 16px;
+}
+
+@media (max-width: 380px) {
+  .sd-pad {
+    gap: 3px;
+  }
+  .sd-pad button {
+    height: 52px;
+    border-radius: 10px;
+  }
+  .sd-pad button .d {
+    font-size: 19px;
+  }
+}
+
+/* Tutorial: a 4×4 board (2×2 boxes) and a 1–4 pad. */
+.sd-board.sd-mini {
+  --sd-w: 196px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.sd-mini .sd-box {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  border-radius: 0;
+}
+.sd-mini .sd-box:nth-child(1) {
+  border-top-left-radius: 11px;
+}
+.sd-mini .sd-box:nth-child(2) {
+  border-top-right-radius: 11px;
+}
+.sd-mini .sd-box:nth-child(3) {
+  border-bottom-left-radius: 11px;
+}
+.sd-mini .sd-box:nth-child(4) {
+  border-bottom-right-radius: 11px;
+}
+.sd-mini .sd-cell {
+  font-size: calc(var(--sd-w) / 4 * 0.44);
+}
+.sd-mini .sd-notes {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  font-size: calc(var(--sd-w) / 4 * 0.2);
+}
+.sd-mini .sd-cell.lit {
+  background: rgba(91, 123, 154, 0.26);
+}
+.sd-pad.sd-mini-pad {
+  width: 196px;
+  grid-template-columns: repeat(4, 1fr);
+}
+.sd-pad.sd-mini-pad button {
+  height: 44px;
+}
+.sd-mode.sd-mini-mode {
+  width: 196px;
+}
+.sd-mode.sd-mini-mode button {
+  min-height: 40px;
+  flex-direction: row;
+  gap: 6px;
+}
