@@ -4,7 +4,8 @@ import { GAMES } from '@/games/registry';
 import type { GameId, GameOutcome, Highlight, Mode } from '@/games/types';
 import type { Rng } from '@/lib/prng';
 import type { PsychResult } from '@/lib/psychometrics/scoring';
-import { displayPercentile, tierOf } from '@/lib/psychometrics/scoring';
+import { displayPercentile, isSpeedMeasure, tierOf } from '@/lib/psychometrics/scoring';
+import type { MeasureId } from '@/lib/psychometrics/norms';
 import { useT } from '@/lib/i18n';
 import { primeAudio, sfx } from '@/lib/audio';
 import { Icon } from './Icon';
@@ -64,6 +65,7 @@ export function GameShell({
   const [phase, setPhase] = useState<Phase>(autoStart ? 'countdown' : 'intro');
   const [count, setCount] = useState(3);
   const [result, setResult] = useState<ShellResult | null>(null);
+  const [slowTip, setSlowTip] = useState(false);
   // The intro is always the full step-by-step tutorial.
   const Tut = TUTORIALS[gameId];
   const outcomeRef = useRef(onOutcome);
@@ -102,6 +104,12 @@ export function GameShell({
   const handleComplete = useCallback(async (o: GameOutcome) => {
     setPhase('scoring');
     const r = await outcomeRef.current(o);
+    // All correct, but a low score that came from speed: say so, or it reads as unfair.
+    setSlowTip(
+      o.raw.accuracyRatio >= 0.999 &&
+        r.psych.tScore < 45 &&
+        (Object.keys(o.measures) as MeasureId[]).some(isSpeedMeasure),
+    );
     setResult(r);
     sfx.complete();
     setPhase('result');
@@ -242,6 +250,12 @@ export function GameShell({
               <InfoTip term="provisional" size={13} />
             </p>
           </div>
+          {slowTip && (
+            <p className="card tight small slow-tip">
+              <Icon name="check" size={16} />
+              <span>{t('shell.slowTip')}</span>
+            </p>
+          )}
           <div
             style={{
               width: '100%',

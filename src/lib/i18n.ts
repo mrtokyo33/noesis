@@ -112,6 +112,8 @@ const en = {
   'shell.quit': 'Quit',
   'shell.result': 'Result',
   'shell.better': 'Better than {p}% of players',
+  'shell.slowTip':
+    'You got every one right. This score also measures speed: answer as soon as you are sure, without rushing.',
   'shell.provisional': 'Provisional norms · ±{se} T',
   'shell.nextGame': 'Next game',
   'shell.finish': 'See today’s results',
@@ -857,6 +859,8 @@ const pt: Dict = {
   'shell.quit': 'Sair',
   'shell.result': 'Resultado',
   'shell.better': 'Melhor que {p}% dos jogadores',
+  'shell.slowTip':
+    'Você acertou todas. Aqui a nota também mede a velocidade: responda assim que tiver certeza, sem pressa demais.',
   'shell.provisional': 'Normas provisórias · ±{se} T',
   'shell.nextGame': 'Próximo jogo',
   'shell.finish': 'Ver resultados de hoje',

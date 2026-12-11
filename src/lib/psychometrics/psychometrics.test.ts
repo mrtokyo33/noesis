@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalCdf, normalInv } from './normal';
 import { dPrime } from './sdt';
 import { estimateTheta, p3pl, info3pl, updateTrait, D } from './irt';
-import { scoreOutcome, tierOf } from './scoring';
+import { SPEED_Z_FLOOR, measuresToEvidence, scoreOutcome, tierOf } from './scoring';
 import { standardize } from './norms';
 
 describe('normal distribution', () => {
@@ -102,5 +102,19 @@ describe('integrity & speed–accuracy guards', () => {
     });
     expect(r.flagged).toBe(true);
     expect(r.tScore).toBeLessThanOrEqual(50);
+  });
+});
+
+describe('speed floor', () => {
+  it('a very slow time pulls at most SPEED_Z_FLOOR down, a fast one still counts fully', () => {
+    const [slow] = measuresToEvidence({ 'rotation.rt': 60_000 });
+    expect(slow?.z).toBe(-SPEED_Z_FLOOR);
+    const [fast] = measuresToEvidence({ 'rotation.rt': 1_000 });
+    expect(fast?.z).toBeGreaterThan(2.5);
+  });
+
+  it('non-speed measures keep the wider floor', () => {
+    const [acc] = measuresToEvidence({ 'stroop.accuracy': 0 });
+    expect(acc?.z).toBeLessThan(-SPEED_Z_FLOOR);
   });
 });

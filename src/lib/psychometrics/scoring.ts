@@ -1,6 +1,6 @@
 import { estimateTheta, type GaussianEvidence } from './irt';
 import { normalCdf, clamp, median } from './normal';
-import { standardize, evidenceSe, type MeasureId } from './norms';
+import { NORMS, standardize, evidenceSe, type MeasureId } from './norms';
 import type { GameOutcome } from '@/games/types';
 
 export interface PsychResult {
@@ -17,13 +17,22 @@ export interface PsychResult {
 /** Anticipations faster than this are biologically implausible for choice RT. */
 export const MIN_PLAUSIBLE_RT_MS = 120;
 
+/** Lowest z a time measure can contribute (see measuresToEvidence). */
+export const SPEED_Z_FLOOR = 2;
+
+export const isSpeedMeasure = (id: MeasureId): boolean =>
+  NORMS[id].log && !NORMS[id].higherIsBetter;
+
 export function measuresToEvidence(
   measures: GameOutcome['measures'],
 ): { id: MeasureId; z: number; ev: GaussianEvidence }[] {
   return (Object.entries(measures) as [MeasureId, number | undefined][])
     .filter((e): e is [MeasureId, number] => typeof e[1] === 'number' && Number.isFinite(e[1]))
     .map(([id, raw]) => {
-      const z = clamp(standardize(id, raw), -3.5, 3.5);
+      // Being very slow mostly reflects caution (the speed–accuracy trade-off), not low
+      // ability, so a time measure can pull at most 2 SD down; speed still rewards fully.
+      const floor = isSpeedMeasure(id) ? -SPEED_Z_FLOOR : -3.5;
+      const z = clamp(standardize(id, raw), floor, 3.5);
       return { id, z, ev: { z, se: evidenceSe(id) } };
     });
 }

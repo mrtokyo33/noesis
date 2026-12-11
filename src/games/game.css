@@ -142,3 +142,19 @@
 .flash-bad {
   box-shadow: 0 0 0 1px var(--coral) !important;
 }
+
+/* Result: all correct, but slow — explain where the score came from. */
+.slow-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 520px;
+  color: var(--text-2);
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+.slow-tip svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--sage);
+}

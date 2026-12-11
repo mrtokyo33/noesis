@@ -118,14 +118,15 @@ export const NORMS: Record<MeasureId, Norm> = {
     source: '6×6 scaled from the 5×5 norm by item count (36/25) with a search-cost exponent ≈ 1.4.',
   },
   'rotation.rt': {
-    mean: Math.log(3200),
-    sd: 0.35,
+    // Naive adults on a phone or laptop, not trained lab observers: slower and more spread.
+    mean: Math.log(4000),
+    sd: 0.45,
     log: true,
     higherIsBetter: false,
     reliability: 0.8,
     unit: 'ms',
     source:
-      'Shepard & Metzler (1971): RT rises linearly ≈ 16.7–20 ms/° (Metzler & Shepard, 1974); 45–135° pairs centre ≈ 2.5–4 s.',
+      'Shepard & Metzler (1971): RT rises linearly ≈ 16.7–20 ms/° (Metzler & Shepard, 1974); trained observers ≈ 2.5–4 s at 45–135°, naive online samples slower and more variable (Ganis & Kievit, 2015). Provisional.',
   },
   'raven.time': {
     mean: Math.log(32),
