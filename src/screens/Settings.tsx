@@ -115,7 +115,12 @@ export default function Settings() {
         ) : (
           <>
             <p className="small muted">{t('settings.guestCloud')}</p>
-            <Link to="/login" state={{ from: '/settings' }} className="btn sm" style={{ alignSelf: 'flex-start' }}>
+            <Link
+              to="/login"
+              state={{ from: '/settings' }}
+              className="btn sm"
+              style={{ alignSelf: 'flex-start' }}
+            >
               <Icon name="user" size={16} />
               {t('settings.signIn')}
             </Link>
@@ -192,8 +197,9 @@ export default function Settings() {
         </span>
         <Icon name="arrowRight" size={16} className="muted" />
       </Link>
-      <p className="tiny dim" style={{ textAlign: 'center' }}>
-        Noesis v0.1.0
+      <p className="tiny dim legal-links" style={{ textAlign: 'center' }}>
+        Noesis v0.1.0 · <Link to="/privacy">{t('legal.privacy')}</Link> ·{' '}
+        <Link to="/terms">{t('legal.terms')}</Link>
       </p>
       {toast}
     </div>

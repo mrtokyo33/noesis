@@ -22,6 +22,7 @@ import Ranking from './screens/Ranking';
 import Streak from './screens/Streak';
 import Ranks from './screens/Ranks';
 import Shop from './screens/Shop';
+import Legal from './screens/Legal';
 import { useAuth } from './store/useAuth';
 import { API_URL, cloudAvailable } from './lib/api';
 import { syncNow } from './lib/sync';
@@ -111,6 +112,10 @@ export default function App() {
           <Route path="streak" element={<Streak />} />
           <Route path="ranks" element={<Ranks />} />
           <Route path="shop" element={<Shop />} />
+          <Route path="privacy" element={<Legal doc="privacy" />} />
+          <Route path="terms" element={<Legal doc="terms" />} />
+          <Route path="privacidade" element={<Legal doc="privacy" />} />
+          <Route path="termos" element={<Legal doc="terms" />} />
           <Route path="friends" element={<Friends />} />
           <Route path="profile" element={<MyProfile />} />
           <Route path="profile/edit" element={<EditProfile />} />

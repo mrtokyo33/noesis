@@ -329,8 +329,9 @@ export default function Auth({ mode }: { mode: Mode }) {
                 </form>
               </>
             )}
-            <p className="tiny dim" style={{ textAlign: 'center' }}>
-              {t('auth.privacy')}
+            <p className="tiny dim legal-links" style={{ textAlign: 'center' }}>
+              {t('auth.privacy')} {t('legal.agree')} <Link to="/terms">{t('legal.terms')}</Link> ·{' '}
+              <Link to="/privacy">{t('legal.privacy')}</Link>
             </p>
           </div>
 

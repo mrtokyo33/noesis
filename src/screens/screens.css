@@ -214,3 +214,12 @@
     order: -1;
   }
 }
+
+.legal-links a {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.legal-links a:hover {
+  color: var(--text);
+}
