@@ -127,11 +127,22 @@ export default function Settings() {
           </>
         )}
         {cloud && (
-          <button type="button" className="btn" onClick={sync} disabled={syncing}>
-            <Icon name="refresh" size={16} />
-            {t('settings.sync')}
-            {lastSync && <span className="tiny dim">· {new Date(lastSync).toLocaleString()}</span>}
-          </button>
+          <div className="row wrap" style={{ '--gap': '10px' } as React.CSSProperties}>
+            <button type="button" className="btn sm" onClick={sync} disabled={syncing}>
+              <Icon name="refresh" size={16} />
+              {t('settings.sync')}
+            </button>
+            {lastSync && (
+              <span className="tiny dim">
+                {t('settings.lastSync', {
+                  when: new Date(lastSync).toLocaleString(s.lang === 'pt' ? 'pt-BR' : 'en-US', {
+                    dateStyle: 'short',
+                    timeStyle: 'short',
+                  }),
+                })}
+              </span>
+            )}
+          </div>
         )}
         <div className="tiny dim mono">
           {t('settings.device')}: {deviceId}

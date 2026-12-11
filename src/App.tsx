@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
 import { Layout } from './components/Layout';
 import { LogoMark } from './components/Logo';
 import { useNoesis } from './store/useNoesis';
@@ -71,6 +71,28 @@ function CloudSync() {
   return null;
 }
 
+/**
+ * Gives each page its own tab title ("Loja · Noesis") from the page heading, so tabs,
+ * history and search results say where you are. The home page keeps the full name.
+ */
+function PageTitle() {
+  const { pathname } = useLocation();
+  const lang = useNoesis((s) => s.settings.lang);
+  useEffect(() => {
+    const base =
+      lang === 'pt' ? 'Noesis — Bateria cognitiva diária' : 'Noesis — Daily Cognitive Battery';
+    const apply = () => {
+      const h = document.querySelector('main h1, #root h1')?.textContent?.trim();
+      document.title = pathname === '/' || !h ? base : `${h} · Noesis`;
+    };
+    apply();
+    // Pages that load data render their heading a moment later.
+    const ids = [250, 1200].map((ms) => window.setTimeout(apply, ms));
+    return () => ids.forEach(clearTimeout);
+  }, [pathname, lang]);
+  return null;
+}
+
 export default function App() {
   const hydrated = useNoesis((s) => s.hydrated);
   const settings = useNoesis((s) => s.settings);
@@ -96,6 +118,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <CloudSync />
+      <PageTitle />
       <Routes>
         <Route path="login" element={<Auth mode="login" />} />
         <Route path="signup" element={<Auth mode="signup" />} />

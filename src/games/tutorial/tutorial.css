@@ -536,3 +536,8 @@ span.demo-btn {
   border: 1px solid var(--line);
   font-size: 14px;
 }
+
+/* On the last step the card has its own "Start" button: hide the duplicate below it. */
+.tut.tut-last ~ .tut-skip {
+  display: none;
+}

@@ -44,7 +44,7 @@ export function Tutorial({ steps, onStart }: { steps: Step[]; onStart: () => voi
 
   if (!step) return null;
   return (
-    <div className="tut card">
+    <div className={`tut card ${last ? 'tut-last' : ''}`}>
       <div className="tut-visual" key={`v${i}`}>
         {step.visual}
       </div>

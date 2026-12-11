@@ -164,7 +164,12 @@ export function GameShell({
           >
             <Tut n={n} max={max} onStart={start} />
           </Suspense>
-          <button type="button" className="btn lg" onClick={start} style={{ minWidth: 220 }}>
+          <button
+            type="button"
+            className="btn lg tut-skip"
+            onClick={start}
+            style={{ minWidth: 220 }}
+          >
             <Icon name="play" size={16} />
             {t('shell.skipTutorial')}
             <span className="tiny" style={{ opacity: 0.55 }}>

@@ -37,6 +37,8 @@ const en = {
   'home.viewResults': 'View results',
   'home.index': 'Noesis Index',
   'home.guest': 'No sign-up. Your data never leaves this device unless you link an account.',
+  'home.synced': 'Your games sync to your account, so your progress follows you to any device.',
+  'settings.lastSync': 'Last sync: {when}',
   'home.modulator': 'Modulator: {axis}',
   'home.arenaHint': 'Craving more? The Arena is open — practice never touches your official curve.',
   'home.welcomeTitle': 'Train the mind, one battery a day.',
@@ -263,7 +265,7 @@ const en = {
   'status.mastery': 'Mastery',
   'card.percentile': 'Global percentile',
   'card.latency': 'Mean latency · last 10',
-  'card.stability': 'Stability · intra-session SD',
+  'card.stability': 'Stability (SD)',
   'card.sessions': 'Sessions',
   'card.theta': 'θ ± SE',
   'variant.G1:n3': 'Dual Echo · N = 3',
@@ -778,6 +780,9 @@ const pt: Dict = {
   'home.index': 'Índice Noesis',
   'home.guest':
     'Sem cadastro. Seus dados não saem deste aparelho, a menos que você vincule uma conta.',
+  'home.synced':
+    'Suas partidas sincronizam com sua conta, então seu progresso vai junto para qualquer aparelho.',
+  'settings.lastSync': 'Última sincronização: {when}',
   'home.modulator': 'Modulador: {axis}',
   'home.arenaHint':
     'Quer mais? A Arena está aberta — o treino livre nunca altera sua curva oficial.',
@@ -1007,7 +1012,7 @@ const pt: Dict = {
   'status.mastery': 'Maestria',
   'card.percentile': 'Percentil global',
   'card.latency': 'Latência média · últimos 10',
-  'card.stability': 'Estabilidade · DP intra-sessão',
+  'card.stability': 'Estabilidade (DP)',
   'card.sessions': 'Sessões',
   'card.theta': 'θ ± EP',
   'variant.G1:n3': 'Eco Duplo · N = 3',

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useLiveStreak, useNoesis } from '@/store/useNoesis';
+import { useAuth } from '@/store/useAuth';
 import { useT } from '@/lib/i18n';
 import { dayNumber, formatCountdown, msUntilNextUtcDay } from '@/lib/date';
 import { levelFromXp, titleIndex } from '@/lib/game/profile';
@@ -31,6 +32,7 @@ export default function Home() {
   const history = useNoesis((s) => s.history);
   const lang = useNoesis((s) => s.settings.lang);
   const countdown = useCountdown();
+  const signedIn = useAuth((s) => !!s.me);
 
   useEffect(() => {
     ensureDaily();
@@ -179,7 +181,7 @@ export default function Home() {
       </section>
 
       <p className="tiny dim" style={{ textAlign: 'center', marginTop: 6 }}>
-        {complete ? t('home.arenaHint') : t('home.guest')}{' '}
+        {complete ? t('home.arenaHint') : signedIn ? t('home.synced') : t('home.guest')}{' '}
         <Link
           to="/science"
           className="muted"
