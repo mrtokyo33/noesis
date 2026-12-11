@@ -148,13 +148,13 @@ export const NORMS: Record<MeasureId, Norm> = {
       '3×3 logic-grid puzzle with 4 premises; provisional anchor from pilot completion times.',
   },
   'syllogism.contradictions': {
-    mean: 1.0,
-    sd: 1.2,
+    mean: 0.3,
+    sd: 0.6,
     log: false,
     higherIsBetter: false,
     reliability: 0.4,
     unit: '',
-    source: 'Direct structural contradictions placed on the board; provisional.',
+    source: 'Submits with two ✓ on one line (marking itself is free); provisional.',
   },
   'tower.excess': {
     mean: 2.5,

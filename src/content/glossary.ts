@@ -264,7 +264,7 @@ const pt: Record<TermId, Term> = {
   contradictions: {
     title: 'Contradições',
     short:
-      'Marcações impossíveis na grade, como dois ✓ na mesma linha. Indicam que algo não foi deduzido com cuidado.',
+      'Envios com uma marcação impossível, como dois ✓ na mesma linha. Marcar e desmarcar durante o jogo não conta.',
   },
   excess: {
     title: 'Movimentos extras',
@@ -438,7 +438,7 @@ const en: Record<TermId, Term> = {
   contradictions: {
     title: 'Contradictions',
     short:
-      'Impossible marks on the grid, like two ✓ in one row. They show something was not deduced carefully.',
+      'Submits with an impossible mark, like two ✓ in one row. Marking and unmarking during play does not count.',
   },
   excess: {
     title: 'Excess moves',

@@ -45,7 +45,9 @@ const TXT = {
           uma, toque em Enviar.
         </p>
         <p>
-          Acertar no primeiro envio vale mais. Dois ✓ na mesma linha é contradição e tira pontos.
+          Acertar no primeiro envio vale mais. Marcar e desmarcar é livre: só conta como contradição
+          se você <K tone="coral">enviar</K> com dois ✓ na mesma linha ou coluna. Aí as casas ficam
+          vermelhas, o envio não é gasto e você corrige.
         </p>
       </>
     ),
@@ -89,8 +91,9 @@ const TXT = {
           Submit.
         </p>
         <p>
-          Getting it on the first submit is worth more. Two ✓ in one row is a contradiction and
-          costs points.
+          Getting it on the first submit is worth more. Marking and unmarking is free: it only
+          counts as a contradiction if you <K tone="coral">submit</K> with two ✓ in one row or
+          column. Those cells turn red, the submit is not used up, and you fix it.
         </p>
       </>
     ),

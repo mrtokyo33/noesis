@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { generateSyllogism, readAssignment, type Clue, type Mark, type SylPuzzle } from './logic';
+import {
+  conflictCells,
+  generateSyllogism,
+  readAssignment,
+  type Clue,
+  type Mark,
+  type SylPuzzle,
+} from './logic';
 import { fmtS, useTimers } from '../common';
 import type { GameProps } from '../types';
 import { capitalize, useT, type TFn } from '@/lib/i18n';
@@ -51,6 +58,8 @@ export default function Syllogism({ rng, variant, onComplete }: GameProps) {
   const [msg, setMsg] = useState<{ kind: 'bad' | 'warn'; text: string } | null>(null);
   const [submits, setSubmits] = useState(0);
   const [solved, setSolved] = useState<'yes' | 'revealed' | null>(null);
+  // Cells flagged by the last submit; cleared as soon as the board changes.
+  const [flagged, setFlagged] = useState<{ pos: Set<string>; obj: Set<string> } | null>(null);
   const contradictions = useRef(0);
   const actions = useRef<string[]>([]);
   const start = useRef(performance.now());
@@ -67,23 +76,26 @@ export default function Syllogism({ rng, variant, onComplete }: GameProps) {
     const g = grid.map((row) => row.slice());
     (g[r] as Mark[])[c] = nextMark;
     actions.current.push(`${which}:${r}${c}:${nextMark}`);
-    if (nextMark === 2) {
-      const rowV = (g[r] as Mark[]).filter((m) => m === 2).length;
-      const colV = g.map((row) => row[c]).filter((m) => m === 2).length;
-      if (rowV > 1 || colV > 1) {
-        contradictions.current++;
-        setMsg({ kind: 'bad', text: t('syl.contradiction') });
-        sfx.bad();
-        if (haptics) haptic(30);
-      } else {
-        setMsg(null);
-        sfx.tap();
-      }
-    } else sfx.tap();
+    // Marking is free: passing through ✓ on the way back to empty never costs anything.
+    // Contradictions are only judged on submit.
+    sfx.tap();
+    setMsg(null);
+    setFlagged(null);
     (which === 'pos' ? setPos : setObj)(g);
   }
 
   function submit() {
+    const bad = { pos: conflictCells(pos), obj: conflictCells(obj) };
+    if (bad.pos.size + bad.obj.size > 0) {
+      // Submitting two ✓ on one line is a real contradiction: counted, shown, no attempt used.
+      contradictions.current++;
+      actions.current.push('submit:contradiction');
+      setFlagged(bad);
+      setMsg({ kind: 'bad', text: t('syl.contradiction') });
+      sfx.bad();
+      if (haptics) haptic([20, 40, 20]);
+      return;
+    }
     const a = readAssignment(pos);
     const b = readAssignment(obj);
     if (!a || !b) {
@@ -172,11 +184,12 @@ export default function Syllogism({ rng, variant, onComplete }: GameProps) {
             <span className="sy-row">{person}</span>
             {cols.map((_, c) => {
               const m = grid[r]?.[c] ?? 0;
+              const conflict = flagged?.[which].has(`${r}:${c}`);
               return (
                 <button
                   key={c}
                   type="button"
-                  className={`sy-cell m${m} ${solved === 'revealed' && m === 2 ? 'rev' : ''}`}
+                  className={`sy-cell m${m} ${solved === 'revealed' && m === 2 ? 'rev' : ''} ${conflict ? 'conflict' : ''}`}
                   onClick={() => cycle(which, r, c)}
                   aria-label={`${person} ${cols[c]}`}
                 >

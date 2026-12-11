@@ -165,6 +165,21 @@ export function structuralContradictions(grid: Mark[][]): number {
   return c;
 }
 
+/** The V cells ("r:c") that share a row or column with another V. */
+export function conflictCells(grid: Mark[][]): Set<string> {
+  const out = new Set<string>();
+  const n = grid.length;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      if (grid[r]?.[c] !== 2) continue;
+      const rowV = (grid[r] as Mark[]).filter((m) => m === 2).length;
+      const colV = grid.map((row) => row[c]).filter((m) => m === 2).length;
+      if (rowV > 1 || colV > 1) out.add(`${r}:${c}`);
+    }
+  }
+  return out;
+}
+
 /** Reads a complete assignment out of the V marks, or null if incomplete. */
 export function readAssignment(grid: Mark[][]): number[] | null {
   const out: number[] = [];

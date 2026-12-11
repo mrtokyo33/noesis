@@ -63,6 +63,11 @@
   background: var(--slate-soft);
   border-color: var(--slate);
 }
+.sy-cell.conflict {
+  color: var(--coral);
+  background: var(--coral-soft);
+  border-color: var(--coral);
+}
 .sy-cell.rev.m2 {
   background: var(--sage-soft);
   border-color: var(--sage);
