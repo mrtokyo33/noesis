@@ -64,3 +64,28 @@ export function selectBattery(dateKey: string, modulator: AxisId | null = null):
   }
   return order;
 }
+
+/**
+ * Today's stored battery against the one the current rules draw. A battery drawn by an
+ * older app version is swapped for the current one, unless the day is already complete
+ * or a game played or started today would drop out. Returns the stored list when it stays.
+ */
+export function reconcileBattery(
+  daily: {
+    games: GameId[];
+    results: Partial<Record<GameId, unknown>>;
+    interrupted: GameId[];
+    inProgress: GameId | null;
+    rewards: unknown;
+  },
+  fresh: GameId[],
+): GameId[] {
+  const same = fresh.length === daily.games.length && fresh.every((g) => daily.games.includes(g));
+  const touched = [
+    ...(Object.keys(daily.results) as GameId[]),
+    ...daily.interrupted,
+    ...(daily.inProgress ? [daily.inProgress] : []),
+  ];
+  if (same || daily.rewards || !touched.every((g) => fresh.includes(g))) return daily.games;
+  return fresh;
+}

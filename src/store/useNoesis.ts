@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware';
 import { get, set, del } from 'idb-keyval';
 import { daysBetween, utcDateKey } from '@/lib/date';
-import { selectBattery } from '@/lib/game/battery';
+import { reconcileBattery, selectBattery } from '@/lib/game/battery';
 import {
   computeRewards,
   LEVEL_UP_PS,
@@ -184,7 +184,15 @@ export const useNoesis = create<NoesisState>()(
       ensureDaily: () => {
         const today = utcDateKey();
         const s = getState();
-        if (s.daily && s.daily.date === today) return s.daily;
+        if (s.daily && s.daily.date === today) {
+          // A battery drawn by an older app version (another rule) is redrawn today,
+          // as long as the switch keeps every game already played or started.
+          const games = reconcileBattery(s.daily, selectBattery(today, s.modulator));
+          if (games === s.daily.games) return s.daily;
+          const daily = { ...s.daily, games };
+          setState({ daily });
+          return daily;
+        }
         const daily: DailyState = {
           date: today,
           games: selectBattery(today, s.modulator),
