@@ -2,19 +2,13 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useNoesis } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
-import { cloudAvailable, mergeHistory, startLink, type AuthProvider } from '@/lib/sync';
+import { cloudAvailable, syncNow } from '@/lib/sync';
 import { downloadBlob } from '@/lib/share';
+import { useAuth } from '@/store/useAuth';
 import { Icon } from '@/components/Icon';
+import { Avatar } from '@/components/Avatar';
 import { SegControl, Toggle, useToast } from '@/components/ui';
 import './screens.css';
-
-const PROVIDERS: { id: AuthProvider; label: string; icon: string }[] = [
-  { id: 'apple', label: 'Apple', icon: 'user' },
-  { id: 'google', label: 'Google', icon: 'user' },
-  { id: 'github', label: 'GitHub', icon: 'user' },
-  { id: 'passkey', label: 'Passkey', icon: 'key' },
-  { id: 'magic-link', label: 'Magic Link', icon: 'mail' },
-];
 
 export default function Settings() {
   const t = useT();
@@ -26,7 +20,7 @@ export default function Settings() {
   const exportData = useNoesis((x) => x.exportData);
   const importData = useNoesis((x) => x.importData);
   const resetAll = useNoesis((x) => x.resetAll);
-  const mergeRecords = useNoesis((x) => x.mergeRecords);
+  const me = useAuth((x) => x.me);
   const fileRef = useRef<HTMLInputElement>(null);
   const [syncing, setSyncing] = useState(false);
   const [toast, show] = useToast();
@@ -35,8 +29,7 @@ export default function Settings() {
   async function sync() {
     setSyncing(true);
     try {
-      const res = await mergeHistory(deviceId, records);
-      mergeRecords(res.records);
+      const res = await syncNow();
       show(t('settings.synced', { n: res.records.length }));
     } catch {
       show(t('settings.syncError'));
@@ -87,10 +80,14 @@ export default function Settings() {
           />
         </Row>
         <Row icon="eye" label={t('settings.motion')}>
-          <Toggle
-            checked={s.reducedMotion}
-            onChange={(reducedMotion) => setSettings({ reducedMotion })}
-            label={t('settings.motion')}
+          <SegControl
+            value={s.motion ?? 'full'}
+            options={[
+              { value: 'full', label: t('settings.motion.full') },
+              { value: 'calm', label: t('settings.motion.calm') },
+              { value: 'off', label: t('settings.motion.off') },
+            ]}
+            onChange={(motion) => setSettings({ motion })}
           />
         </Row>
       </section>
@@ -100,21 +97,30 @@ export default function Settings() {
           <Icon name="cloud" size={20} />
           <h3>{t('settings.cloud')}</h3>
         </div>
-        <p className="small muted">{cloud ? t('settings.cloudOn') : t('settings.cloudOff')}</p>
-        <div className="provider-grid">
-          {PROVIDERS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className="btn sm"
-              disabled={!cloud}
-              onClick={() => startLink(p.id, deviceId)}
-            >
-              <Icon name={p.icon} size={16} />
-              {t('settings.link', { p: p.label })}
-            </button>
-          ))}
-        </div>
+        {!cloud ? (
+          <p className="small muted">{t('settings.cloudOff')}</p>
+        ) : me ? (
+          <Link
+            to={`/u/${me.username}`}
+            className="surface-2 row"
+            style={{ '--gap': '12px', padding: 12 } as React.CSSProperties}
+          >
+            <Avatar user={me} size={40} />
+            <div className="grow">
+              <div style={{ fontWeight: 600 }}>{me.displayName}</div>
+              <div className="tiny muted">{t('settings.signedIn')}</div>
+            </div>
+            <Icon name="arrowRight" size={16} className="muted" />
+          </Link>
+        ) : (
+          <>
+            <p className="small muted">{t('settings.guestCloud')}</p>
+            <Link to="/login" state={{ from: '/settings' }} className="btn sm" style={{ alignSelf: 'flex-start' }}>
+              <Icon name="user" size={16} />
+              {t('settings.signIn')}
+            </Link>
+          </>
+        )}
         {cloud && (
           <button type="button" className="btn" onClick={sync} disabled={syncing}>
             <Icon name="refresh" size={16} />

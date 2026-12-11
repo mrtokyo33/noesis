@@ -5,7 +5,6 @@ import type { GameProps } from '../types';
 import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
-import { Icon } from '@/components/Icon';
 import { Kbd, Segments } from '@/components/ui';
 import './stroop.css';
 
@@ -18,7 +17,8 @@ const KEYS: Record<string, StroopColor> = {
   arrowright: 2,
   '3': 2,
 };
-const ITI_MS = 420;
+/** Fixation between cards; the next card's rule is already shown (pre-cue). */
+const ITI_MS = 500;
 
 export default function Stroop({ rng, variant, onComplete }: GameProps) {
   const t = useT();
@@ -29,6 +29,8 @@ export default function Stroop({ rng, variant, onComplete }: GameProps) {
   const [phase, setPhase] = useState<'iti' | 'stim'>('iti');
   const [flash, setFlash] = useState<'good' | 'bad' | 'slow' | null>(null);
   const [combo, setCombo] = useState(0);
+  const [press, setPress] = useState<{ c: StroopColor; ok: boolean } | null>(null);
+  const [reveal, setReveal] = useState<StroopColor | null>(null);
   const responses = useRef<StroopResponse[]>([]);
   const onset = useRef(0);
   const deadline = useRef<number | null>(null);
@@ -72,9 +74,19 @@ export default function Stroop({ rng, variant, onComplete }: GameProps) {
       if (haptics) haptic(30);
     }
     setFlash(choice === null ? 'slow' : ok ? 'good' : 'bad');
+    setPress(choice === null ? null : { c: choice, ok });
+    // After a mistake, briefly outline the right answer during the pause.
+    setReveal(ok ? null : tr.answer);
     later(() => setFlash(null), 160);
+    later(() => {
+      setPress(null);
+      setReveal(null);
+    }, ITI_MS - 60);
     if (i + 1 >= trials.length) later(finish, 200);
-    else setI(i + 1);
+    else {
+      setPhase('iti');
+      setI(i + 1);
+    }
   }
 
   function finish() {
@@ -120,12 +132,14 @@ export default function Stroop({ rng, variant, onComplete }: GameProps) {
   const tr = trials[Math.min(i, trials.length - 1)];
   if (!tr) return null;
   const isInk = tr.rule === 'ink';
+  const stim = phase === 'stim';
 
   return (
     <div className="game-body">
       <div className="game-hud">
         <span
-          className={`chip ${combo >= 3 ? 'sage' : ''}`}
+          key={combo >= 3 ? combo : 'c'}
+          className={`chip ${combo >= 3 ? 'sage pop' : ''}`}
           style={{ opacity: combo >= 3 ? 1 : 0.5 }}
         >
           {t('stroop.combo', { n: combo })}
@@ -139,20 +153,21 @@ export default function Stroop({ rng, variant, onComplete }: GameProps) {
       </div>
 
       <div
-        className={`st-card ${phase === 'stim' ? (isInk ? 'rule-ink' : 'rule-word') : ''} ${flash === 'good' ? 'flash-good' : flash ? 'flash-bad' : ''}`}
+        className={`st-card ${isInk ? 'rule-ink' : 'rule-word'} ${stim ? 'on' : ''} ${flash === 'good' ? 'flash-good' : flash ? 'flash-bad' : ''}`}
       >
-        {phase === 'stim' ? (
-          <>
-            <span className={`st-cue ${isInk ? 'ink' : 'word'}`}>
-              <Icon name={isInk ? 'eye' : 'keyboard'} size={16} />
-              {isInk ? t('stroop.ink') : t('stroop.word')}
-            </span>
-            <span className="st-word" style={{ color: INKS[tr.ink] }}>
-              {t(`stroop.c${tr.word}`)}
-            </span>
-          </>
+        {stim ? (
+          <span className="st-word" style={{ color: INKS[tr.ink] }}>
+            {t(`stroop.c${tr.word}`)}
+          </span>
         ) : (
           <span className="st-fix">+</span>
+        )}
+        {stim && (
+          <span
+            key={i}
+            className="st-timer"
+            style={{ '--dur': `${windowMs}ms` } as React.CSSProperties}
+          />
         )}
         {flash === 'slow' && <span className="st-slow">{t('stroop.slow')}</span>}
       </div>
@@ -162,10 +177,11 @@ export default function Stroop({ rng, variant, onComplete }: GameProps) {
           <button
             key={c}
             type="button"
-            className="answer-btn"
+            className={`answer-btn st-answer ${press?.c === c ? (press.ok ? 'good' : 'bad') : ''} ${reveal === c ? 'st-reveal' : ''}`}
+            style={{ '--ink': INKS[c] } as React.CSSProperties}
             onPointerDown={(e) => answer(c, eventTime(e))}
           >
-            <span className="st-swatch" style={{ background: INKS[c] }} />
+            <span className="st-swatch" />
             <span className="small">{t(`stroop.c${c}`)}</span>
             <Kbd>{['←', '↓', '→'][c]}</Kbd>
           </button>

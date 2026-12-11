@@ -1,4 +1,5 @@
 @import './tokens.css';
+@import './juice.css';
 
 *,
 *::before,
@@ -642,4 +643,79 @@ svg {
   font-weight: 550;
   box-shadow: var(--shadow-lift);
   animation: rise var(--t-slow) var(--ease) both;
+}
+
+/* ── Info tooltips ─────────────────────────────────────────────────── */
+.term-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.infotip {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-focus);
+  background: transparent;
+  color: var(--text-3);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: help;
+  vertical-align: middle;
+  transition:
+    color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.infotip:hover,
+.infotip.open {
+  color: var(--l0);
+  background: var(--text-2);
+  border-color: var(--text-2);
+}
+.infotip-pop {
+  position: fixed;
+  z-index: 120;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--l2);
+  border: 1px solid var(--line-focus);
+  box-shadow: var(--shadow-lift);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  animation: rise 180ms var(--ease) both;
+}
+.motion-full .infotip-pop {
+  animation: pop-spring 260ms var(--spring) both;
+  transform-origin: top center;
+}
+.motion-full .infotip-pop.above {
+  transform-origin: bottom center;
+}
+.infotip-title {
+  color: var(--text);
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.infotip-more {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9db6cf;
+}
+.infotip-more:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

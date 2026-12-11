@@ -1,0 +1,361 @@
+/*
+ * Juice — springy, tactile motion. Active only with html.motion-full
+ * (Settings → Animations → Full). "Subtle" keeps the calm base animations,
+ * "Off" (html.reduce-motion) removes motion entirely.
+ */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-soft: cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────── */
+.motion-full .btn {
+  transition:
+    background var(--t) var(--ease),
+    border-color var(--t) var(--ease),
+    box-shadow 260ms var(--ease),
+    opacity var(--t) var(--ease),
+    transform 320ms var(--spring);
+}
+.motion-full .btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+}
+.motion-full .btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.94);
+  transition-duration: 90ms;
+}
+.motion-full .btn.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.motion-full .btn.primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.55) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.motion-full .btn.primary:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 700ms var(--ease);
+}
+
+/* ── Cards & surfaces ──────────────────────────────────────────────── */
+.motion-full .card.interactive {
+  transition:
+    background var(--t) var(--ease),
+    border-color var(--t) var(--ease),
+    box-shadow 300ms var(--ease),
+    transform 360ms var(--spring);
+}
+.motion-full .card.interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+.motion-full .card.interactive:active {
+  transform: translateY(0) scale(0.985);
+  transition-duration: 100ms;
+}
+
+/* Entrance: springier stagger and pop */
+@keyframes rise-spring {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop-spring {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.motion-full .stagger > * {
+  animation: rise-spring 460ms var(--spring-soft) both;
+}
+.motion-full .stagger > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.motion-full .stagger > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.motion-full .stagger > *:nth-child(4) {
+  animation-delay: 150ms;
+}
+.motion-full .stagger > *:nth-child(5) {
+  animation-delay: 200ms;
+}
+.motion-full .stagger > *:nth-child(6) {
+  animation-delay: 250ms;
+}
+.motion-full .stagger > *:nth-child(n + 7) {
+  animation-delay: 300ms;
+}
+.motion-full .pop {
+  animation: pop-spring 420ms var(--spring) both;
+}
+.motion-full .rise {
+  animation: rise-spring 380ms var(--spring-soft) both;
+}
+
+/* Page transitions (Layout wraps each route) */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.motion-full .page-anim {
+  animation: page-in 380ms var(--ease) both;
+}
+.motion-calm .page-anim {
+  animation: page-fade 160ms var(--ease) both;
+}
+
+/* Numbers that change (top-bar chips, combos) */
+@keyframes bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.motion-full .bump {
+  display: inline-block;
+  animation: bump 480ms var(--spring);
+}
+
+/* Toast */
+@keyframes toast-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+.motion-full .toast {
+  animation: toast-in 440ms var(--spring) both;
+}
+
+/* Switch knob */
+.motion-full .switch::after {
+  transition:
+    transform 360ms var(--spring),
+    background var(--t) var(--ease);
+}
+.motion-full .switch:active::after {
+  width: 26px;
+}
+.motion-full .switch[aria-checked='true']:active::after {
+  transform: translateX(12px);
+}
+
+/* Segmented controls */
+.motion-full .seg button {
+  transition:
+    background var(--t) var(--ease),
+    color var(--t) var(--ease),
+    transform 300ms var(--spring);
+}
+.motion-full .seg button:active {
+  transform: scale(0.92);
+}
+.motion-full .seg button.on {
+  animation: pop-spring 320ms var(--spring);
+}
+
+/* Tab bar: sliding pill + icon hop */
+.tab-indicator {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  background: var(--l2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  z-index: 0;
+  pointer-events: none;
+}
+.motion-full .tab-indicator {
+  transition:
+    transform 520ms var(--spring),
+    width 520ms var(--spring);
+}
+.motion-calm .tab-indicator {
+  transition:
+    transform 220ms var(--ease),
+    width 220ms var(--ease);
+}
+.tabbar.has-indicator .tab.active {
+  background: transparent;
+}
+.tabbar .tab {
+  position: relative;
+  z-index: 1;
+}
+@keyframes hop {
+  0% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-4px) scale(1.12);
+  }
+  100% {
+    transform: none;
+  }
+}
+.motion-full .tab.active svg {
+  animation: hop 460ms var(--spring);
+}
+
+/* Avatars */
+.motion-full .avatar-btn {
+  transition: transform 320ms var(--spring);
+}
+.motion-full .avatar-btn:hover {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+/* ── Game feedback (after responses only — never during measurement) ─ */
+@keyframes good-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes bad-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px) rotate(-1deg);
+  }
+  45% {
+    transform: translateX(6px) rotate(1deg);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+}
+.motion-full .answer-btn {
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform 280ms var(--spring);
+}
+.motion-full .answer-btn:active:not(:disabled) {
+  transform: scale(0.93);
+  transition-duration: 80ms;
+}
+.motion-full .answer-btn.good,
+.motion-full .flash-good {
+  animation: good-pop 300ms var(--spring);
+}
+.motion-full .answer-btn.bad,
+.motion-full .flash-bad {
+  animation: bad-shake 320ms var(--ease);
+}
+.motion-full .shake {
+  animation: bad-shake 320ms var(--ease);
+}
+
+/* Countdown */
+@keyframes count-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    filter: none;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.motion-full .countdown .n {
+  animation: count-in 560ms var(--spring) both;
+}
+.countdown {
+  position: relative;
+}
+@keyframes ring-out {
+  from {
+    opacity: 0.6;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.motion-full .countdown::before {
+  content: '';
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2px solid var(--slate);
+  animation: ring-out 700ms var(--ease) infinite;
+}
+
+/* Results: tier title and level-up chip */
+.motion-full .levelup {
+  animation:
+    pop-spring 520ms var(--spring) both,
+    glow 2.4s ease-in-out 600ms infinite;
+}
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(194, 149, 83, 0);
+  }
+  50% {
+    box-shadow: 0 0 24px -2px rgba(194, 149, 83, 0.45);
+  }
+}

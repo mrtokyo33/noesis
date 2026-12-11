@@ -35,3 +35,14 @@
   border-radius: 50%;
   background: var(--text-3);
 }
+.nb-hint {
+  min-height: 20px;
+  color: var(--text-3);
+  text-align: center;
+}
+.nb-hint.cmp {
+  color: var(--text-2);
+}
+.nb-grid ~ .answer-row .answer-btn {
+  height: 72px;
+}

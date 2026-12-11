@@ -1,3 +1,5 @@
+import type { Pool } from 'pg';
+
 export interface SessionRecord {
   sessionId: string;
   seedDate: string;
@@ -16,6 +18,8 @@ export interface SessionRecord {
 export interface Store {
   /** Grow-only set union keyed by sessionId (CRDT G-Set): never overwrites. */
   merge(owner: string, records: SessionRecord[]): Promise<SessionRecord[]>;
+  /** Moves every record of `from` (a device) to `to` (an account) once the device signs in. */
+  claim(from: string, to: string): Promise<void>;
   norms(): Promise<Record<string, { n: number; meanT: number; sdT: number }>>;
 }
 
@@ -27,6 +31,15 @@ export class MemoryStore implements Store {
     for (const r of records) if (!m.has(r.sessionId)) m.set(r.sessionId, r);
     this.byOwner.set(owner, m);
     return [...m.values()].sort((a, b) => a.clientTimestamp - b.clientTimestamp);
+  }
+
+  async claim(from: string, to: string) {
+    const src = this.byOwner.get(from);
+    if (!src) return;
+    const dst = this.byOwner.get(to) ?? new Map<string, SessionRecord>();
+    for (const [id, r] of src) if (!dst.has(id)) dst.set(id, r);
+    this.byOwner.set(to, dst);
+    this.byOwner.delete(from);
   }
 
   async norms() {
@@ -46,11 +59,12 @@ export class MemoryStore implements Store {
   }
 }
 
-/** PostgreSQL store (see schema.sql). Loaded only when DATABASE_URL is set. */
-export async function createPgStore(url: string): Promise<Store> {
-  const { default: pg } = await import('pg');
-  const pool = new pg.Pool({ connectionString: url });
+/** PostgreSQL store (see schema.sql). Used only when DATABASE_URL is set. */
+export function createPgStore(pool: Pool): Store {
   return {
+    async claim(from, to) {
+      await pool.query('UPDATE session_records SET owner_id = $2 WHERE owner_id = $1', [from, to]);
+    },
     async merge(owner, records) {
       const client = await pool.connect();
       try {

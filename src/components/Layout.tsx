@@ -1,26 +1,52 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { Logo } from './Logo';
 import { Icon } from './Icon';
+import { Avatar } from './Avatar';
 import { useT } from '@/lib/i18n';
-import { useNoesis } from '@/store/useNoesis';
+import { cloudAvailable } from '@/lib/api';
+import { useLiveStreak, useNoesis } from '@/store/useNoesis';
+import { useAuth } from '@/store/useAuth';
 import { levelFromXp } from '@/lib/game/profile';
+import '@/screens/social.css';
+import '@/screens/progress.css';
 
 const TABS = [
   { to: '/', icon: 'today', key: 'nav.today' },
   { to: '/mind', icon: 'mind', key: 'nav.mind' },
   { to: '/arena', icon: 'arena', key: 'nav.arena' },
+  { to: '/ranking', icon: 'trophy', key: 'nav.ranking' },
   { to: '/settings', icon: 'settings', key: 'nav.settings' },
 ] as const;
 
 export function Layout() {
   const t = useT();
   const { pathname } = useLocation();
-  const streak = useNoesis((s) => s.streak.current);
+  const streak = useLiveStreak();
+  const frame = useNoesis((s) => s.cosmetics?.frame ?? null);
   const ps = useNoesis((s) => s.ps);
   const xp = useNoesis((s) => s.xp);
+  const me = useAuth((s) => s.me);
+  const signedIn = useAuth((s) => Boolean(s.token));
+  const lang = useNoesis((s) => s.settings.lang);
   const [scrolled, setScrolled] = useState(false);
   const focus = pathname.startsWith('/play') || /^\/arena\/.+/.test(pathname);
+  const active = TABS.findIndex((tab) =>
+    tab.to === '/' ? pathname === '/' : pathname.startsWith(tab.to),
+  );
+  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+
+  // Sliding pill behind the active tab.
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = tabRefs.current[active];
+      setPill(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [active, lang, focus]);
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 4);
@@ -49,28 +75,79 @@ export function Layout() {
             <Logo />
           </NavLink>
           <div className="row" style={{ '--gap': '6px' } as React.CSSProperties}>
-            <span className={`chip ${streak > 0 ? 'amber' : ''}`} title={t('common.streak')}>
+            <Link
+              to="/streak"
+              className={`chip chip-link ${streak > 0 ? 'amber' : ''}`}
+              title={t('common.streak')}
+              aria-label={`${t('common.streak')}: ${streak}`}
+            >
               <Icon name="streak" size={16} />
-              {streak}
-            </span>
-            <span className="chip" title={t('mind.balance')}>
+              <Bump value={streak} />
+            </Link>
+            <Link
+              to="/shop"
+              className="chip chip-link hide-xs"
+              title={t('nav.shop')}
+              aria-label={`${t('common.synapse')}: ${ps}`}
+            >
               <Icon name="synapse" size={16} />
-              {ps}
-            </span>
-            <span className="chip" title={t('common.level')}>
+              <Bump value={ps} />
+            </Link>
+            <Link
+              to="/ranks"
+              className="chip chip-link"
+              title={t('common.level')}
+              aria-label={`${t('common.level')} ${levelFromXp(xp).level}`}
+            >
               <Icon name="xp" size={16} />
-              {levelFromXp(xp).level}
-            </span>
+              <Bump value={levelFromXp(xp).level} />
+            </Link>
+            {cloudAvailable() &&
+              (signedIn ? (
+                <Link
+                  to="/profile"
+                  className="avatar-btn"
+                  aria-label={t('nav.profile')}
+                  title={me ? `@${me.username}` : t('nav.profile')}
+                  style={{ marginLeft: 4 }}
+                >
+                  <Avatar user={me} size={32} frame={frame} />
+                  {Boolean(me?.incomingRequests) && (
+                    <span className="badge-dot">{me?.incomingRequests}</span>
+                  )}
+                </Link>
+              ) : (
+                <Link
+                  to="/login"
+                  state={{ from: pathname }}
+                  className="btn sm primary"
+                  style={{ marginLeft: 4 }}
+                >
+                  {t('nav.signIn')}
+                </Link>
+              ))}
           </div>
         </div>
       </header>
       <main className="container page">
-        <Outlet />
+        <div className="page-anim" key={pathname}>
+          <Outlet />
+        </div>
       </main>
-      <nav className="tabbar" aria-label="primary">
-        {TABS.map((tab) => (
+      <nav className={`tabbar ${pill ? 'has-indicator' : ''}`} aria-label="primary">
+        {pill && (
+          <span
+            className="tab-indicator"
+            style={{ width: pill.w, transform: `translateX(${pill.x}px)` }}
+            aria-hidden="true"
+          />
+        )}
+        {TABS.map((tab, i) => (
           <NavLink
             key={tab.to}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
             to={tab.to}
             end={tab.to === '/'}
             className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}
@@ -81,5 +158,23 @@ export function Layout() {
         ))}
       </nav>
     </div>
+  );
+}
+
+/** A number that does a little hop whenever it changes (not on first paint). */
+function Bump({ value }: { value: number }) {
+  const first = useRef(true);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    setN((k) => k + 1);
+  }, [value]);
+  return (
+    <span key={n} className={n ? 'bump' : undefined}>
+      {value}
+    </span>
   );
 }

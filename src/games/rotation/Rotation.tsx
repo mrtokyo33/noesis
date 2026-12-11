@@ -7,6 +7,7 @@ import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
 import { Kbd, Segments } from '@/components/ui';
+import { Icon } from '@/components/Icon';
 import { mean, slope } from '@/lib/psychometrics/normal';
 import './rotation.css';
 
@@ -69,6 +70,7 @@ export default function Rotation({ rng, variant, onComplete }: GameProps) {
   const [i, setI] = useState(0);
   const [locked, setLocked] = useState(false);
   const [flash, setFlash] = useState<'good' | 'bad' | null>(null);
+  const [tooFast, setTooFast] = useState(false);
   const onset = useRef(0);
   const items = useRef<ItemResponse[]>([]);
   const rts = useRef<{ rt: number; angle: number; ok: boolean }[]>([]);
@@ -104,6 +106,7 @@ export default function Rotation({ rng, variant, onComplete }: GameProps) {
     rts.current.push({ rt, angle: p.angle, ok });
     actions.current.push(`${i}:${saysMirror ? 'M' : 'S'}:${Math.round(rt)}`);
     setFlash(ok ? 'good' : 'bad');
+    setTooFast(correct && !deliberate);
     const next = () => {
       setFlash(null);
       setLocked(false);
@@ -176,12 +179,27 @@ export default function Rotation({ rng, variant, onComplete }: GameProps) {
       >
         <div className="rt-fig pop">
           <Polycube {...views.left} />
+          <span className="rt-label">{t('rot.original')}</span>
         </div>
         <div className="rt-sep" />
         <div className="rt-fig pop" style={{ animationDelay: '40ms' }}>
           <Polycube {...views.right} />
+          <span className="rt-label">{t('rot.rotated')}</span>
         </div>
-        {locked && <div className="rt-penalty">{t('rot.penalty')}</div>}
+        {flash === 'good' && (
+          <span className="rt-ok pop">
+            <Icon name="check" size={18} />
+          </span>
+        )}
+        {locked && (
+          <div className="rt-penalty">
+            <Icon name="x" size={22} />
+            <span>{t(tooFast ? 'rot.tooFast' : p.mirrored ? 'rot.wasMirror' : 'rot.wasSame')}</span>
+            <span className="tiny" style={{ opacity: 0.8 }}>
+              {t('rot.penalty')}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="answer-row">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { useNoesis } from '@/store/useNoesis';
+import { useLiveStreak, useNoesis } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
 import { dayNumber, formatCountdown, msUntilNextUtcDay } from '@/lib/date';
 import { levelFromXp, titleIndex } from '@/lib/game/profile';
@@ -23,7 +23,8 @@ export default function Home() {
   const nav = useNavigate();
   const ensureDaily = useNoesis((s) => s.ensureDaily);
   const daily = useNoesis((s) => s.daily);
-  const streak = useNoesis((s) => s.streak);
+  const best = useNoesis((s) => s.streak.best);
+  const streak = useLiveStreak();
   const xp = useNoesis((s) => s.xp);
   const ps = useNoesis((s) => s.ps);
   const modulator = useNoesis((s) => s.modulator);
@@ -65,7 +66,12 @@ export default function Home() {
           {complete ? t('home.doneTitle') : firstVisit ? t('home.welcomeTitle') : t('home.title')}
         </h1>
         <p className="muted" style={{ marginTop: 8, maxWidth: 520 }}>
-          {firstVisit ? t('home.welcomeBody') : t('home.subtitle')}
+          {firstVisit
+            ? t('home.welcomeBody')
+            : t('home.subtitle', {
+                n: daily.games.length,
+                m: Math.round(daily.games.reduce((s, g) => s + GAMES[g].seconds, 0) / 60),
+              })}
         </p>
       </section>
 
@@ -140,17 +146,20 @@ export default function Home() {
       )}
 
       <section className="stats-grid">
-        <div className="card stat-card">
-          <Icon name="streak" size={20} className={streak.current ? 'amber-ic' : 'muted'} />
-          <div className="value num">{streak.current}</div>
+        <Link to="/streak" className="card stat-card interactive">
+          <Icon name="streak" size={20} className={streak ? 'amber-ic' : 'muted'} />
+          <div className="value num">{streak}</div>
           <div className="tiny muted">
-            {t('common.streak')} · max {streak.best}
+            {t('common.streak')} · max {best}
           </div>
-        </div>
-        <div className="card stat-card stat-level">
+        </Link>
+        <Link to="/ranks" className="card stat-card stat-level interactive">
           <div className="row between">
             <Icon name="xp" size={20} className="muted" />
-            <span className="tiny muted">{t(`title.${titleIndex(lv.level)}`)}</span>
+            <span className="chip title-chip">
+              <Icon name="crown" size={12} />
+              {t(`title.${titleIndex(lv.level)}`)}
+            </span>
           </div>
           <div className="value num">
             {t('common.level')} {lv.level}
@@ -161,8 +170,8 @@ export default function Home() {
           <div className="tiny dim num" style={{ marginTop: 4 }}>
             {lv.into} / {lv.span} XP
           </div>
-        </div>
-        <Link to="/mind" className="card stat-card interactive">
+        </Link>
+        <Link to="/shop" className="card stat-card interactive">
           <Icon name="synapse" size={20} className="muted" />
           <div className="value num">{ps}</div>
           <div className="tiny muted">{t('common.synapse')}</div>

@@ -7,9 +7,11 @@ import type { PsychResult } from '@/lib/psychometrics/scoring';
 import { displayPercentile, tierOf } from '@/lib/psychometrics/scoring';
 import { useT } from '@/lib/i18n';
 import { primeAudio, sfx } from '@/lib/audio';
-import { useKeyDown } from '@/games/common';
 import { Icon } from './Icon';
-import { Kbd, TDial } from './ui';
+import { TDial } from './ui';
+import { InfoTip, Term } from './InfoTip';
+import { HL_TERM } from '@/content/glossary';
+import { TUTORIALS } from '@/games/tutorial';
 import '@/games/game.css';
 
 type Phase = 'intro' | 'countdown' | 'play' | 'scoring' | 'result';
@@ -26,9 +28,15 @@ interface Props {
   rng: Rng;
   nbackLevel: number;
   position?: { i: number; n: number };
+  /** i18n key for the position label (default "game i of n"). */
+  positionKey?: string;
+  /** Overrides the mode chip text (e.g. "Focused"). */
+  modeLabel?: string;
   onStart?: () => void;
   onOutcome: (o: GameOutcome) => Promise<ShellResult> | ShellResult;
   resultActions: (r: ShellResult) => ReactNode;
+  /** Extra panel shown above the result actions (e.g. Arena rating change). */
+  resultExtra?: ReactNode;
   onQuit: () => void;
   /** Skip the intro (e.g. "play again"). */
   autoStart?: boolean;
@@ -41,9 +49,12 @@ export function GameShell({
   rng,
   nbackLevel,
   position,
+  positionKey = 'shell.gameOf',
+  modeLabel,
   onStart,
   onOutcome,
   resultActions,
+  resultExtra,
   onQuit,
   autoStart,
 }: Props) {
@@ -53,12 +64,13 @@ export function GameShell({
   const [phase, setPhase] = useState<Phase>(autoStart ? 'countdown' : 'intro');
   const [count, setCount] = useState(3);
   const [result, setResult] = useState<ShellResult | null>(null);
+  // The intro is always the full step-by-step tutorial.
+  const Tut = TUTORIALS[gameId];
   const outcomeRef = useRef(onOutcome);
   outcomeRef.current = onOutcome;
 
   const n = variant === 'n4' ? 4 : variant === 'n3' ? 3 : mode === 'daily' ? nbackLevel : 2;
   const max = variant === '6x6' ? 36 : 25;
-  const rules = t(`game.${gameId}.rules`, { n, max }).split('|');
 
   function start() {
     primeAudio();
@@ -87,10 +99,6 @@ export function GameShell({
     return () => ids.forEach(clearTimeout);
   }, [phase]);
 
-  useKeyDown((e) => {
-    if (e.key === 'Enter') start();
-  }, phase === 'intro');
-
   const handleComplete = useCallback(async (o: GameOutcome) => {
     setPhase('scoring');
     const r = await outcomeRef.current(o);
@@ -116,21 +124,19 @@ export function GameShell({
             {t(`game.${gameId}.name`)}
           </span>
           {position && (
-            <span className="tiny dim">
-              · {t('shell.gameOf', { i: position.i, n: position.n })}
-            </span>
+            <span className="tiny dim">· {t(positionKey, { i: position.i, n: position.n })}</span>
           )}
         </div>
-        <span className={`chip ${mode === 'daily' ? 'slate' : ''}`} style={{ fontSize: 11 }}>
-          {mode === 'daily' ? t('shell.official') : t('shell.practice')}
+        <span
+          className={`chip ${mode === 'daily' ? 'slate' : modeLabel ? 'amber' : ''}`}
+          style={{ fontSize: 11 }}
+        >
+          {modeLabel ?? (mode === 'daily' ? t('shell.official') : t('shell.practice'))}
         </span>
       </div>
 
       {phase === 'intro' && (
         <div className="game-body stagger" style={{ justifyContent: 'flex-start', paddingTop: 16 }}>
-          <div className="intro-icon">
-            <Icon name={gameId} size={40} weight={1.2} />
-          </div>
           <div
             className="stack"
             style={
@@ -147,41 +153,20 @@ export function GameShell({
               </span>
             </div>
             <h1>{t(`game.${gameId}.name`)}</h1>
-            <p className="muted" style={{ maxWidth: 420 }}>
-              {t(`game.${gameId}.desc`)}
-            </p>
             {variant && <span className="chip amber">{t(`variant.${gameId}:${variant}`)}</span>}
           </div>
-          <div className="card" style={{ width: '100%', maxWidth: 520 }}>
-            <div className="eyebrow" style={{ marginBottom: 14 }}>
-              {t('shell.howTo')}
-            </div>
-            <ol className="rules">
-              {rules.map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ol>
-            {meta.keys.length > 0 && (
-              <div
-                className="row wrap"
-                style={{ marginTop: 16, '--gap': '6px' } as React.CSSProperties}
-              >
-                <Icon name="keyboard" size={16} className="muted" />
-                <span className="tiny muted">{t('shell.keys')}</span>
-                {meta.keys.map((k) => (
-                  <Kbd key={k}>{k}</Kbd>
-                ))}
+          <Suspense
+            fallback={
+              <div className="card" style={{ width: '100%', maxWidth: 560, minHeight: 360 }}>
+                <span className="muted">{t('common.loading')}</span>
               </div>
-            )}
-          </div>
-          <button
-            type="button"
-            className="btn primary lg"
-            onClick={start}
-            style={{ minWidth: 220 }}
+            }
           >
+            <Tut n={n} max={max} onStart={start} />
+          </Suspense>
+          <button type="button" className="btn lg" onClick={start} style={{ minWidth: 220 }}>
             <Icon name="play" size={16} />
-            {t('shell.start')}
+            {t('shell.skipTutorial')}
             <span className="tiny" style={{ opacity: 0.55 }}>
               {t('shell.duration', { s: meta.seconds })}
             </span>
@@ -231,18 +216,25 @@ export function GameShell({
 
       {phase === 'result' && result && (
         <div className="game-body stagger" style={{ justifyContent: 'flex-start', paddingTop: 12 }}>
-          <span className="eyebrow">{t('shell.result')}</span>
+          <span className="eyebrow">
+            <Term term="tscore">{t('shell.result')}</Term>
+          </span>
           <TDial t={result.psych.tScore} label="T" />
           <div
             className="stack"
             style={{ alignItems: 'center', '--gap': '4px' } as React.CSSProperties}
           >
-            <h2>{t(`tier.${tierOf(result.psych.tScore)}`)}</h2>
-            <p className="muted">
+            <h2 className="term-label">
+              {t(`tier.${tierOf(result.psych.tScore)}`)}
+              <InfoTip term="tier" />
+            </h2>
+            <p className="muted term-label">
               {t('shell.better', { p: displayPercentile(result.psych.percentile) })}
+              <InfoTip term="percentile" />
             </p>
-            <p className="tiny dim">
+            <p className="tiny dim term-label">
               {t('shell.provisional', { se: Math.round(result.psych.standardError * 10) })}
+              <InfoTip term="provisional" size={13} />
             </p>
           </div>
           <div
@@ -256,7 +248,13 @@ export function GameShell({
           >
             {result.highlights.map((h) => (
               <div key={h.label} className="card tight">
-                <div className="tiny muted">{t(h.label)}</div>
+                <div className="tiny muted">
+                  {HL_TERM[h.label] ? (
+                    <Term term={HL_TERM[h.label]!}>{t(h.label)}</Term>
+                  ) : (
+                    t(h.label)
+                  )}
+                </div>
                 <div
                   className="num"
                   style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em' }}
@@ -266,6 +264,7 @@ export function GameShell({
               </div>
             ))}
           </div>
+          {resultExtra}
           <div
             className="row wrap center"
             style={{ '--gap': '10px', marginTop: 6 } as React.CSSProperties}

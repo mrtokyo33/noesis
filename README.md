@@ -43,8 +43,19 @@ docker compose up                              # API + PostgreSQL + Redis
 - **Identity:** guest-first; a non-extractable ECDSA P-256 device key is generated in IndexedDB on first
   visit. Every session is stored as an immutable record hashed with SHA-256.
 - **Server:** Fastify (`server/`), signature + hash verification, biological-RT filter, grow-only merge,
-  PostgreSQL schema in `server/schema.sql`. OAuth/passkey/magic-link endpoints are stubs awaiting
-  provider credentials.
+  PostgreSQL schema in `server/schema.sql` (applied automatically on boot).
+- **Accounts & social:** email/username + password (scrypt), Google and GitHub OAuth, bearer sessions,
+  profiles with avatars, friendships, and daily / XP / streak leaderboards. Requires `DATABASE_URL`.
+
+### Server environment
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string. Without it the API runs in memory and accounts are disabled. |
+| `CLIENT_ORIGIN` | Front-end origin(s) allowed by CORS and as OAuth return targets, comma-separated. |
+| `PUBLIC_URL` | Public URL of the API, used for OAuth redirect URIs. Defaults to Render's `RENDER_EXTERNAL_URL`. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Enables "Continue with Google". Redirect URI: `<PUBLIC_URL>/api/v1/auth/oauth/google/callback`. |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | Enables "Continue with GitHub". Callback URL: `<PUBLIC_URL>/api/v1/auth/oauth/github/callback`. |
 
 ## Project layout
 
@@ -55,7 +66,8 @@ src/
   lib/game/       battery selection, profile/graph math, rewards
   games/          one folder per game: logic.ts (pure, tested) + Component.tsx + css
   components/     GameShell, CognitiveGraph, Icon (custom SVG set), Logo, ui
-  screens/        Home, Play, Results, Mind, Arena, ArenaPlay, Settings, Science
+  screens/        Home, Play, Results, Mind, Arena, ArenaPlay, Settings, Science,
+                  Auth, AuthCallback, Profile, EditProfile, Friends, Ranking
   store/          Zustand store (IndexedDB)
 server/           sync API
 docs/             psychometric documentation

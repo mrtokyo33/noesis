@@ -50,18 +50,28 @@ export function buildShareSvg(daily: DailyState, lang: Lang, streak: number): st
     ).join('');
     return `<g transform="translate(${x},${y}) scale(${k})" fill="none" stroke-linecap="round" stroke-linejoin="round">${under}${over}</g>`;
   };
+  // Three rows fit the roomy layout; the 4–5 game batteries use a compact one.
+  const compact = daily.games.length > 3;
+  const step = compact ? 112 : 170;
   const rows = daily.games
     .map((g: GameId, i) => {
       const t = daily.results[g]?.psych.tScore ?? 0;
       const tier = tierOf(t);
-      const y = 640 + i * 170;
+      const y = (compact ? 600 : 640) + i * step;
+      const pipY = compact ? y + 46 : y + 64;
       const pips = [0, 1, 2, 3, 4]
         .map(
           (k) =>
-            `<rect x="${120 + k * 64}" y="${y + 64}" width="52" height="10" rx="5" fill="${k <= tier ? TIER_FILL[tier] : '#24272D'}"/>`,
+            `<rect x="${120 + k * 64}" y="${pipY}" width="52" height="10" rx="5" fill="${k <= tier ? TIER_FILL[tier] : '#24272D'}"/>`,
         )
         .join('');
-      return `
+      return compact
+        ? `
+        <text x="120" y="${y + 28}" ${font} font-size="34" font-weight="600" fill="#F2F3F5" letter-spacing="-0.5">${esc(tr(`game.${g}.name`))}</text>
+        <text x="${120 + 5 * 64 + 12}" y="${y + 56}" ${font} font-size="22" fill="#9BA1A6">${esc(tr(`tier.${tier}`))}</text>
+        ${pips}
+        <text x="960" y="${y + 58}" ${font} font-size="64" font-weight="600" fill="#F2F3F5" text-anchor="end" letter-spacing="-2">${t}</text>`
+        : `
         <text x="120" y="${y + 30}" ${font} font-size="38" font-weight="600" fill="#F2F3F5" letter-spacing="-0.5">${esc(tr(`game.${g}.name`))}</text>
         <text x="120" y="${y + 120}" ${font} font-size="24" fill="#9BA1A6">${esc(tr(`tier.${tier}`))}</text>
         ${pips}

@@ -1,9 +1,25 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware';
 import { get, set, del } from 'idb-keyval';
-import { addDays, daysBetween, utcDateKey } from '@/lib/date';
+import { daysBetween, utcDateKey } from '@/lib/date';
 import { selectBattery } from '@/lib/game/battery';
-import { computeRewards, levelFromXp, type Rewards, type TraitState } from '@/lib/game/profile';
+import {
+  computeRewards,
+  LEVEL_UP_PS,
+  levelFromXp,
+  liveStreak,
+  nextStreak,
+  type Rewards,
+  type TraitState,
+} from '@/lib/game/profile';
+import {
+  ARENA_DAILY_PS,
+  rateRun,
+  TIER_UP_PS,
+  type ArenaStat,
+  type RatedRun,
+} from '@/lib/game/arena';
+import { cosmeticById, SHIELD, type CosmeticSlot } from '@/lib/game/shop';
 import { estimateTheta, updateTrait, type ThetaEstimate } from '@/lib/psychometrics/irt';
 import { measuresToEvidence, scoreOutcome, type PsychResult } from '@/lib/psychometrics/scoring';
 import { sd } from '@/lib/psychometrics/normal';
@@ -13,12 +29,15 @@ import { GAMES, UNLOCKS } from '@/games/registry';
 import type { AxisId, GameId, GameOutcome, Highlight, SubnodeId } from '@/games/types';
 import type { Lang } from '@/lib/i18n';
 
+/** How much animation the interface uses: full "juice", calm (subtle) or off. */
+export type MotionLevel = 'full' | 'calm' | 'off';
+
 export interface Settings {
   lang: Lang;
   sound: boolean;
   haptics: boolean;
   audioMode: 'voice' | 'tone';
-  reducedMotion: boolean;
+  motion: MotionLevel;
 }
 
 export interface DailyGameResult {
@@ -26,6 +45,8 @@ export interface DailyGameResult {
   psych: PsychResult;
   highlights: Highlight[];
   completedAt: number;
+  /** A new personal best for this game (pays Synapse points). */
+  record?: boolean;
 }
 
 export interface DailyState {
@@ -66,7 +87,23 @@ interface Data {
   unlocks: string[];
   modulator: AxisId | null;
   practicePlays: number;
+  /** Streak shields held: each covers one missed day. */
+  shields: number;
+  /** Days a shield covered (shown on the streak calendar). */
+  shieldDays: string[];
+  /** Arena mastery rating per game (focused runs only). */
+  arena: Partial<Record<GameId, ArenaStat>>;
+  /** Synapse points already earned in the Arena today (capped). */
+  arenaDay: { date: string; ps: number };
+  cosmetics: { owned: string[]; frame: string | null; banner: string | null };
   cloud: { lastSync: number | null };
+}
+
+export interface ArenaRunResult {
+  ps: number;
+  /** The daily Arena cap was already reached. */
+  capped: boolean;
+  rated: RatedRun | null;
 }
 
 interface Actions {
@@ -74,7 +111,11 @@ interface Actions {
   beginGame: (g: GameId) => void;
   completeDailyGame: (g: GameId, outcome: GameOutcome) => Promise<DailyGameResult>;
   scorePractice: (outcome: GameOutcome) => PsychResult;
+  recordArenaRun: (g: GameId, psych: PsychResult, ranked: boolean) => ArenaRunResult;
   unlock: (id: string) => boolean;
+  buyCosmetic: (id: string) => boolean;
+  equip: (slot: CosmeticSlot, id: string | null) => void;
+  buyShield: () => boolean;
   setModulator: (axis: AxisId | null) => void;
   setSettings: (s: Partial<Settings>) => void;
   mergeRecords: (records: CognitiveSessionRecord[]) => void;
@@ -98,7 +139,7 @@ const freshData = (): Data => ({
     sound: true,
     haptics: true,
     audioMode: 'voice',
-    reducedMotion: false,
+    motion: 'full',
   },
   daily: null,
   history: [],
@@ -112,6 +153,11 @@ const freshData = (): Data => ({
   unlocks: [],
   modulator: null,
   practicePlays: 0,
+  shields: 0,
+  shieldDays: [],
+  arena: {},
+  arenaDay: { date: '', ps: 0 },
+  cosmetics: { owned: [], frame: null, banner: null },
   cloud: { lastSync: null },
 });
 
@@ -217,6 +263,7 @@ export const useNoesis = create<NoesisState>()(
           psych,
           highlights: outcome.highlights,
           completedAt: Date.now(),
+          record: !psych.flagged && !!prevStat?.n && psych.tScore > prevStat.bestT,
         };
         const results = { ...d.results, [g]: result };
         let nbackLevel = s.nbackLevel;
@@ -228,31 +275,37 @@ export const useNoesis = create<NoesisState>()(
 
         // Battery complete → streak, XP, Synapse points, history.
         if (d.games.every((x) => results[x])) {
-          const yesterday = addDays(d.date, -1);
-          const current =
-            s.streak.lastDate === yesterday
-              ? s.streak.current + 1
-              : s.streak.lastDate === d.date
-                ? s.streak.current
-                : 1;
+          const shields = s.shields ?? 0;
+          const { current, covered } = nextStreak(s.streak, shields, d.date);
           const ts = d.games.map((x) => results[x]?.psych.tScore ?? 50);
-          const r = computeRewards(ts, current);
+          const records = d.games.filter((x) => results[x]?.record).length;
+          const r = computeRewards(ts, current, records);
           const index = Math.round(ts.reduce((a, b) => a + b, 0) / ts.length);
           const levelBefore = levelFromXp(s.xp).level;
           const xp = s.xp + r.xp;
+          const levelAfter = levelFromXp(xp).level;
+          const levelPs = (levelAfter - levelBefore) * LEVEL_UP_PS;
+          const psParts = levelPs
+            ? [...(r.psParts ?? []), { k: 'level' as const, n: levelPs }]
+            : r.psParts;
           daily = {
             ...daily,
             rewards: {
               ...r,
+              ps: r.ps + levelPs,
+              psParts,
               streak: current,
               index,
               levelBefore,
-              levelAfter: levelFromXp(xp).level,
+              levelAfter,
+              shieldsUsed: covered.length,
             },
           };
           extra = {
             xp,
-            ps: s.ps + r.ps,
+            ps: s.ps + r.ps + levelPs,
+            shields: shields - covered.length,
+            shieldDays: [...(s.shieldDays ?? []), ...covered].slice(-60),
             streak: { current, best: Math.max(s.streak.best, current), lastDate: d.date },
             history: [
               ...s.history.filter((h) => h.date !== d.date),
@@ -281,6 +334,30 @@ export const useNoesis = create<NoesisState>()(
         return scoreOutcome(outcome);
       },
 
+      recordArenaRun: (g, psych, ranked) => {
+        const s = getState();
+        const today = utcDateKey();
+        const day = s.arenaDay?.date === today ? s.arenaDay : { date: today, ps: 0 };
+        const capped = day.ps >= ARENA_DAILY_PS;
+        // Implausible runs earn nothing and never move the rating.
+        if (psych.flagged) return { ps: 0, capped, rated: null };
+        let ps = capped ? 0 : 1;
+        let arena = s.arena ?? {};
+        let rated: RatedRun | null = null;
+        if (ranked) {
+          const { stat, run } = rateRun(arena[g], psych.tScore, today);
+          arena = { ...arena, [g]: stat };
+          rated = run;
+          if (run.placedNow || run.promoted) ps += TIER_UP_PS;
+        }
+        setState({
+          arena,
+          arenaDay: { date: today, ps: day.ps + (capped ? 0 : 1) },
+          ps: s.ps + ps,
+        });
+        return { ps, capped, rated };
+      },
+
       unlock: (id) => {
         const s = getState();
         const u = UNLOCKS.find((x) => x.id === id);
@@ -288,6 +365,35 @@ export const useNoesis = create<NoesisState>()(
         if (u.requires && !s.unlocks.includes(u.requires)) return false;
         if (!s.traits[u.node]?.n) return false;
         setState({ ps: s.ps - u.cost, unlocks: [...s.unlocks, id] });
+        return true;
+      },
+
+      buyCosmetic: (id) => {
+        const s = getState();
+        const c = cosmeticById(id);
+        const cos = s.cosmetics ?? { owned: [], frame: null, banner: null };
+        if (!c || cos.owned.includes(id) || s.ps < c.cost) return false;
+        if (c.level && levelFromXp(s.xp).level < c.level) return false;
+        // A fresh purchase is worn right away.
+        setState({
+          ps: s.ps - c.cost,
+          cosmetics: { ...cos, owned: [...cos.owned, id], [c.slot]: id },
+        });
+        return true;
+      },
+
+      equip: (slot, id) => {
+        const s = getState();
+        const cos = s.cosmetics ?? { owned: [], frame: null, banner: null };
+        if (id && (!cos.owned.includes(id) || cosmeticById(id)?.slot !== slot)) return;
+        setState({ cosmetics: { ...cos, [slot]: id } });
+      },
+
+      buyShield: () => {
+        const s = getState();
+        const held = s.shields ?? 0;
+        if (held >= SHIELD.max || s.ps < SHIELD.cost) return false;
+        setState({ ps: s.ps - SHIELD.cost, shields: held + 1 });
         return true;
       },
 
@@ -343,7 +449,16 @@ export const useNoesis = create<NoesisState>()(
     }),
     {
       name: 'noesis-state',
-      version: 1,
+      version: 2,
+      // v2: the "reduce motion" toggle became a three-level animation setting.
+      migrate: (persisted, version) => {
+        const st = persisted as { settings?: Partial<Settings> & { reducedMotion?: boolean } };
+        if (version < 2 && st?.settings) {
+          const { reducedMotion, ...rest } = st.settings;
+          st.settings = { ...rest, motion: reducedMotion ? 'off' : 'full' };
+        }
+        return st as unknown as NoesisState;
+      },
       storage: createJSONStorage(() => idbStorage),
       partialize: ({ hydrated: _h, ...rest }) =>
         Object.fromEntries(
@@ -355,3 +470,7 @@ export const useNoesis = create<NoesisState>()(
     },
   ),
 );
+
+/** The streak as it stands today: 0 once missed days outnumber the shields held. */
+export const useLiveStreak = (): number =>
+  useNoesis((s) => liveStreak(s.streak, s.shields ?? 0, utcDateKey()));

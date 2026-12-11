@@ -15,6 +15,28 @@
   flex: 1;
   display: grid;
   place-items: center;
+  gap: 4px;
+}
+.rt-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.rt-ok {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  margin-left: -16px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #cfe3d8;
+  background: var(--sage-soft);
+  box-shadow: 0 0 0 1px var(--sage);
 }
 .rt-fig svg {
   width: 100%;
@@ -29,14 +51,17 @@
 .rt-penalty {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
   border-radius: inherit;
   background: rgba(18, 19, 22, 0.78);
   color: #d89a94;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   text-align: center;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   animation: rise var(--t) var(--ease) both;
 }

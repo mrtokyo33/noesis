@@ -2,21 +2,40 @@ import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import { canonicalJson, sha256Hex } from './canonical.ts';
 import { MemoryStore, createPgStore, type SessionRecord, type Store } from './store.ts';
+import { connectDb } from './db.ts';
+import { registerAuth } from './auth.ts';
+import { registerSocial } from './social.ts';
+import { ARENA_GAMES, BANNERS, FRAMES, currentUser } from './users.ts';
 
 const PORT = Number(process.env.PORT ?? 8787);
-const ORIGIN = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
+/** Comma-separated list of front-end origins allowed to call the API. */
+const ORIGINS = (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+/** Public base URL of this API (OAuth redirect URIs). Render sets RENDER_EXTERNAL_URL. */
+const PUBLIC_URL = (
+  process.env.PUBLIC_URL ??
+  process.env.RENDER_EXTERNAL_URL ??
+  `http://localhost:${PORT}`
+).replace(/\/$/, '');
 /** Biological floor for visual choice RT (GDD §7). */
 const MIN_RT_MS = 120;
 
-const store: Store = process.env.DATABASE_URL
-  ? await createPgStore(process.env.DATABASE_URL)
-  : new MemoryStore();
-const app = Fastify({ logger: true, bodyLimit: 8 * 1024 * 1024 });
-await app.register(cors, { origin: ORIGIN, credentials: true });
+const pool = process.env.DATABASE_URL ? await connectDb(process.env.DATABASE_URL) : null;
+const store: Store = pool ? createPgStore(pool) : new MemoryStore();
+const app = Fastify({ logger: true, bodyLimit: 8 * 1024 * 1024, trustProxy: true });
+await app.register(cors, {
+  origin: ORIGINS,
+  credentials: true,
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+});
+registerAuth(app, { pool, publicUrl: PUBLIC_URL, allowedOrigins: ORIGINS });
+registerSocial(app, pool);
 
 app.get('/api/v1/health', async () => ({
   ok: true,
-  store: process.env.DATABASE_URL ? 'postgres' : 'memory',
+  store: pool ? 'postgres' : 'memory',
 }));
 
 function median(xs: number[]): number {
@@ -51,7 +70,23 @@ async function verifyDevice(
 }
 
 app.post('/api/v1/sync/merge', async (req, reply) => {
-  const body = req.body as { deviceId?: string; publicKey?: JsonWebKey; records?: SessionRecord[] };
+  const body = req.body as {
+    deviceId?: string;
+    publicKey?: JsonWebKey;
+    records?: SessionRecord[];
+    stats?: {
+      xp?: unknown;
+      level?: unknown;
+      streak?: unknown;
+      bestStreak?: unknown;
+      streakUntil?: unknown;
+      streakDays?: unknown;
+      shieldDays?: unknown;
+      frame?: unknown;
+      banner?: unknown;
+      arena?: unknown;
+    };
+  };
   const sig = req.headers['x-noesis-signature'];
   if (
     !body?.deviceId ||
@@ -64,8 +99,11 @@ app.post('/api/v1/sync/merge', async (req, reply) => {
   if (!(await verifyDevice(body.publicKey, canonicalJson(body), sig))) {
     return reply.code(401).send({ error: 'invalid device signature' });
   }
-  // Owner: the linked account if authenticated, otherwise the device key thumbprint.
-  const owner = `device:${await sha256Hex(canonicalJson(body.publicKey))}`;
+  // Owner: the signed-in account if any, otherwise the device key thumbprint.
+  const deviceOwner = `device:${await sha256Hex(canonicalJson(body.publicKey))}`;
+  const user = pool ? await currentUser(pool, req) : null;
+  const owner = user ? `account:${user.id}` : deviceOwner;
+  if (user) await store.claim(deviceOwner, owner);
   const accepted: SessionRecord[] = [];
   const rejected: { sessionId: string; reason: string }[] = [];
   for (const r of body.records) {
@@ -82,6 +120,49 @@ app.post('/api/v1/sync/merge', async (req, reply) => {
     accepted.push(r);
   }
   const records = await store.merge(owner, accepted);
+  if (user && pool && body.stats) {
+    const n = (v: unknown) =>
+      typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1e8, Math.floor(v))) : 0;
+    const st = body.stats;
+    const DATE = /^\d{4}-\d{2}-\d{2}$/;
+    const dates = (v: unknown) =>
+      Array.isArray(v) ? [...new Set(v.filter((d): d is string => typeof d === 'string' && DATE.test(d)))].sort().slice(-60) : [];
+    const pick = (v: unknown, allowed: Set<string>) => (typeof v === 'string' && allowed.has(v) ? v : null);
+    const arena: Record<string, { r: number; n: number }> = {};
+    if (st.arena && typeof st.arena === 'object') {
+      for (const [g, a] of Object.entries(st.arena as Record<string, unknown>)) {
+        const x = a as { r?: unknown; n?: unknown } | null;
+        if (!ARENA_GAMES.has(g) || !x) continue;
+        arena[g] = { r: Math.min(3000, Math.max(100, n(x.r))), n: Math.min(100000, n(x.n)) };
+      }
+    }
+    await pool.query(
+      // Older clients send none of the newer fields: $12 keeps their values untouched.
+      `UPDATE users SET xp = GREATEST(xp, $1), level = GREATEST(level, $2), streak = $3,
+         best_streak = GREATEST(best_streak, $4, $3),
+         streak_until = CASE WHEN $12 THEN $5::date ELSE streak_until END,
+         streak_days = CASE WHEN $12 THEN $6::jsonb ELSE streak_days END,
+         shield_days = CASE WHEN $12 THEN $7::jsonb ELSE shield_days END,
+         frame = CASE WHEN $12 THEN $8 ELSE frame END,
+         banner = CASE WHEN $12 THEN $9 ELSE banner END,
+         arena = arena || $10::jsonb
+       WHERE id = $11`,
+      [
+        n(st.xp),
+        Math.max(1, n(st.level)),
+        n(st.streak),
+        n(st.bestStreak),
+        typeof st.streakUntil === 'string' && DATE.test(st.streakUntil) ? st.streakUntil : null,
+        JSON.stringify(dates(st.streakDays)),
+        JSON.stringify(dates(st.shieldDays)),
+        pick(st.frame, FRAMES),
+        pick(st.banner, BANNERS),
+        JSON.stringify(arena),
+        user.id,
+        Array.isArray(st.streakDays),
+      ],
+    );
+  }
   return { records, accepted: accepted.length, rejected };
 });
 
@@ -90,17 +171,5 @@ app.get('/api/v1/norms', async () => ({
   updatedAt: new Date().toISOString(),
   games: await store.norms(),
 }));
-
-/**
- * Account linking (OAuth Apple/Google/GitHub, WebAuthn passkeys, magic links).
- * Provider credentials are deployment secrets — wire them here (e.g. @fastify/oauth2,
- * @simplewebauthn/server) and attach the device owner to the account on callback.
- */
-app.get('/api/v1/auth/:provider', async (req, reply) => {
-  const { provider } = req.params as { provider: string };
-  return reply
-    .code(501)
-    .send({ error: `auth provider "${provider}" not configured on this server` });
-});
 
 await app.listen({ port: PORT, host: '0.0.0.0' });

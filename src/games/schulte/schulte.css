@@ -34,7 +34,20 @@
 }
 .sc-cell.found {
   color: var(--text-3);
-  background: transparent;
+  background: rgba(94, 138, 117, 0.07);
+  border-color: transparent;
+}
+.motion-full .sc-cell.found {
+  animation: sc-found 320ms var(--spring, var(--ease));
+}
+@keyframes sc-found {
+  0% {
+    transform: scale(0.86);
+    background: var(--sage-soft);
+  }
+  100% {
+    transform: none;
+  }
 }
 .sc-cell.bad {
   background: var(--coral-soft);

@@ -13,6 +13,19 @@ import Arena from './screens/Arena';
 import ArenaPlay from './screens/ArenaPlay';
 import Settings from './screens/Settings';
 import Science from './screens/Science';
+import Auth from './screens/Auth';
+import AuthCallback from './screens/AuthCallback';
+import Profile, { MyProfile } from './screens/Profile';
+import EditProfile from './screens/EditProfile';
+import Friends from './screens/Friends';
+import Ranking from './screens/Ranking';
+import Streak from './screens/Streak';
+import Ranks from './screens/Ranks';
+import Shop from './screens/Shop';
+import { useAuth } from './store/useAuth';
+import { API_URL, cloudAvailable } from './lib/api';
+import { syncNow } from './lib/sync';
+import { refreshMe } from './lib/social';
 
 function Splash() {
   return (
@@ -24,6 +37,38 @@ function Splash() {
   );
 }
 
+/** Keeps the signed-in account fresh and pushes new results to the server automatically. */
+function CloudSync() {
+  const token = useAuth((s) => s.token);
+  const records = useNoesis((s) => s.records.length);
+  const xp = useNoesis((s) => s.xp);
+  // Profile-visible state that changes without new records: cosmetics, shields, Arena runs.
+  const extras = useNoesis(
+    (s) =>
+      `${s.cosmetics?.frame}|${s.cosmetics?.banner}|${s.shields}|${Object.values(s.arena ?? {}).reduce((n, a) => n + a.n, 0)}`,
+  );
+
+  useEffect(() => {
+    // Wake a sleeping free-tier server early, before the person needs it.
+    if (cloudAvailable()) void fetch(`${API_URL}/api/v1/health`).catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (!token || !cloudAvailable()) return;
+    void refreshMe().catch(() => undefined);
+    const id = setInterval(() => void refreshMe().catch(() => undefined), 120_000);
+    return () => clearInterval(id);
+  }, [token]);
+
+  useEffect(() => {
+    if (!token || !cloudAvailable()) return;
+    const id = setTimeout(() => void syncNow().catch(() => undefined), 1500);
+    return () => clearTimeout(id);
+  }, [token, records, xp, extras]);
+
+  return null;
+}
+
 export default function App() {
   const hydrated = useNoesis((s) => s.hydrated);
   const settings = useNoesis((s) => s.settings);
@@ -31,7 +76,12 @@ export default function App() {
   useEffect(() => {
     setSoundEnabled(settings.sound);
     document.documentElement.lang = settings.lang === 'pt' ? 'pt-BR' : 'en';
-    document.documentElement.classList.toggle('reduce-motion', settings.reducedMotion);
+    // Older imports may lack the field; default to the full experience.
+    const motion = settings.motion ?? 'full';
+    const root = document.documentElement.classList;
+    root.toggle('motion-full', motion === 'full');
+    root.toggle('motion-calm', motion === 'calm');
+    root.toggle('reduce-motion', motion === 'off');
   }, [settings]);
 
   useEffect(() => {
@@ -43,7 +93,11 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <CloudSync />
       <Routes>
+        <Route path="login" element={<Auth mode="login" />} />
+        <Route path="signup" element={<Auth mode="signup" />} />
+        <Route path="auth/callback" element={<AuthCallback />} />
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="play" element={<Play />} />
@@ -53,6 +107,14 @@ export default function App() {
           <Route path="arena/:slug" element={<ArenaPlay />} />
           <Route path="settings" element={<Settings />} />
           <Route path="science" element={<Science />} />
+          <Route path="ranking" element={<Ranking />} />
+          <Route path="streak" element={<Streak />} />
+          <Route path="ranks" element={<Ranks />} />
+          <Route path="shop" element={<Shop />} />
+          <Route path="friends" element={<Friends />} />
+          <Route path="profile" element={<MyProfile />} />
+          <Route path="profile/edit" element={<EditProfile />} />
+          <Route path="u/:username" element={<Profile />} />
           <Route path="*" element={<Home />} />
         </Route>
       </Routes>

@@ -74,7 +74,7 @@ export default function Schulte({ rng, variant, onComplete }: GameProps) {
       <div className="game-hud">
         <span className="chip">
           <span className="muted">{t('schulte.find')}</span>
-          <strong className="num" style={{ fontSize: 15 }}>
+          <strong key={next} className="num pop" style={{ fontSize: 15 }}>
             {Math.min(next, total)}
           </strong>
         </span>

@@ -153,7 +153,13 @@ export default function NBack({ rng, mode, variant, nbackLevel, onComplete }: Ga
         ))}
       </div>
 
-      <p className="tiny dim">{t('nback.audioHint')}</p>
+      <p key={idx < n ? 'mem' : 'cmp'} className={`small nb-hint ${idx >= n ? 'cmp' : ''} rise`}>
+        {idx < 0
+          ? t('nback.audioHint')
+          : idx < n
+            ? t('nback.memorize', { k: n - idx })
+            : t('nback.compare', { n })}
+      </p>
 
       <div className="answer-row">
         <button
@@ -162,6 +168,7 @@ export default function NBack({ rng, mode, variant, nbackLevel, onComplete }: Ga
           onPointerDown={(e) => respond('pos', eventTime(e))}
         >
           <span>{t('nback.position')}</span>
+          <span className="tiny muted">{t('nback.posSub')}</span>
           <Kbd>A</Kbd>
         </button>
         <button
@@ -170,6 +177,7 @@ export default function NBack({ rng, mode, variant, nbackLevel, onComplete }: Ga
           onPointerDown={(e) => respond('letter', eventTime(e))}
         >
           <span>{t('nback.sound')}</span>
+          <span className="tiny muted">{t('nback.soundSub')}</span>
           <Kbd>L</Kbd>
         </button>
       </div>

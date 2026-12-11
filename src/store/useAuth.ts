@@ -1,0 +1,50 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+
+export interface PublicUser {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  level: number;
+  /** Shop avatar frame the user wears (cosmetic). */
+  frame?: string | null;
+}
+
+export interface Me extends PublicUser {
+  bio: string;
+  xp: number;
+  streak: number;
+  bestStreak: number;
+  createdAt: string;
+  email: string | null;
+  hasPassword: boolean;
+  providers: string[];
+  incomingRequests: number;
+}
+
+interface AuthState {
+  /** Bearer token for the Noesis API (kept in localStorage). */
+  token: string | null;
+  me: Me | null;
+  setSession: (token: string, me: Me | null) => void;
+  setMe: (me: Me) => void;
+  clear: () => void;
+}
+
+export const useAuth = create<AuthState>()(
+  persist(
+    (set) => ({
+      token: null,
+      me: null,
+      setSession: (token, me) => set({ token, me }),
+      setMe: (me) => set({ me }),
+      clear: () => set({ token: null, me: null }),
+    }),
+    {
+      name: 'noesis-auth',
+      storage: createJSONStorage(() => localStorage),
+      partialize: ({ token, me }) => ({ token, me }),
+    },
+  ),
+);

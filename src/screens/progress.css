@@ -1,0 +1,626 @@
+/* Progression screens: streak, titles, shop and Arena mastery. */
+
+.slate-ic {
+  color: #9db6cf;
+}
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.plain-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.plain-list li > svg {
+  flex: none;
+  margin-top: 1px;
+}
+.bar.thin {
+  height: 4px;
+}
+.bar.amber-bar > i {
+  background: linear-gradient(90deg, #b8644f, var(--amber));
+}
+
+/* ── Streak ─────────────────────────────────────────────────────────── */
+.streak-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 28px 20px 24px;
+  text-align: center;
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgba(194, 149, 83, 0.14), transparent 70%), var(--l1);
+}
+.streak-num {
+  font-size: 56px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.streak-week {
+  width: 100%;
+  max-width: 360px;
+}
+.streak-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.flame {
+  overflow: visible;
+}
+.flame.on {
+  filter: drop-shadow(0 6px 18px rgba(194, 149, 83, 0.35));
+}
+.flame.on .flame-body {
+  transform-origin: 50% 92%;
+}
+.icon-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+html:not(.reduce-motion) .flame.on .flame-body {
+  animation: flame-flicker 2.6s ease-in-out infinite;
+}
+html:not(.reduce-motion) .flame.on .flame-core {
+  transform-origin: 50% 85%;
+  animation: flame-core 1.9s ease-in-out infinite;
+}
+@keyframes flame-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  30% {
+    transform: scale(0.98, 1.03) skewX(-1.5deg);
+  }
+  60% {
+    transform: scale(1.02, 0.98) skewX(1deg);
+  }
+}
+@keyframes flame-core {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.9, 1.08);
+    opacity: 0.85;
+  }
+}
+
+/* Calendar grid (week strip and month). */
+.cal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.cal-head span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.cal-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+}
+.cal-dot {
+  position: relative;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  background: var(--l0);
+  border: 1px solid var(--line);
+}
+.cal-day.future .cal-dot {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.cal-day.today .cal-dot {
+  border: 1.5px solid var(--text-2);
+  color: var(--text);
+}
+.cal-day.done .cal-dot {
+  background: linear-gradient(160deg, #d2ab6c, #b8644f);
+  border-color: transparent;
+  color: #1a1c20;
+}
+.cal-day.shield .cal-dot {
+  background: var(--slate-soft);
+  border-color: rgba(91, 123, 154, 0.5);
+  color: #9db6cf;
+}
+.cal-day.blank {
+  visibility: hidden;
+}
+/* The band that joins consecutive streak days. */
+.cal-day.jl::before,
+.cal-day.jr::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 20px;
+  width: 50%;
+  transform: translateY(-50%);
+  background: rgba(194, 149, 83, 0.28);
+}
+.cal-day.jl::before {
+  left: 0;
+}
+.cal-day.jr::after {
+  right: 0;
+}
+.cal-day.shield.jl::before,
+.cal-day.shield.jr::after {
+  background: rgba(91, 123, 154, 0.25);
+}
+.cal.month .cal-day {
+  height: 42px;
+}
+.cal.month .cal-dot {
+  width: 34px;
+  height: 34px;
+}
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cal-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.cal-legend .lg-done {
+  background: linear-gradient(160deg, #d2ab6c, #b8644f);
+}
+.cal-legend .lg-shield {
+  background: var(--slate-soft);
+  border: 1px solid rgba(91, 123, 154, 0.5);
+}
+.cal-legend .lg-today {
+  border: 1.5px solid var(--text-2);
+}
+.goal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  background: var(--l0);
+  border: 1px solid var(--line);
+}
+.goal.got {
+  color: #ddb67c;
+  background: var(--amber-soft);
+  border-color: rgba(194, 149, 83, 0.3);
+}
+.profile-streak .cal {
+  max-width: 420px;
+}
+
+/* ── Titles ─────────────────────────────────────────────────────────── */
+.title-chip {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+.chip-link {
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.chip-link:hover {
+  border-color: var(--line-focus);
+}
+.chip-link:active {
+  transform: scale(0.95);
+}
+.title-emblem {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  --te: var(--text-3);
+}
+.title-emblem svg {
+  position: absolute;
+  inset: 0;
+}
+.te-fill {
+  fill: color-mix(in srgb, var(--te) 18%, var(--l1));
+  stroke: var(--te);
+  stroke-width: 1.5;
+}
+.te-ring {
+  fill: none;
+  stroke: var(--te);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.te-num {
+  position: relative;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--te);
+}
+.title-emblem.te-1 {
+  --te: #9ba1a6;
+}
+.title-emblem.te-2 {
+  --te: #9db6cf;
+}
+.title-emblem.te-3 {
+  --te: #9cc4b0;
+}
+.title-emblem.te-4 {
+  --te: #ddb67c;
+}
+.title-emblem.te-5 {
+  --te: #d89a94;
+}
+.title-emblem.te-6 {
+  --te: #c3b2e6;
+}
+.title-emblem.locked {
+  --te: var(--text-3);
+  opacity: 0.6;
+}
+.rank-current {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.rank-current .te-num {
+  font-size: 20px;
+}
+.rank-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--r);
+}
+.rank-item.cur {
+  background: var(--slate-soft);
+  border: 1px solid rgba(91, 123, 154, 0.35);
+}
+.rank-item:not(.got) {
+  color: var(--text-2);
+}
+
+/* ── Shop ───────────────────────────────────────────────────────────── */
+.shop-sec {
+  scroll-margin-top: 76px;
+}
+.shop-balance {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.shop-coin {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: #9db6cf;
+  background: radial-gradient(circle at 30% 20%, rgba(91, 123, 154, 0.45), var(--slate-soft));
+  border: 1px solid rgba(91, 123, 154, 0.4);
+}
+.shop-earn summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.shop-earn summary::-webkit-details-marker {
+  display: none;
+}
+.shop-earn[open] .guide-chev {
+  transform: rotate(90deg);
+}
+.earn-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.earn-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.earn-list .chip {
+  height: 24px;
+  font-size: 12px;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+.cos-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  background: var(--l0);
+}
+.cos-card.worn {
+  border-color: rgba(91, 123, 154, 0.5);
+  box-shadow: 0 0 0 1px rgba(91, 123, 154, 0.25) inset;
+}
+.cos-preview {
+  height: 68px;
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.banner-swatch {
+  width: 100%;
+  height: 56px !important;
+  border-radius: 12px;
+}
+.btn.price {
+  font-variant-numeric: tabular-nums;
+}
+.soon-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 10px, rgba(255, 255, 255, 0.018) 10px 20px),
+    var(--l0);
+}
+.soon-ic {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: var(--l2);
+  border: 1px dashed var(--line-focus);
+}
+.soon-card.limited .soon-ic {
+  color: #ddb67c;
+}
+.soon-card.unique .soon-ic {
+  color: #c3b2e6;
+}
+.shop-link {
+  gap: 14px;
+  text-decoration: none;
+}
+
+/* ── Arena mastery ──────────────────────────────────────────────────── */
+.arena-modes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.arena-modes .tiny {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.arena-pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background:
+    radial-gradient(70% 120% at 0% 0%, rgba(91, 123, 154, 0.18), transparent 70%), var(--l1);
+  border-color: rgba(91, 123, 154, 0.35);
+}
+.arena-pick .grow {
+  min-width: 180px;
+}
+.tier-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  color: var(--tc, var(--text-2));
+  background: color-mix(in srgb, var(--tc, var(--text-3)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc, var(--text-3)) 35%, transparent);
+}
+.tier-badge.unranked {
+  --tc: var(--text-2);
+  font-weight: 550;
+}
+.tier-badge .dim {
+  font-weight: 500;
+  opacity: 0.7;
+}
+.tb-bronze,
+.tg-bronze {
+  --tc: #c08a62;
+}
+.tb-silver,
+.tg-silver {
+  --tc: #b9c2cc;
+}
+.tb-gold,
+.tg-gold {
+  --tc: #d8b467;
+}
+.tb-platinum,
+.tg-platinum {
+  --tc: #86c0b6;
+}
+.tb-diamond,
+.tg-diamond {
+  --tc: #95b6e2;
+}
+.tb-master,
+.tg-master {
+  --tc: #c3a2e0;
+}
+.tier-gem {
+  flex: none;
+}
+.tier-gem .tg-base {
+  fill: color-mix(in srgb, var(--tc) 55%, #121316);
+  stroke: var(--tc);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.tier-gem .tg-top {
+  fill: var(--tc);
+  opacity: 0.85;
+}
+.tier-gem .tg-edge {
+  fill: none;
+  stroke: rgba(18, 19, 22, 0.45);
+  stroke-width: 1;
+}
+.bar.tier-bar > i {
+  background: var(--tc, var(--text));
+}
+.tier-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.arena-card.mastery {
+  min-height: 250px;
+}
+.arena-run {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+.arena-run .levelup {
+  align-self: center;
+}
+.delta {
+  font-weight: 700;
+  font-size: 18px;
+}
+.delta.up {
+  color: #9cc4b0;
+}
+.delta.down {
+  color: #d89a94;
+}
+.ps-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #9db6cf;
+}
+.arena-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--text-2);
+}
+.game-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.game-picker .chip {
+  cursor: pointer;
+}
+
+/* ── Results ────────────────────────────────────────────────────────── */
+.ps-parts {
+  list-style: none;
+  margin: 0;
+  padding: 10px 14px;
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--r);
+  background: var(--l0);
+  border: 1px solid var(--line);
+}
+.ps-parts li {
+  display: flex;
+  justify-content: space-between;
+}
+.ps-parts .num {
+  color: #9db6cf;
+  font-weight: 650;
+}
+
+@media (max-width: 480px) {
+  .streak-stats {
+    gap: 8px;
+  }
+  .streak-stats .stat-card {
+    padding: 12px;
+  }
+  .rank-current {
+    gap: 12px;
+  }
+}
