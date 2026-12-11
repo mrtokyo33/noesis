@@ -3,6 +3,10 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/inter';
 import './styles/global.css';
 import App from './App';
+import { initPwa } from './lib/pwa';
+
+// Before React renders: the browser's install offer can come right away.
+initPwa();
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

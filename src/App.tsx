@@ -26,7 +26,8 @@ import Shop from './screens/Shop';
 import Legal from './screens/Legal';
 import { useAuth } from './store/useAuth';
 import { API_URL, cloudAvailable } from './lib/api';
-import { resetSync, startAutoSync } from './lib/sync';
+import { startAutoSync, watchAccount } from './lib/sync';
+import { AppUpdate } from './components/AppInstall';
 import { refreshMe } from './lib/social';
 
 function Splash() {
@@ -58,17 +59,21 @@ function CloudSync() {
     return () => clearInterval(id);
   }, [token]);
 
+  // Sign-in shows the account's progress; sign-out brings the guest progress back.
+  useEffect(() => watchAccount(), []);
+
   useEffect(() => {
     if (!token || !cloudAvailable()) return;
-    const stop = startAutoSync();
-    return () => {
-      stop();
-      // Signed out or switched account: the next sync starts fresh for that account.
-      void resetSync();
-    };
+    return startAutoSync();
   }, [token]);
 
   return null;
+}
+
+/** "New version ready" bar, kept out of the way while a game is being played. */
+function UpdateBar() {
+  const { pathname } = useLocation();
+  return <AppUpdate hidden={pathname === '/play' || pathname.startsWith('/arena/')} />;
 }
 
 /**
@@ -119,6 +124,7 @@ export default function App() {
     <BrowserRouter>
       <CloudSync />
       <PageTitle />
+      <UpdateBar />
       <Routes>
         <Route path="login" element={<Auth mode="login" />} />
         <Route path="signup" element={<Auth mode="signup" />} />

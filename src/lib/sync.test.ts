@@ -141,9 +141,63 @@ describe('automatic account sync between two devices', () => {
     phone.store.setState((s) => ({ xp: s.xp + 5 }));
     await phone.sync();
 
-    // Account B is merged as a first sync (largest of each), account A is untouched.
+    // Account B's own progress shows (nothing of A's is written into it), A is untouched.
     expect(view(phone)).toMatchObject({ xp: 500, ps: 9 });
-    expect(h.server.rev).toBe(4);
+    expect(h.server.rev).toBe(3);
     expect(a).toMatchObject({ rev: 1, puts: 1 });
   });
+
+  it('keeps the account progress in the account and the guest progress on the device', async () => {
+    h.user = 'user-c';
+    h.server.rev = 2;
+    h.server.state = { xp: 800, ps: 12 };
+
+    h.device = 'tablet';
+    vi.resetModules();
+    const { useNoesis: store } = await import('@/store/useNoesis');
+    const { useAuth } = await import('@/store/useAuth');
+    const sync = await import('@/lib/sync');
+    await store.persist.rehydrate();
+    useAuth.setState({ token: null, me: null });
+    const stop = sync.watchAccount();
+    const tablet = { name: 'tablet', store, sync: () => sync.syncNow() };
+
+    // Plays as a guest, then signs in: the account's progress shows, the guest's is kept aside.
+    await vi.waitFor(async () => expect(await getOwner()).toBe('guest'));
+    store.setState({ xp: 40, ps: 3 });
+    useAuth.setState({ token: 'token' });
+    await tablet.sync();
+    expect(view(tablet)).toMatchObject({ xp: 800, ps: 12 });
+    expect(h.server.state).toMatchObject({ xp: 800, ps: 12 });
+
+    store.setState((s) => ({ xp: s.xp + 10 }));
+    await tablet.sync();
+    expect(h.server.state).toMatchObject({ xp: 810 });
+
+    // Signing out brings the guest progress back; signing in again, the account's.
+    useAuth.setState({ token: null });
+    await vi.waitFor(() => expect(view(tablet)).toMatchObject({ xp: 40, ps: 3 }));
+    useAuth.setState({ token: 'token' });
+    await tablet.sync();
+    expect(view(tablet)).toMatchObject({ xp: 810, ps: 12 });
+
+    // XP and streak the server kept for the profile (from before automatic sync) come back
+    // once, only ever up.
+    const me = { id: 'user-c', xp: 5000, streak: 0, bestStreak: 9 } as never;
+    useAuth.setState({ me });
+    await tablet.sync();
+    await tablet.sync();
+    expect(store.getState().xp).toBe(5000);
+    expect(store.getState().streak.best).toBe(9);
+    expect(h.server.state).toMatchObject({ xp: 5000 });
+    useAuth.setState({ me: { ...(me as object), xp: 9000 } as never });
+    await tablet.sync();
+    expect(store.getState().xp).toBe(5000);
+    stop();
+  });
 });
+
+async function getOwner(): Promise<unknown> {
+  const { get } = await import('idb-keyval');
+  return get('noesis-owner');
+}

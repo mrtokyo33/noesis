@@ -13,7 +13,7 @@ import {
   SYNCED_KEYS,
   type SyncedState,
 } from './merge';
-import { useNoesis } from '@/store/useNoesis';
+import { freshData, useNoesis } from '@/store/useNoesis';
 import { useAuth } from '@/store/useAuth';
 
 export { API_URL, cloudAvailable } from './api';
@@ -28,6 +28,11 @@ export { API_URL, cloudAvailable } from './api';
  *    back to the screen and when the connection returns. If both sides changed, the two
  *    are merged field by field (see merge.ts) so no progress is lost.
  * 2. Session records and public stats (profile, rankings): pushed when they change.
+ *
+ * Progress belongs to the account. Signing in on a device that was used as a guest puts the
+ * guest progress aside and shows the account's (a new account starts from the guest
+ * progress instead); signing out brings the guest progress back. Playing without an
+ * account keeps working exactly as before, all on the device.
  */
 
 export interface MergeResponse {
@@ -85,6 +90,18 @@ interface PutResponse {
 }
 
 const BASE_KEY = 'noesis-sync-base';
+/** Who the progress on this device belongs to: 'guest' or an account id (unset: older app). */
+const OWNER_KEY = 'noesis-owner';
+/** The guest progress, put aside while an account is signed in. */
+const GUEST_KEY = 'noesis-guest';
+/** Accounts whose older server-side progress was already recovered on this device. */
+const RECOVERED_KEY = 'noesis-recovered';
+
+interface GuestSnapshot {
+  state: SyncedState;
+  records: CognitiveSessionRecord[];
+}
+
 let base: Base | null | undefined;
 
 async function loadBase(): Promise<Base | null> {
@@ -92,9 +109,24 @@ async function loadBase(): Promise<Base | null> {
   return base;
 }
 
+/** A pass still running when the player signs out must not touch the device any more. */
+const signedIn = () => Boolean(useAuth.getState().token);
+
 async function saveBase(b: Base): Promise<void> {
+  if (!signedIn()) return;
   base = b;
   await set(BASE_KEY, b).catch(() => undefined);
+  await set(OWNER_KEY, b.user).catch(() => undefined);
+}
+
+/** Replaces this device's progress (account switch), without counting it as a change. */
+function replaceProgress(state: SyncedState, records: CognitiveSessionRecord[]): void {
+  applying = true;
+  try {
+    useNoesis.setState({ ...state, records });
+  } finally {
+    applying = false;
+  }
 }
 
 /** True while this module writes merged state into the store (not a user change). */
@@ -105,6 +137,7 @@ let applying = false;
  * was out, those changes are merged on top instead of being overwritten.
  */
 function apply(snapshot: SyncedState, next: SyncedState): void {
+  if (!signedIn()) return;
   const now = pickSynced(useNoesis.getState());
   const target = SYNCED_KEYS.every((k) => now[k] === snapshot[k])
     ? next
@@ -130,9 +163,27 @@ async function syncState(): Promise<void> {
   const local = pickSynced(useNoesis.getState());
 
   if (!known) {
-    // First sync of this device with the account: no shared history, so the merge keeps
-    // the larger of each counter (nothing is counted twice).
     const r = await api<StateResponse>('/api/v1/sync/state');
+    const owner = await get<string>(OWNER_KEY).catch(() => undefined);
+    if (owner !== undefined && owner !== r.user) {
+      // Signing in on this device: the progress shown is the account's from now on.
+      if (owner === 'guest') {
+        const guest: GuestSnapshot = { state: local, records: useNoesis.getState().records };
+        await set(GUEST_KEY, guest).catch(() => undefined);
+      }
+      if (!signedIn()) return;
+      if (r.state) {
+        const remote = normalizeSynced(r.state);
+        replaceProgress(remote, []);
+        await saveBase({ user: r.user, rev: r.rev, state: remote });
+        return;
+      }
+      // A brand-new account starts from what was played on this device.
+      return pushLoop(r.user, r.rev, local, null);
+    }
+    // This device was already signed in to the account (or an older app version was):
+    // no shared history, so the merge keeps the larger of each counter (nothing is
+    // counted twice).
     if (!r.state) return pushLoop(r.user, r.rev, local, null);
     const remote = normalizeSynced(r.state);
     const merged = mergeStates(null, local, remote);
@@ -189,6 +240,33 @@ async function pushLoop(
     at = res.rev;
   }
   throw new Error('sync kept conflicting');
+}
+
+/**
+ * Progress from before automatic sync lived only on the device that played it; the server
+ * kept the account's XP and streak for the profile and rankings. Once per account and
+ * device, lift this device's numbers to those (only ever up), so a lost or new device
+ * gets them back.
+ */
+async function recoverFromProfile(): Promise<void> {
+  const me = useAuth.getState().me;
+  if (!signedIn() || !me || !base || me.id !== base.user) return;
+  const done = (await get<string[]>(RECOVERED_KEY).catch(() => undefined)) ?? [];
+  if (done.includes(me.id)) return;
+
+  const s = useNoesis.getState();
+  const today = utcDateKey();
+  const yesterday = addDays(today, -1);
+  const best = Math.max(s.streak.best, me.bestStreak ?? 0, me.streak ?? 0);
+  let streak = best > s.streak.best ? { ...s.streak, best } : s.streak;
+  if ((me.streak ?? 0) > liveStreak(s.streak, s.shields ?? 0, today)) {
+    const last = (me.streakDays ?? []).reduce((m, d) => (d > m ? d : m), '');
+    // The server says the streak is alive today: keep it alive here too.
+    streak = { current: me.streak, best, lastDate: last >= yesterday ? last : yesterday };
+  }
+  const xp = Math.max(s.xp, me.xp ?? 0);
+  if (xp !== s.xp || streak !== s.streak) useNoesis.setState({ xp, streak });
+  await set(RECOVERED_KEY, [...done, me.id]).catch(() => undefined);
 }
 
 // ── 2. Records and public stats ────────────────────────────────────────
@@ -251,7 +329,7 @@ async function syncRecords(force: boolean): Promise<void> {
   for (const r of res.records) onServer.add(r.sessionId);
   for (const r of fresh) onServer.add(r.sessionId);
   lastStats = statsKey;
-  useNoesis.getState().mergeRecords(res.records);
+  if (signedIn()) useNoesis.getState().mergeRecords(res.records);
 }
 
 // ── Scheduler ──────────────────────────────────────────────────────────
@@ -266,6 +344,7 @@ async function runOnce(): Promise<void> {
   useSyncStatus.setState({ phase: 'syncing' });
   try {
     await syncState();
+    await recoverFromProfile();
     await syncRecords(!recordsPulled);
     recordsPulled = true;
     useSyncStatus.setState({ phase: 'idle', at: Date.now() });
@@ -336,4 +415,32 @@ export async function resetSync(): Promise<void> {
   lastStats = '';
   recordsPulled = false;
   await set(BASE_KEY, null).catch(() => undefined);
+}
+
+/**
+ * Signing out: the account's progress stays in the account and leaves this device, and
+ * the guest progress put aside at sign-in comes back (or a fresh start if there was none).
+ */
+export async function signOutLocal(): Promise<void> {
+  await resetSync();
+  const owner = await get<string>(OWNER_KEY).catch(() => undefined);
+  if (owner === 'guest') return;
+  const guest = await get<GuestSnapshot>(GUEST_KEY).catch(() => undefined);
+  if (guest) replaceProgress(normalizeSynced(guest.state), guest.records ?? []);
+  else replaceProgress(pickSynced(freshData()), []);
+  await set(OWNER_KEY, 'guest').catch(() => undefined);
+}
+
+/** Watches sign-in and sign-out for the whole app session; returns a stop function. */
+export function watchAccount(): () => void {
+  if (!useAuth.getState().token) {
+    // Playing without an account: the progress on this device is the guest's.
+    void get<string>(OWNER_KEY)
+      .then((o) => (o === undefined ? set(OWNER_KEY, 'guest') : undefined))
+      .catch(() => undefined);
+  }
+  return useAuth.subscribe((s, prev) => {
+    if (prev.token && !s.token) void signOutLocal();
+    else if (prev.token && s.token && prev.token !== s.token) void resetSync();
+  });
 }

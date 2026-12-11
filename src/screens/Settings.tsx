@@ -7,6 +7,7 @@ import { downloadBlob } from '@/lib/share';
 import { useAuth } from '@/store/useAuth';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
+import { AppInstall } from '@/components/AppInstall';
 import { SegControl, Toggle, useToast } from '@/components/ui';
 import './screens.css';
 
@@ -136,6 +137,8 @@ export default function Settings() {
           {t('settings.device')}: {deviceId}
         </div>
       </section>
+
+      <AppInstall />
 
       <section className="card stack" style={{ '--gap': '12px' } as React.CSSProperties}>
         <div className="row" style={{ '--gap': '10px' } as React.CSSProperties}>

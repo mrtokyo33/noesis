@@ -1,0 +1,50 @@
+.app-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  color: var(--text-2);
+}
+.app-step-icon {
+  display: inline-block;
+  vertical-align: -3px;
+  margin: 0 3px;
+  color: var(--text);
+}
+.app-installed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+}
+
+.app-update {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px);
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(440px, calc(100vw - 24px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 16px;
+  background: rgba(26, 28, 32, 0.92);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-lift);
+  font-size: 14px;
+  animation: app-update-in 240ms var(--ease) both;
+}
+@keyframes app-update-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-update {
+    animation: none;
+  }
+}

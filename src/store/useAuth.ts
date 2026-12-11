@@ -17,6 +17,8 @@ export interface Me extends PublicUser {
   xp: number;
   streak: number;
   bestStreak: number;
+  /** Recent days with a completed battery (as last reported by any device). */
+  streakDays?: string[];
   createdAt: string;
   email: string | null;
   hasPassword: boolean;

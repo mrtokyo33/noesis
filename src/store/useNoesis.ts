@@ -134,7 +134,7 @@ const initialLang = (): Lang =>
     ? 'pt'
     : 'en';
 
-const freshData = (): Data => ({
+export const freshData = (): Data => ({
   deviceId: uuid(),
   createdAt: Date.now(),
   settings: {

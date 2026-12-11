@@ -3,7 +3,9 @@
 **A daily cognitive game built on psychometric research.** Three short games a day (3–5 min),
 identical for every player worldwide, scored by a real IRT engine and growing a personal
 Cognitive Graph — with streaks, XP, levels, Synapse points and an Arena with four difficulty
-levels per game. Signed-in progress syncs automatically across devices.
+levels per game. Playing needs no account; once signed in, all progress (daily battery, XP,
+streak, Synapse points, shop, Arena) belongs to the account and syncs automatically across
+devices. Signing out brings back the progress played as a guest on that device.
 
 ## The games
 
@@ -40,10 +42,15 @@ docker compose up                              # API + PostgreSQL + Redis
 # then set VITE_API_URL=http://localhost:8787 in .env.local
 ```
 
+Support: `node scripts/grant-ps.ts <username> <points>` (in `server/`, with `DATABASE_URL` set)
+gives Synapse points back to an account; its devices pick them up on the next sync.
+
 ## Stack
 
 - **Client:** Vite + React 19 + TypeScript (strict), React Router, Zustand persisted to IndexedDB
-  (`idb-keyval`), installable offline PWA (`vite-plugin-pwa`), Inter variable font (self-hosted).
+  (`idb-keyval`), installable offline PWA (`vite-plugin-pwa`: install button in Settings, iPhone/iPad steps,
+  maskable icon, shortcuts and install-dialog screenshots; a new version waits for "Update",
+  never reloading mid-game; see `src/lib/pwa.ts`), Inter variable font (self-hosted).
 - **Determinism:** Mulberry32 seeded by the UTC date (`src/lib/prng.ts`).
 - **Psychometrics:** `src/lib/psychometrics/` — 3PL IRT (D = 1.702), MAP θ, d′, norms → Z/T/percentile.
   See [docs/PSYCHOMETRICS.md](docs/PSYCHOMETRICS.md).
