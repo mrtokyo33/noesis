@@ -127,6 +127,15 @@ export const GAMES: Record<GameId, GameMeta> = {
     keys: [],
     contributes: { 'att.switch': 1, 'gs.scan': 0.6 },
   },
+  G14: {
+    id: 'G14',
+    endless: true,
+    slug: 'mines',
+    axis: 'gf',
+    seconds: 150,
+    keys: [],
+    contributes: { 'gf.inference': 1, 'gwm.maintain': 0.4 },
+  },
 };
 
 export const gameBySlug = (slug: string): GameMeta | undefined =>

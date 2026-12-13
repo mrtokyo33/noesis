@@ -117,6 +117,7 @@ estimate over the whole run with the usual N(0, 1) prior, and T = 50 + 10θ̂ as
 | G11 Sequence | rule type follows the level; time limit 40 s → 12 s from level 4 (1 hit) | each series | 1.4 | rule b + up to 0.5·pressure | 0 |
 | G12 Corsi | one block longer per hit; a miss repeats the length (1 hit) | each sequence | 1.5 | (length − 6.3) / 1.1 | 0 |
 | G13 Trails | trails alternate A/B, 8 + 3 circles per level, 2.6 → 1.3 s per circle (1 hit) | each trail; each wrong tap or timeout | 1.0 | −1.6 + 0.25·level | 0 |
+| G14 Minesweeper | a board per level, 6×6 → 10×13, 10 % → 22 % mines, time limit from level 4 (1 hit) | each board; each mine hit or timeout | 1.0 | −1.4 + 0.3·level | 0 |
 | G10 Compare | tier every 2 levels, window 5 s → 1.2 s, "smaller" cues from level 6 (4 hits) | each pair | 1.2 | −1.8 + 0.3·tier + 0.6·pressure | 0.5 |
 
 ## 9. Arena games
@@ -210,3 +211,24 @@ the latent traits; they have Elo, endless records and per-level norms like every
 - **Endless.** One trail per level, alternating A and B, 8 + 3 circles per level, with a time limit
   of 2.6 s → 1.3 s per circle. Each finished trail is a right item; each wrong tap or timeout a
   wrong one (and a lost life).
+
+### G14 Minesweeper — no guessing
+
+- **Construct.** Deductive reasoning under constraints (Gf-RG) with a working-memory load (several
+  constraints held at once). Minesweeper consistency is NP-complete (Kaye, 2000), and ordinary
+  boards often force a 50/50 guess, which would put luck into the score. Here every board is
+  **no-guess**: it is drawn after the first tap (whose 3×3 area is mine-free, so it always opens)
+  and redrawn until a deterministic solver clears it. The solver only uses rules a careful player
+  applies: a satisfied number frees its other neighbours; a number with as many hidden neighbours
+  as missing mines flags them all; for nested constraints A ⊆ B, B ∖ A holds need(B) − need(A)
+  mines; and the total mine count. Generation takes a few milliseconds.
+- **Task.** One board: easy 8×8 / 9 mines, medium 9×9 / 13, hard 9×12 / 22, extra hard
+  10×13 / 28. Hold a square (or use the flag mode) to flag; tapping a satisfied number opens its
+  neighbours (chording). A mine hit adds 20 s and the board stays playable — every hit is a
+  reasoning or attention error, since nothing ever needed a guess.
+- **Score.** `mines.time` = clear time + 20 s per hit (log-normal, r ≈ .6, provisional).
+- **Norms (provisional).** Medium centred at 110 s (log-SD 0.5); easy 65 s, hard 220 s,
+  extra hard 330 s.
+- **Endless.** A board per level, growing from 6×6 and denser (10 % → 22 %), with a time limit
+  from level 4 (1.5 s → 0.8 s per safe cell). A cleared board is a right item; a mine hit or a
+  timeout a wrong one.

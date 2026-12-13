@@ -37,7 +37,8 @@ export type MeasureId =
   | 'compare.ies'
   | 'sequence.time'
   | 'trails.a'
-  | 'trails.b';
+  | 'trails.b'
+  | 'mines.time';
 
 export interface Norm {
   mean: number;
@@ -270,6 +271,17 @@ export const NORMS: Record<MeasureId, Norm> = {
     source:
       'TMT part B, 25 circles (1–13, A–L). Adults 18–34: ≈ 47–51 ± 12–14 s on paper (Tombaugh, 2004); test–retest r ≈ .8 (Wagner et al., 2011). Provisional, web/touch.',
   },
+  'mines.time': {
+    // Medium: 9×9, 13 mines, no guessing needed.
+    mean: Math.log(110),
+    sd: 0.5,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.6,
+    unit: 's',
+    source:
+      'Time to clear a no-guess board + 20 s per mine hit. Casual players clear a 9×9 beginner board (10 mines) in ≈ 1–3 min and experts in < 15 s (community benchmarks); a no-guess board needs every mine deduced, so the typical time is centred at ≈ 110 s. Provisional.',
+  },
 };
 
 /**
@@ -328,6 +340,11 @@ export const LEVEL_NORMS: Partial<Record<MeasureId, Partial<Record<Difficulty, P
     easy: { mean: Math.log(34) },
     hard: { mean: Math.log(76) },
     extreme: { mean: Math.log(95) },
+  },
+  'mines.time': {
+    easy: { mean: Math.log(65) },
+    hard: { mean: Math.log(220) },
+    extreme: { mean: Math.log(330) },
   },
   'sudoku.time': {
     easy: { mean: Math.log(400) },

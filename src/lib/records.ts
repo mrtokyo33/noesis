@@ -32,6 +32,7 @@ export const GAME_RECORD_IDS: Record<GameId, string> = {
   G11: 'G11-NSQ',
   G12: 'G12-CBT',
   G13: 'G13-TMT',
+  G14: 'G14-MSW',
 };
 
 export async function createRecord(

@@ -17,4 +17,5 @@ export const TUTORIALS: Record<GameId, LazyExoticComponent<ComponentType<Tutoria
   G11: lazy(() => import('./sequence')),
   G12: lazy(() => import('./corsi')),
   G13: lazy(() => import('./trails')),
+  G14: lazy(() => import('./mines')),
 };

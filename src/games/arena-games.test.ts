@@ -7,6 +7,7 @@ import { generateSequences, makeSeq, SEQ_TYPES } from './sequence/logic';
 import { corsiItem, corsiNext, corsiSpan, makeSequence } from './corsi/logic';
 import { p3pl } from '@/lib/psychometrics/irt';
 import { BOARD_H, BOARD_W, DOT_R, layoutTrail, trailLabels } from './trails/logic';
+import { endlessMines, generateBoard, MINES_LEVEL, neighbours, solvable } from './mines/logic';
 
 describe('Math problems', () => {
   it('have the right answer, never negative, on every tier', () => {
@@ -109,5 +110,28 @@ describe('Trails', () => {
           expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(2 * DOT_R + 1);
         }
     }
+  });
+});
+
+describe('No-guess minesweeper', () => {
+  it('draws solvable boards with every mine and a safe opening, quickly', () => {
+    const t0 = performance.now();
+    for (const d of DIFFICULTIES) {
+      const spec = MINES_LEVEL[d];
+      for (let k = 0; k < 5; k++) {
+        const first = (k * 13) % (spec.w * spec.h);
+        const b = generateBoard(new Rng(`m${d}${k}`), spec, first);
+        expect(b.mine.filter(Boolean)).toHaveLength(spec.mines);
+        expect(b.mine[first]).toBe(false);
+        for (const j of neighbours(spec.w, spec.h, first)) expect(b.mine[j]).toBe(false);
+        expect(solvable(b, first)).toBe(true);
+      }
+    }
+    for (let lv = 0; lv <= 12; lv++) {
+      const spec = endlessMines(lv);
+      const b = generateBoard(new Rng(`e${lv}`), spec, 0);
+      expect(b.mine.filter(Boolean)).toHaveLength(spec.mines);
+    }
+    expect(performance.now() - t0).toBeLessThan(8000);
   });
 });
