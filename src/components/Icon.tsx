@@ -1,4 +1,5 @@
 import type { ReactNode, SVGProps } from 'react';
+import { FlameMark, SynapseMark } from './Marks';
 
 /**
  * Noesis icon set — custom monochrome vectors only (GDD §2: no emoji, no generic
@@ -527,6 +528,9 @@ interface Props extends Omit<SVGProps<SVGSVGElement>, 'name'> {
 }
 
 export function Icon({ name, size = 20, weight, ...rest }: Props) {
+  // The two currencies are full-colour vector art, not line icons.
+  if (name === 'streak') return <FlameMark size={size} {...rest} />;
+  if (name === 'synapse') return <SynapseMark size={size} {...rest} />;
   return (
     <svg
       width={size}

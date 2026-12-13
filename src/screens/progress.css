@@ -53,49 +53,10 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
 }
-.flame {
-  overflow: visible;
-}
-.flame.on {
-  filter: drop-shadow(0 6px 18px rgba(194, 149, 83, 0.35));
-}
-.flame.on .flame-body {
-  transform-origin: 50% 92%;
-}
 .icon-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-html:not(.reduce-motion) .flame.on .flame-body {
-  animation: flame-flicker 2.6s ease-in-out infinite;
-}
-html:not(.reduce-motion) .flame.on .flame-core {
-  transform-origin: 50% 85%;
-  animation: flame-core 1.9s ease-in-out infinite;
-}
-@keyframes flame-flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) skewX(0deg);
-  }
-  30% {
-    transform: scale(0.98, 1.03) skewX(-1.5deg);
-  }
-  60% {
-    transform: scale(1.02, 0.98) skewX(1deg);
-  }
-}
-@keyframes flame-core {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(0.9, 1.08);
-    opacity: 0.85;
-  }
 }
 
 /* Calendar grid (week strip and month). */

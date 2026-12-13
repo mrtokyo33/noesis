@@ -1,8 +1,8 @@
-import { useId } from 'react';
 import { addDays } from '@/lib/date';
 import type { Lang } from '@/lib/i18n';
 import { dow, weekdayLabels } from '@/lib/calendar';
 import { Icon } from './Icon';
+import { FlameMark } from './Marks';
 
 type DayState = 'done' | 'shield' | 'today' | 'future' | 'idle';
 
@@ -127,37 +127,7 @@ export function MonthCalendar({
   );
 }
 
-/** Big two-tone flame for the streak page; grey when the streak is out. */
+/** Big animated flame for the streak page; grey and still when the streak is out. */
 export function Flame({ size = 96, on = true }: { size?: number; on?: boolean }) {
-  const id = useId();
-  return (
-    <svg
-      className={`flame ${on ? 'on' : 'off'}`}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={`${id}-g`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stopColor="#b8644f" />
-          <stop offset="0.55" stopColor="#c29553" />
-          <stop offset="1" stopColor="#e6c991" />
-        </linearGradient>
-      </defs>
-      <g className="flame-body">
-        <path
-          d="M12 2.75c.5 2.9 3 4.6 4.5 6.9.9 1.4 1.5 2.9 1.5 4.6a6 6 0 0 1-12 0c0-2.6 1.3-4.6 3-5.9.1 1.8 1 3 2.1 3.4-.7-3.2-.3-6.3.9-9Z"
-          fill={on ? `url(#${id}-g)` : 'var(--l3)'}
-          stroke={on ? 'none' : 'var(--line-focus)'}
-          strokeWidth={0.4}
-        />
-        <path
-          className="flame-core"
-          d="M12 20.25a2.6 2.6 0 0 1-2.6-2.6c0-1.6 1.2-2.6 2.6-4.3 1.4 1.7 2.6 2.7 2.6 4.3a2.6 2.6 0 0 1-2.6 2.6Z"
-          fill={on ? '#f4e2bd' : 'var(--l2)'}
-        />
-      </g>
-    </svg>
-  );
+  return <FlameMark size={size} on={on} />;
 }

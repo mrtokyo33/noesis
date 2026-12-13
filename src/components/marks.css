@@ -1,0 +1,157 @@
+/* Streak flame and synapse marks (see Marks.tsx). */
+.mark {
+  overflow: visible;
+  flex: none;
+  vertical-align: middle;
+}
+.mark.out {
+  opacity: 0.75;
+}
+.flame-mark.lit.big {
+  filter: drop-shadow(0 6px 18px rgba(214, 128, 70, 0.35));
+}
+.syn-mark.lit.big {
+  filter: drop-shadow(0 6px 18px rgba(138, 125, 179, 0.35));
+}
+
+/* Flame: three tongues that sway at different rates, so it never loops visibly. */
+.flame-mark .fm-outer,
+.flame-mark .fm-mid,
+.flame-mark .fm-core {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+html:not(.reduce-motion) .flame-mark.moving .fm-outer {
+  animation: fm-sway 2.7s ease-in-out infinite;
+}
+html:not(.reduce-motion) .flame-mark.moving .fm-mid {
+  animation: fm-sway 1.9s ease-in-out infinite reverse;
+}
+html:not(.reduce-motion) .flame-mark.moving .fm-core {
+  animation: fm-core 1.3s ease-in-out infinite;
+}
+html:not(.reduce-motion) .flame-mark.moving .fm-glow {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: fm-glow 2.2s ease-in-out infinite;
+}
+html:not(.reduce-motion) .flame-mark.moving .fm-embers circle {
+  transform-box: fill-box;
+  animation: fm-ember 2.4s ease-out infinite;
+}
+.flame-mark .fm-embers circle:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.flame-mark .fm-embers circle:nth-child(3) {
+  animation-delay: 1.6s;
+}
+@keyframes fm-sway {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  30% {
+    transform: scale(0.97, 1.04) skewX(-2deg);
+  }
+  65% {
+    transform: scale(1.03, 0.97) skewX(1.5deg);
+  }
+}
+@keyframes fm-core {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.88, 1.1);
+    opacity: 0.85;
+  }
+}
+@keyframes fm-glow {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes fm-ember {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+}
+
+/* Synapse: a spark runs down each dendrite and lights its terminal. */
+.syn-mark .sm-pulses path {
+  stroke-dasharray: 0.18 1;
+  stroke-dashoffset: 0.18;
+  opacity: 0;
+}
+html:not(.reduce-motion) .syn-mark.moving .sm-pulses path {
+  animation: sm-pulse 1.8s ease-in infinite;
+}
+html:not(.reduce-motion) .syn-mark.moving .sm-end {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sm-end 1.8s ease-out infinite;
+}
+html:not(.reduce-motion) .syn-mark.moving .sm-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fm-glow 2.4s ease-in-out infinite;
+}
+@keyframes sm-pulse {
+  0% {
+    stroke-dashoffset: 0.18;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    stroke-dashoffset: -0.95;
+    opacity: 1;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: -0.95;
+    opacity: 0;
+  }
+}
+@keyframes sm-end {
+  0%,
+  38%,
+  100% {
+    transform: scale(1);
+    fill: #9db6cf;
+  }
+  48% {
+    transform: scale(1.45);
+    fill: #efeaff;
+  }
+}
+
+/* A chip that holds a mark: give the art a little room. */
+.chip .mark {
+  margin: -2px 0;
+}
+.chip-link:hover .flame-mark.lit .fm-outer {
+  animation: fm-sway 1.2s ease-in-out infinite;
+}
+.chip-link:hover .syn-mark.lit .sm-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop-spring 400ms var(--ease);
+}
