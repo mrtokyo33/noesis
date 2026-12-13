@@ -624,3 +624,11 @@ html:not(.reduce-motion) .flame.on .flame-core {
     gap: 12px;
   }
 }
+
+.endless-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--violet);
+}

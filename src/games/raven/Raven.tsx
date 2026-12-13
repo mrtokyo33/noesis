@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { generateMatrix, SEGMENTS, type Figure } from './logic';
+import { endlessMatrix, generateMatrix, SEGMENTS, type Figure, type Matrix } from './logic';
+import { useEndless } from '../endless';
+import { EndlessHud, TimeBar } from '../EndlessHud';
 import { fmtS, stampOnset, useKeyDown, useTimers } from '../common';
 import type { GameProps } from '../types';
 import { RAVEN } from '../difficulty';
@@ -62,18 +64,32 @@ function polygon(n: number, r: number): string {
   }).join(' ');
 }
 
-export default function Raven({ rng, level, onComplete }: GameProps) {
+type Timed = Matrix & { limitMs: number | null };
+
+export default function Raven({ rng, level, endless, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const { size, levels } = RAVEN[level];
-  const matrices = useMemo(
+  const { levels } = RAVEN[level];
+  const e = useEndless(1);
+  const fixed = useMemo<Timed[]>(
     // A rule level drawn twice gets its own sub-stream, or both puzzles would be the same.
     () =>
-      levels.map((lv, k) =>
-        generateMatrix(levels.indexOf(lv) === k ? rng : rng.fork(`again-${k}`), lv, size),
-      ),
-    [rng, size, levels],
+      endless
+        ? []
+        : levels.map((lv, k) => ({
+            ...generateMatrix(
+              levels.indexOf(lv) === k ? rng : rng.fork(`again-${k}`),
+              lv,
+              RAVEN[level].size,
+            ),
+            limitMs: null,
+          })),
+    [rng, level, levels, endless],
   );
+  // Endless matrices are drawn one at a time, at the level reached so far.
+  const [chain, setChain] = useState<Timed[]>(() => (endless ? [endlessMatrix(rng, 0, 0)] : []));
+  const matrices = endless ? chain : fixed;
+  const timer = useRef<number | null>(null);
   const [mi, setMi] = useState(0);
   const [attempts, setAttempts] = useState(2);
   const [wrong, setWrong] = useState<number[]>([]);
@@ -86,18 +102,46 @@ export default function Raven({ rng, level, onComplete }: GameProps) {
   const onset = useRef(0);
   const later = useTimers();
   const m = matrices[mi];
+  const size = m?.size ?? RAVEN[level].size;
 
   useEffect(() => {
     stampOnset((ts) => (onset.current = ts));
-    setAttempts(2);
+    setAttempts(endless ? 1 : 2);
     setWrong([]);
     setHints(0);
     setReveal(null);
+    const limit = matrices[mi]?.limitMs;
+    if (limit) timer.current = later(() => choose(-1), limit);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mi]);
 
+  /** `k` −1: the time ran out (endless). */
   function choose(k: number) {
     if (!m || reveal !== null || wrong.includes(k)) return;
     actions.current.push(`${mi}:${k}`);
+    if (endless) {
+      if (timer.current) clearTimeout(timer.current);
+      const ms = performance.now() - onset.current;
+      const ok = k === m.answerIndex;
+      if (ok) {
+        sfx.good();
+        times.current.push(ms / 1000);
+        if (e.hit(m.item, ms, `${mi}:${k}`)) sfx.levelUp();
+        setReveal(k);
+        later(advance, 650);
+      } else {
+        sfx.bad();
+        if (haptics) haptic(30);
+        if (k >= 0) setWrong([k]);
+        const over = e.miss(m.item, ms, `${mi}:${k}`);
+        setReveal(m.answerIndex);
+        later(over ? finishEndless : advance, 1400);
+      }
+      return;
+    }
     if (k === m.answerIndex) {
       sfx.good();
       const secs = (performance.now() - onset.current) / 1000;
@@ -117,7 +161,16 @@ export default function Raven({ rng, level, onComplete }: GameProps) {
     }
   }
 
+  function finishEndless() {
+    onComplete(e.outcome([{ label: 'hl.avgTime', value: fmtS(mean(times.current)) }]));
+  }
+
   function advance() {
+    if (endless) {
+      setChain((c) => [...c, endlessMatrix(rng, mi + 1, e.now().level)]);
+      setMi(mi + 1);
+      return;
+    }
     if (mi + 1 < matrices.length) {
       setMi(mi + 1);
       return;
@@ -172,21 +225,26 @@ export default function Raven({ rng, level, onComplete }: GameProps) {
         </defs>
       </svg>
 
-      <div className="game-hud">
-        <span className="chip num">{t('raven.matrix', { i: mi + 1, n: matrices.length })}</span>
-        <span className={`chip ${attempts === 1 ? 'amber' : ''}`}>
-          {t('raven.attempts', { n: attempts })}
-        </span>
-        <button
-          type="button"
-          className="btn sm"
-          onClick={hint}
-          disabled={hints >= m.rules.length || reveal !== null}
-        >
-          <Icon name="hint" size={16} />
-          {t('raven.hintCost', { t: HINT_T })}
-        </button>
-      </div>
+      {endless ? (
+        <EndlessHud e={e} />
+      ) : (
+        <div className="game-hud">
+          <span className="chip num">{t('raven.matrix', { i: mi + 1, n: matrices.length })}</span>
+          <span className={`chip ${attempts === 1 ? 'amber' : ''}`}>
+            {t('raven.attempts', { n: attempts })}
+          </span>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={hint}
+            disabled={hints >= m.rules.length || reveal !== null}
+          >
+            <Icon name="hint" size={16} />
+            {t('raven.hintCost', { t: HINT_T })}
+          </button>
+        </div>
+      )}
+      {m.limitMs && reveal === null && <TimeBar key={mi} ms={m.limitMs} />}
 
       <div className="rv-matrix" style={{ gridTemplateColumns: `repeat(${size}, ${cellPx}px)` }}>
         {m.cells.map((f, k) =>

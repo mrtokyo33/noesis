@@ -217,3 +217,32 @@ export function renderFaces(cubes: V3[], transform: M3, scale: number): Face[] {
   }
   return faces.sort((a, b) => a.depth - b.depth);
 }
+
+/**
+ * Endless rotation, one pair per call. The angle grows first (45° → 90° → 135°), then the
+ * solids (8 → 10 cubes), and from level 4 each pair has a time limit that keeps shrinking
+ * (11 s → 3 s). Item difficulty is the standard angle calibration plus the cube count and
+ * the time pressure, so θ stays on the same scale as the normal game.
+ */
+export function endlessRotationSpec(level: number): {
+  angle: 45 | 90 | 135;
+  cubes: number;
+  limitMs: number | null;
+} {
+  const angle: 45 | 90 | 135 =
+    level < 2 ? 45 : level < 4 ? 90 : level < 6 ? (level % 2 ? 135 : 90) : 135;
+  return {
+    angle,
+    cubes: 8 + Math.min(2, Math.floor(level / 3)),
+    limitMs: level < 4 ? null : Math.max(3000, 11000 - 700 * (level - 4)),
+  };
+}
+
+export function endlessRotationPair(rng: Rng, index: number, level: number): RotationPair {
+  const { angle, cubes, limitMs } = endlessRotationSpec(level);
+  const r = rng.fork(`endless-${index}`);
+  // Two pairs are drawn (one mirrored, one not) and one is kept at random.
+  const pair = generateRotation(r, 2, cubes, [angle])[r.int(0, 1)] as RotationPair;
+  const pressure = limitMs === null ? 0 : (11000 - limitMs) / 8000; // 0 … 1
+  return { ...pair, item: { ...pair.item, b: pair.item.b + (cubes - 9) * 0.1 + 0.6 * pressure } };
+}

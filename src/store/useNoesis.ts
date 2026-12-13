@@ -97,8 +97,16 @@ interface Data {
   arena: Partial<Record<GameId, ArenaStat>>;
   /** Synapse points already earned in the Arena today (capped). */
   arenaDay: { date: string; ps: number };
+  /** Endless-run records per game (best score, runs played). */
+  endless: Partial<Record<GameId, EndlessStat>>;
   cosmetics: { owned: string[]; frame: string | null; banner: string | null };
   cloud: { lastSync: number | null };
+}
+
+export interface EndlessStat {
+  best: number;
+  n: number;
+  lastDate: string;
 }
 
 export interface ArenaRunResult {
@@ -114,6 +122,8 @@ interface Actions {
   completeDailyGame: (g: GameId, outcome: GameOutcome) => Promise<DailyGameResult>;
   scorePractice: (outcome: GameOutcome) => PsychResult;
   recordArenaRun: (g: GameId, psych: PsychResult, ranked: boolean) => ArenaRunResult;
+  /** Saves an endless run's score; `prevBest` is the record before it. */
+  recordEndless: (g: GameId, score: number) => { best: number; prevBest: number };
   unlock: (id: string) => boolean;
   buyCosmetic: (id: string) => boolean;
   equip: (slot: CosmeticSlot, id: string | null) => void;
@@ -161,6 +171,7 @@ export const freshData = (): Data => ({
   shieldDays: [],
   arena: {},
   arenaDay: { date: '', ps: 0 },
+  endless: {},
   cosmetics: { owned: [], frame: null, banner: null },
   cloud: { lastSync: null },
 });
@@ -368,6 +379,20 @@ export const useNoesis = create<NoesisState>()(
           ps: s.ps + ps,
         });
         return { ps, capped, rated };
+      },
+
+      recordEndless: (g, score) => {
+        const s = getState();
+        const prev = s.endless?.[g];
+        const prevBest = prev?.best ?? 0;
+        const best = Math.max(prevBest, score);
+        setState({
+          endless: {
+            ...(s.endless ?? {}),
+            [g]: { best, n: (prev?.n ?? 0) + 1, lastDate: todayKey() },
+          },
+        });
+        return { best, prevBest };
       },
 
       unlock: (id) => {

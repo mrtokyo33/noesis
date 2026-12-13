@@ -1,4 +1,4 @@
-import type { DailyState, HistoryEntry, NoesisData } from '@/store/useNoesis';
+import type { DailyState, EndlessStat, HistoryEntry, NoesisData } from '@/store/useNoesis';
 import type { GameId } from '@/games/types';
 import { SHIELD } from './game/shop';
 import { canonicalJson } from './crypto';
@@ -25,6 +25,7 @@ export const SYNCED_KEYS = [
   'shieldDays',
   'arena',
   'arenaDay',
+  'endless',
   'cosmetics',
 ] as const satisfies readonly (keyof NoesisData)[];
 
@@ -64,6 +65,7 @@ export function normalizeSynced(x: Partial<SyncedState> | null | undefined): Syn
     shieldDays: arr(s.shieldDays),
     arena: obj(s.arena),
     arenaDay: s.arenaDay ?? { date: '', ps: 0 },
+    endless: obj(s.endless),
     cosmetics: {
       owned: arr(s.cosmetics?.owned),
       frame: s.cosmetics?.frame ?? null,
@@ -139,6 +141,26 @@ function mergeDaily(local: DailyState | null, remote: DailyState | null): DailyS
   };
 }
 
+/** Endless records: the best score and the run count only grow. */
+function mergeEndless(
+  local: SyncedState['endless'],
+  remote: SyncedState['endless'],
+): SyncedState['endless'] {
+  const out: SyncedState['endless'] = { ...remote };
+  for (const [k, l] of Object.entries(local) as [GameId, EndlessStat | undefined][]) {
+    const r = remote[k];
+    if (!l) continue;
+    out[k] = r
+      ? {
+          best: Math.max(l.best, r.best),
+          n: Math.max(l.n, r.n),
+          lastDate: l.lastDate > r.lastDate ? l.lastDate : r.lastDate,
+        }
+      : l;
+  }
+  return out;
+}
+
 function mergeStreak(local: SyncedState['streak'], remote: SyncedState['streak']) {
   const l = local.lastDate ?? '';
   const r = remote.lastDate ?? '';
@@ -186,6 +208,7 @@ export function mergeStates(
       remote.arena as Record<string, { n: number; lastDate: string }>,
     ) as SyncedState['arena'],
     arenaDay,
+    endless: mergeEndless(local.endless, remote.endless),
     cosmetics: {
       owned: union(local.cosmetics.owned, remote.cosmetics.owned),
       frame: choice(base?.cosmetics.frame, local.cosmetics.frame, remote.cosmetics.frame, has),

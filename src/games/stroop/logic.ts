@@ -96,3 +96,12 @@ export function scoreStroop(trials: StroopTrial[], responses: StroopResponse[]):
     bestCombo,
   };
 }
+
+/**
+ * Endless: the answer window shrinks 150 ms per level (5 hits), from 3.2 s down to 0.8 s.
+ * Calibration: a typical player errs on ~8 % of cards (lapses and interference), so three
+ * mistakes come after ~35 cards, around level 6–7 (window ≈ 2.2 s), where b ≈ −1.1 puts
+ * θ ≈ 0. At 1.4 s (extra hard, level 12) b ≈ −0.5, matching the ~82 % accuracy there.
+ */
+export const STROOP_ENDLESS = { perLevel: 5, a: 1, c: 1 / 3, b0: -1.6, step: 0.09 };
+export const endlessWindow = (level: number) => Math.max(800, 3200 - 150 * level);

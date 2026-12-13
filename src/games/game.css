@@ -198,3 +198,73 @@
 .arena-go {
   min-width: 240px;
 }
+
+/* Endless runs: hearts, level and score. */
+.endless-hud .lives {
+  display: inline-flex;
+  gap: 4px;
+}
+.endless-hud .lives svg.on {
+  color: var(--coral);
+  fill: color-mix(in srgb, var(--coral) 55%, transparent);
+}
+.endless-hud .lives svg.off {
+  color: var(--l3);
+}
+.endless-hud .lives svg.lost {
+  animation: heart-lost 520ms var(--ease);
+}
+.endless-score {
+  min-width: 48px;
+  justify-content: center;
+  font-weight: 650;
+  color: var(--violet);
+  border-color: color-mix(in srgb, var(--violet) 40%, transparent);
+}
+@keyframes heart-lost {
+  0% {
+    transform: scale(1.35);
+    color: var(--coral);
+  }
+  30% {
+    transform: translateX(-3px) scale(1.1);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* Time left on a timed item (endless runs). */
+.time-bar {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--l2);
+  overflow: hidden;
+  position: relative;
+}
+.time-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--violet);
+  transform-origin: left;
+  animation: time-left var(--dur) linear forwards;
+}
+@keyframes time-left {
+  from {
+    transform: scaleX(1);
+  }
+  70% {
+    background: var(--violet);
+  }
+  to {
+    transform: scaleX(0);
+    background: var(--coral);
+  }
+}

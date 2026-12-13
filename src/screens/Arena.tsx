@@ -27,6 +27,14 @@ export default function Arena() {
   const arena = useNoesis((s) => s.arena ?? {});
   const stats = useNoesis((s) => s.gameStats);
   const arenaDay = useNoesis((s) => s.arenaDay);
+  const endless = useNoesis((s) => s.endless ?? {});
+  const endlessBest = (g: GameId) =>
+    GAMES[g].endless && endless[g]?.best ? (
+      <span className="tiny muted endless-best num">
+        <Icon name="infinity" size={14} />
+        {t('endless.best', { n: endless[g]?.best ?? 0 })}
+      </span>
+    ) : null;
   const earnedToday = isCurrentDay(arenaDay?.date) ? arenaDay.ps : 0;
   const pick = suggestGame(arena);
   const pickStat = arena[pick];
@@ -99,6 +107,7 @@ export default function Arena() {
                     <p className="small muted">
                       {t(`game.${g}.tag`)} · {t(`axis.${GAMES[g].axis}`)}
                     </p>
+                    {endlessBest(g)}
                   </div>
                   {s && isPlaced ? (
                     <div className="stack" style={{ '--gap': '6px' } as React.CSSProperties}>
@@ -175,6 +184,7 @@ export default function Arena() {
                   <p className="small muted">
                     {t(`game.${g}.tag`)} · {t(`axis.${meta.axis}`)}
                   </p>
+                  {endlessBest(g)}
                 </div>
                 <p className="small" style={{ color: 'var(--text-2)', minHeight: 42 }}>
                   {t(`game.${g}.desc`)}

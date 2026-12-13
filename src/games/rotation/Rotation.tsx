@@ -1,5 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { generateRotation, matMul, mirror, renderFaces, type M3, type V3 } from './logic';
+import {
+  endlessRotationPair,
+  endlessRotationSpec,
+  generateRotation,
+  matMul,
+  mirror,
+  renderFaces,
+  type M3,
+  type RotationPair,
+  type V3,
+} from './logic';
+import { useEndless } from '../endless';
+import { EndlessHud, TimeBar } from '../EndlessHud';
 import { eventTime, fmtMs, stampOnset, useKeyDown, useTimers } from '../common';
 import type { GameProps } from '../types';
 import { ROTATION } from '../difficulty';
@@ -60,14 +72,30 @@ export function Polycube({
   );
 }
 
-export default function Rotation({ rng, level, onComplete }: GameProps) {
+type Timed = RotationPair & { limitMs: number | null };
+const endlessPair = (rng: GameProps['rng'], i: number, level: number): Timed => ({
+  ...endlessRotationPair(rng, i, level),
+  limitMs: endlessRotationSpec(level).limitMs,
+});
+
+export default function Rotation({ rng, level, endless, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
   const spec = ROTATION[level];
-  const pairs = useMemo(
-    () => generateRotation(rng, spec.pairs, spec.cubes ?? undefined, spec.angles ?? undefined),
-    [rng, spec],
+  const e = useEndless(2);
+  const fixed = useMemo<Timed[]>(
+    () =>
+      endless
+        ? []
+        : generateRotation(rng, spec.pairs, spec.cubes ?? undefined, spec.angles ?? undefined).map(
+            (p) => ({ ...p, limitMs: null }),
+          ),
+    [rng, spec, endless],
   );
+  // Endless pairs are drawn one at a time, at the level reached so far.
+  const [chain, setChain] = useState<Timed[]>(() => (endless ? [endlessPair(rng, 0, 0)] : []));
+  const pairs = endless ? chain : fixed;
+  const [timedOut, setTimedOut] = useState(false);
   const [i, setI] = useState(0);
   const [locked, setLocked] = useState(false);
   const [flash, setFlash] = useState<'good' | 'bad' | null>(null);
@@ -91,27 +119,48 @@ export default function Rotation({ rng, level, onComplete }: GameProps) {
     };
   }, [p]);
 
+  const timer = useRef<number | null>(null);
   useEffect(() => {
     busy.current = false;
     stampOnset((ts) => (onset.current = ts));
+    const limit = pairs[i]?.limitMs;
+    if (limit) timer.current = later(() => respond(null, performance.now()), limit);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i]);
 
-  function respond(saysMirror: boolean, ts: number) {
+  /** `saysMirror` null: the time ran out (endless). */
+  function respond(saysMirror: boolean | null, ts: number) {
     if (!p || busy.current || locked) return;
     busy.current = true;
+    if (timer.current) clearTimeout(timer.current);
     const rt = ts - onset.current;
     const correct = saysMirror === p.mirrored;
     const deliberate = rt >= MIN_DELIBERATE_MS;
     const ok = correct && deliberate;
+    const act = `${i}:${saysMirror === null ? '-' : saysMirror ? 'M' : 'S'}:${Math.round(rt)}`;
     items.current.push({ item: p.item, score: ok ? 1 : 0 });
     rts.current.push({ rt, angle: p.angle, ok });
-    actions.current.push(`${i}:${saysMirror ? 'M' : 'S'}:${Math.round(rt)}`);
+    actions.current.push(act);
+    let over = false;
+    if (endless) {
+      if (ok) {
+        if (e.hit(p.item, rt, act)) sfx.levelUp();
+      } else over = e.miss(p.item, rt, act);
+    }
     setFlash(ok ? 'good' : 'bad');
     setTooFast(correct && !deliberate);
+    setTimedOut(saysMirror === null);
     const next = () => {
       setFlash(null);
       setLocked(false);
-      if (i + 1 < pairs.length) setI(i + 1);
+      if (over) finish();
+      else if (endless) {
+        setChain((c) => [...c, endlessPair(rng, i + 1, e.now().level)]);
+        setI(i + 1);
+      } else if (i + 1 < pairs.length) setI(i + 1);
       else finish();
     };
     if (ok) {
@@ -121,11 +170,16 @@ export default function Rotation({ rng, level, onComplete }: GameProps) {
       sfx.bad();
       if (haptics) haptic([20, 40, 20]);
       setLocked(true); // severe time penalty for trial-and-error clicking
-      later(next, PENALTY_MS);
+      later(next, endless ? 1100 : PENALTY_MS);
     }
   }
 
   function finish() {
+    if (endless) {
+      const good = rts.current.filter((r) => r.ok);
+      onComplete(e.outcome([{ label: 'hl.meanRt', value: fmtMs(mean(good.map((r) => r.rt))) }]));
+      return;
+    }
     const good = rts.current.filter((r) => r.ok);
     const accuracy = good.length / pairs.length;
     const rate =
@@ -166,13 +220,18 @@ export default function Rotation({ rng, level, onComplete }: GameProps) {
 
   return (
     <div className="game-body">
-      <div className="game-hud">
-        <span className="chip num">{t('rot.pair', { i: i + 1, n: pairs.length })}</span>
-        <div style={{ width: 160 }}>
-          <Segments total={pairs.length} done={i} current={i} />
+      {endless ? (
+        <EndlessHud e={e} />
+      ) : (
+        <div className="game-hud">
+          <span className="chip num">{t('rot.pair', { i: i + 1, n: pairs.length })}</span>
+          <div style={{ width: 160 }}>
+            <Segments total={pairs.length} done={i} current={i} />
+          </div>
+          <span className="chip num">{p.angle}°</span>
         </div>
-        <span className="chip num">{p.angle}°</span>
-      </div>
+      )}
+      {endless && p.limitMs && !locked && <TimeBar key={i} ms={p.limitMs} />}
 
       <div
         className={`rt-stage ${flash === 'good' ? 'flash-good' : flash === 'bad' ? 'flash-bad' : ''}`}
@@ -195,10 +254,22 @@ export default function Rotation({ rng, level, onComplete }: GameProps) {
         {locked && (
           <div className="rt-penalty">
             <Icon name="x" size={22} />
-            <span>{t(tooFast ? 'rot.tooFast' : p.mirrored ? 'rot.wasMirror' : 'rot.wasSame')}</span>
-            <span className="tiny" style={{ opacity: 0.8 }}>
-              {t('rot.penalty')}
+            <span>
+              {t(
+                timedOut
+                  ? 'rot.timeout'
+                  : tooFast
+                    ? 'rot.tooFast'
+                    : p.mirrored
+                      ? 'rot.wasMirror'
+                      : 'rot.wasSame',
+              )}
             </span>
+            {!endless && (
+              <span className="tiny" style={{ opacity: 0.8 }}>
+                {t('rot.penalty')}
+              </span>
+            )}
           </div>
         )}
       </div>

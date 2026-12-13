@@ -191,3 +191,33 @@ export const SEGMENTS: readonly [number, number, number, number][] = [
   [50, 22, 50, 78], // vertical
   [22, 50, 78, 50], // horizontal
 ];
+
+/**
+ * Endless matrices, one per call: the rule level climbs (1 → 2 → 3), then the grid grows
+ * to 4×4, then each matrix gets a shrinking time limit (60 s → 20 s). Item difficulty is
+ * the standard calibration plus +0.4 for the 4×4 grid and up to +0.6 for time pressure.
+ */
+export function endlessMatrixSpec(level: number): {
+  rule: 1 | 2 | 3;
+  size: number;
+  limitMs: number | null;
+} {
+  const rule: 1 | 2 | 3 = level < 1 ? 1 : level < 3 ? 2 : level === 5 ? 2 : 3;
+  return {
+    rule,
+    size: level < 5 ? 3 : 4,
+    limitMs: level < 7 ? null : Math.max(20_000, 60_000 - 5_000 * (level - 7)),
+  };
+}
+
+export function endlessMatrix(
+  rng: Rng,
+  index: number,
+  level: number,
+): Matrix & { limitMs: number | null } {
+  const { rule, size, limitMs } = endlessMatrixSpec(level);
+  const m = generateMatrix(rng.fork(`endless-${index}`), rule, size);
+  const pressure = limitMs === null ? 0 : (60_000 - limitMs) / 40_000;
+  const b = m.item.b + (size === 4 ? 0.4 : 0) + 0.6 * pressure;
+  return { ...m, item: { ...m.item, b }, limitMs };
+}

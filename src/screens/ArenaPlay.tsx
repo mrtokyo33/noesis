@@ -93,6 +93,56 @@ function RunPanel({
   );
 }
 
+/** Score and record of an endless run. */
+function EndlessPanel({
+  score,
+  best,
+  prevBest,
+  ps,
+}: {
+  score: number;
+  best: number;
+  prevBest: number;
+  ps: ArenaRunResult;
+}) {
+  const t = useT();
+  const record = score > prevBest && score > 0;
+  useEffect(() => {
+    if (!record) return;
+    sfx.levelUp();
+    const id = window.setTimeout(() => confetti(prevBest > 0 ? 1.2 : 0.7), 300);
+    return () => clearTimeout(id);
+  }, [record, prevBest]);
+  return (
+    <div className="card arena-run endless-run">
+      <div className="row between">
+        <span className="chip diff-chip d-endless">
+          <Icon name="infinity" size={16} className="diff-inf" />
+          {t('diff.endless')}
+        </span>
+        <span className="tiny muted num">{t('endless.best', { n: best })}</span>
+      </div>
+      <div
+        className="row"
+        style={{ alignItems: 'baseline', '--gap': '6px' } as React.CSSProperties}
+      >
+        <span className="big-num num">{score}</span>
+        <span className="tiny muted">{t('hl.score').toLowerCase()}</span>
+      </div>
+      {record && <div className="levelup pop">{t('endless.newBest')}</div>}
+      <span className="tiny muted">{t('endless.note')}</span>
+      <span className="tiny ps-line">
+        <Icon name="synapse" size={14} />
+        {ps.ps > 0
+          ? t(ps.ps === 1 ? 'arena.psGainOne' : 'arena.psGain', { n: ps.ps })
+          : ps.capped
+            ? t('arena.psCapped')
+            : t('arena.psNone')}
+      </span>
+    </div>
+  );
+}
+
 /**
  * Arena run at the difficulty in ?d= (default medium). Focused mode (?m=focus) is ranked:
  * sets of three rounds (one sudoku), and every run moves the game's mastery rating; scores
@@ -105,7 +155,7 @@ export default function ArenaPlay() {
   const { slug = '' } = useParams();
   const [params] = useSearchParams();
   const meta = gameBySlug(slug);
-  const ranked = params.get('m') === 'focus';
+  const focus = params.get('m') === 'focus';
   const d = params.get('d');
   const saved = useNoesis((s) => s.settings.arenaLevel ?? 'medium');
   const setSettings = useNoesis((s) => s.setSettings);
@@ -113,6 +163,14 @@ export default function ArenaPlay() {
   const play: PlayLevel = picked === 'endless' && !meta?.endless ? 'medium' : picked;
   const endless = play === 'endless';
   const level: Difficulty = endless ? 'medium' : play;
+  // Endless runs keep their own record and never move the Elo.
+  const ranked = focus && !endless;
+  const recordEndless = useNoesis((s) => s.recordEndless);
+  const [endlessRes, setEndlessRes] = useState<{
+    score: number;
+    best: number;
+    prevBest: number;
+  } | null>(null);
   const nbackLevel = useNoesis((s) => s.nbackLevel);
   const scorePractice = useNoesis((s) => s.scorePractice);
   const recordArenaRun = useNoesis((s) => s.recordArenaRun);
@@ -122,10 +180,10 @@ export default function ArenaPlay() {
   const rng = useMemo(() => new Rng(`practice:${Date.now()}:${round}`), [round]);
 
   if (!meta) return <Navigate to="/arena" replace />;
-  const rounds = focusRounds(meta.id);
+  const rounds = endless ? 1 : focusRounds(meta.id);
   const inSet = round % rounds;
   const setDone = ranked && inSet === rounds - 1;
-  const back = () => nav(ranked ? '/arena' : '/arena?m=free');
+  const back = () => nav(focus ? '/arena' : '/arena?m=free');
 
   return (
     <GameShell
@@ -147,22 +205,30 @@ export default function ArenaPlay() {
       autoStart={round > 0}
       position={ranked && rounds > 1 ? { i: inSet + 1, n: rounds } : undefined}
       positionKey="arena.roundOf"
-      modeLabel={ranked ? t('arena.focused') : t('arena.free')}
+      modeLabel={focus ? t('arena.focused') : t('arena.free')}
       onOutcome={(o) => {
         const psych = scorePractice(o);
         const res = recordArenaRun(meta.id, psych, ranked);
         setLast(res);
+        if (endless) {
+          const score = Number(o.meta?.score ?? 0);
+          setEndlessRes({ score, ...recordEndless(meta.id, score) });
+        }
         const d = res.rated?.delta ?? 0;
         setDeltas((prev) => (inSet === 0 ? [d] : [...prev, d]));
         return { psych, highlights: o.highlights };
       }}
       resultExtra={
-        last && (
-          <RunPanel
-            res={last}
-            ranked={ranked}
-            setTotal={setDone && deltas.length > 1 ? deltas.reduce((a, b) => a + b, 0) : null}
-          />
+        endless && endlessRes && last ? (
+          <EndlessPanel {...endlessRes} ps={last} />
+        ) : (
+          last && (
+            <RunPanel
+              res={last}
+              ranked={ranked}
+              setTotal={setDone && deltas.length > 1 ? deltas.reduce((a, b) => a + b, 0) : null}
+            />
+          )
         )
       }
       onQuit={back}

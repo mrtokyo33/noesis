@@ -24,6 +24,7 @@ export const GAMES: Record<GameId, GameMeta> = {
   },
   G2: {
     id: 'G2',
+    endless: true,
     slug: 'matrix',
     axis: 'gf',
     seconds: 120,
@@ -32,6 +33,7 @@ export const GAMES: Record<GameId, GameMeta> = {
   },
   G3: {
     id: 'G3',
+    endless: true,
     slug: 'switch',
     axis: 'att',
     seconds: 70,
@@ -40,6 +42,7 @@ export const GAMES: Record<GameId, GameMeta> = {
   },
   G4: {
     id: 'G4',
+    endless: true,
     slug: 'rotation',
     axis: 'gv',
     seconds: 60,

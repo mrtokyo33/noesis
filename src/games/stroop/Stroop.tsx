@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { generateStroop, scoreStroop, type StroopColor, type StroopResponse } from './logic';
+import {
+  endlessWindow,
+  generateStroop,
+  scoreStroop,
+  STROOP_ENDLESS,
+  type StroopColor,
+  type StroopResponse,
+} from './logic';
 import { eventTime, fmtMs, fmtPct, stampOnset, useKeyDown, useTimers } from '../common';
 import type { GameProps } from '../types';
 import { STROOP_WINDOW_MS } from '../difficulty';
@@ -7,6 +14,8 @@ import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
 import { Kbd, Segments } from '@/components/ui';
+import { stairItem, useEndless } from '../endless';
+import { EndlessHud } from '../EndlessHud';
 import './stroop.css';
 
 const INKS = ['var(--ink-red)', 'var(--ink-green)', 'var(--ink-blue)'] as const;
@@ -21,11 +30,12 @@ const KEYS: Record<string, StroopColor> = {
 /** Fixation between cards; the next card's rule is already shown (pre-cue). */
 const ITI_MS = 500;
 
-export default function Stroop({ rng, level, onComplete }: GameProps) {
+export default function Stroop({ rng, level, endless, onComplete }: GameProps) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const windowMs = STROOP_WINDOW_MS[level];
-  const trials = useMemo(() => generateStroop(rng, 30), [rng]);
+  const e = useEndless(STROOP_ENDLESS.perLevel);
+  const windowMs = endless ? endlessWindow(e.level) : STROOP_WINDOW_MS[level];
+  const trials = useMemo(() => generateStroop(rng, endless ? 800 : 30), [rng, endless]);
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<'iti' | 'stim'>('iti');
   const [flash, setFlash] = useState<'good' | 'bad' | 'slow' | null>(null);
@@ -62,6 +72,14 @@ export default function Stroop({ rng, level, onComplete }: GameProps) {
     const rt = choice === null ? null : ts - onset.current;
     responses.current[i] = { choice, rt };
     const ok = choice === tr.answer;
+    let over = false;
+    if (endless) {
+      const item = stairItem(e.level, STROOP_ENDLESS);
+      const act = choice === null ? '-' : String(choice);
+      if (ok) {
+        if (e.hit(item, rt ?? undefined, act)) sfx.levelUp();
+      } else over = e.miss(item, rt ?? undefined, act);
+    }
     if (ok) {
       setCombo((c) => {
         const n = c + 1;
@@ -83,7 +101,7 @@ export default function Stroop({ rng, level, onComplete }: GameProps) {
       setPress(null);
       setReveal(null);
     }, ITI_MS - 60);
-    if (i + 1 >= trials.length) later(finish, 200);
+    if (over || i + 1 >= trials.length) later(finish, over ? 450 : 200);
     else {
       setPhase('iti');
       setI(i + 1);
@@ -91,6 +109,17 @@ export default function Stroop({ rng, level, onComplete }: GameProps) {
   }
 
   function finish() {
+    if (endless) {
+      const done = trials.slice(0, responses.current.length);
+      const s = scoreStroop(done, responses.current);
+      onComplete(
+        e.outcome([
+          { label: 'hl.switchCost', value: fmtMs(s.switchCost) },
+          { label: 'hl.bestCombo', value: `×${s.bestCombo}` },
+        ]),
+      );
+      return;
+    }
     const s = scoreStroop(trials, responses.current);
     onComplete({
       raw: {
@@ -137,21 +166,25 @@ export default function Stroop({ rng, level, onComplete }: GameProps) {
 
   return (
     <div className="game-body">
-      <div className="game-hud">
-        <span
-          key={combo >= 3 ? combo : 'c'}
-          className={`chip ${combo >= 3 ? 'sage pop' : ''}`}
-          style={{ opacity: combo >= 3 ? 1 : 0.5 }}
-        >
-          {t('stroop.combo', { n: combo })}
-        </span>
-        <div style={{ width: 160 }}>
-          <Segments total={10} done={Math.floor((i / trials.length) * 10)} />
+      {endless ? (
+        <EndlessHud e={e} />
+      ) : (
+        <div className="game-hud">
+          <span
+            key={combo >= 3 ? combo : 'c'}
+            className={`chip ${combo >= 3 ? 'sage pop' : ''}`}
+            style={{ opacity: combo >= 3 ? 1 : 0.5 }}
+          >
+            {t('stroop.combo', { n: combo })}
+          </span>
+          <div style={{ width: 160 }}>
+            <Segments total={10} done={Math.floor((i / trials.length) * 10)} />
+          </div>
+          <span className="chip num">
+            {i + 1}/{trials.length}
+          </span>
         </div>
-        <span className="chip num">
-          {i + 1}/{trials.length}
-        </span>
-      </div>
+      )}
 
       <div
         className={`st-card ${isInk ? 'rule-ink' : 'rule-word'} ${stim ? 'on' : ''} ${flash === 'good' ? 'flash-good' : flash ? 'flash-bad' : ''}`}
