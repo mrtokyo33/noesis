@@ -198,6 +198,32 @@
 .arena-go {
   min-width: 240px;
 }
+@media (max-width: 639px) {
+  .game-body.arena-intro {
+    padding-top: 8px;
+    gap: 12px;
+  }
+  .arena-intro-head {
+    gap: 6px;
+  }
+  .arena-intro-head h1 {
+    font-size: 24px;
+  }
+  .arena-intro-head p {
+    font-size: 14px;
+  }
+  .game-card-icon.lg {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+  }
+  .arena-intro-pick {
+    gap: 6px;
+  }
+  .arena-intro-pick p {
+    min-height: 0;
+  }
+}
 
 /* Endless runs: hearts, level and score. */
 .endless-hud .lives {

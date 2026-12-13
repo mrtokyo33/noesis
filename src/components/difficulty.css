@@ -177,3 +177,35 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Phones and the installed app: same details, half the height. */
+@media (max-width: 639px) {
+  .diff-picker.specs {
+    gap: 3px;
+    padding: 3px;
+  }
+  .diff-picker.specs button {
+    min-height: 0;
+    padding: 7px 10px;
+    gap: 1px;
+    font-size: 12.5px;
+    border-radius: 10px;
+  }
+  .diff-picker.specs .diff-name {
+    gap: 6px;
+  }
+  .diff-picker.specs .diff-spec {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  /* Endless: name and spec on one line. */
+  .diff-picker.specs button.d-endless {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+}
