@@ -19,6 +19,8 @@ export interface Me extends PublicUser {
   bestStreak: number;
   /** Recent days with a completed battery (as last reported by any device). */
   streakDays?: string[];
+  /** Arena rating per game as the rankings see it (older servers omit it). */
+  arena?: Record<string, { r: number; n: number }>;
   createdAt: string;
   email: string | null;
   hasPassword: boolean;

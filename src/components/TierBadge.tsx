@@ -1,6 +1,5 @@
 import { useT } from '@/lib/i18n';
-import { PLACEMENT_RUNS, placed, tierId, type ArenaStat, type ArenaTierId } from '@/lib/game/arena';
-import { Icon } from './Icon';
+import { placed, tierId, type ArenaStat, type ArenaTierId } from '@/lib/game/arena';
 
 /** Faceted gem in the colour of an Arena tier. */
 export function TierGem({ tier, size = 18 }: { tier: ArenaTierId; size?: number }) {
@@ -19,18 +18,10 @@ export function TierGem({ tier, size = 18 }: { tier: ArenaTierId; size?: number 
   );
 }
 
-/** Tier name with its gem, or the placement progress before the first tier. */
-export function TierBadge({ stat, compact }: { stat: ArenaStat | undefined; compact?: boolean }) {
+/** Tier name with its gem; nothing until the game has a tier. */
+export function TierBadge({ stat }: { stat: ArenaStat | undefined }) {
   const t = useT();
-  if (!stat || !placed(stat))
-    return (
-      <span className="tier-badge unranked">
-        <Icon name="target" size={14} />
-        {compact
-          ? `${stat?.n ?? 0}/${PLACEMENT_RUNS}`
-          : t('arena.placement', { n: stat?.n ?? 0, m: PLACEMENT_RUNS })}
-      </span>
-    );
+  if (!stat || !placed(stat)) return null;
   const id = tierId(stat.rating);
   return (
     <span className={`tier-badge tb-${id}`}>

@@ -3,6 +3,7 @@ import { get, set } from 'idb-keyval';
 import { exportPublicKey, getDeviceKey, signPayload, canonicalJson } from './crypto';
 import { api, cloudAvailable } from './api';
 import { levelFromXp, liveStreak } from './game/profile';
+import { liftArena } from './game/arena';
 import { addDays, utcDateKey } from './date';
 import type { CognitiveSessionRecord } from './records';
 import {
@@ -269,6 +270,21 @@ async function recoverFromProfile(): Promise<void> {
   await set(RECOVERED_KEY, [...done, me.id]).catch(() => undefined);
 }
 
+/**
+ * The rankings read each game's Arena rating from the account profile, which keeps the
+ * best-known copy from every device. If this device knows fewer runs of a game (progress
+ * made before automatic sync, a reinstall…), take the profile's rating, so the Arena
+ * never asks to "place" a game the rankings already show as placed. Runs every pass:
+ * it only ever moves a game forward and costs nothing when up to date.
+ */
+function recoverArena(): void {
+  const me = useAuth.getState().me;
+  if (!signedIn() || !me?.arena || !base || me.id !== base.user) return;
+  const s = useNoesis.getState();
+  const arena = liftArena(s.arena ?? {}, me.arena);
+  if (arena !== s.arena) useNoesis.setState({ arena });
+}
+
 // ── 2. Records and public stats ────────────────────────────────────────
 
 /**
@@ -345,6 +361,7 @@ async function runOnce(): Promise<void> {
   try {
     await syncState();
     await recoverFromProfile();
+    recoverArena();
     await syncRecords(!recordsPulled);
     recordsPulled = true;
     useSyncStatus.setState({ phase: 'idle', at: Date.now() });

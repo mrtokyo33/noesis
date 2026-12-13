@@ -163,7 +163,12 @@ app.post('/api/v1/sync/merge', { bodyLimit: 4 * 1024 * 1024 }, async (req, reply
          shield_days = CASE WHEN $12 THEN $7::jsonb ELSE shield_days END,
          frame = CASE WHEN $12 THEN $8 ELSE frame END,
          banner = CASE WHEN $12 THEN $9 ELSE banner END,
-         arena = arena || $10::jsonb
+         -- Per game, the copy with more runs wins: a device that knows fewer runs (a new
+         -- device, a lost copy) never pulls a placed rating back to placement.
+         arena = (SELECT coalesce(jsonb_object_agg(k, CASE
+                    WHEN coalesce((users.arena->k->>'n')::int, -1) > coalesce(($10::jsonb->k->>'n')::int, -1)
+                    THEN users.arena->k ELSE $10::jsonb->k END), '{}'::jsonb)
+                  FROM jsonb_object_keys(users.arena || $10::jsonb) AS k)
        WHERE id = $11`,
       [
         n(st.xp),

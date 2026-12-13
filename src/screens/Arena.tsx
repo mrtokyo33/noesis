@@ -5,8 +5,6 @@ import { utcDateKey } from '@/lib/date';
 import {
   ARENA_DAILY_PS,
   ARENA_TIERS,
-  focusRounds,
-  PLACEMENT_RUNS,
   placed,
   suggestGame,
   tierId,
@@ -38,8 +36,7 @@ export default function Arena() {
   const pickStat = arena[pick];
   const href = (g: GameId, focus: boolean) =>
     `/arena/${GAMES[g].slug}?${focus ? 'm=focus&' : ''}d=${level}`;
-  const startLabel = (g: GameId) =>
-    focusRounds(g) > 1 ? t('arena.startSet', { n: focusRounds(g) }) : t('arena.play');
+  const startLabel = () => t('arena.play');
 
   return (
     <div className="stack stagger" style={{ '--gap': '16px' } as React.CSSProperties}>
@@ -87,13 +84,11 @@ export default function Arena() {
                 {t('arena.suggested')}
               </span>
               <h3>{t(`game.${pick}.name`)}</h3>
-              <span className="small muted">
-                {placed(pickStat) ? t('arena.whyWeakest') : t('arena.whyPlacement')}
-              </span>
+              {placed(pickStat) && <span className="small muted">{t('arena.whyWeakest')}</span>}
             </div>
             <Link to={href(pick, true)} className="btn primary">
               <Icon name="play" size={16} />
-              {startLabel(pick)}
+              {startLabel()}
             </Link>
           </section>
 
@@ -141,13 +136,11 @@ export default function Arena() {
                       </span>
                     </div>
                   ) : (
-                    <p className="small muted" style={{ minHeight: 42 }}>
-                      {t('arena.placingBody', { n: PLACEMENT_RUNS - (s?.n ?? 0) })}
-                    </p>
+                    <div style={{ minHeight: 42 }} />
                   )}
                   <Link to={href(g, true)} className="btn sm block" style={{ marginTop: 'auto' }}>
                     <Icon name="target" size={16} />
-                    {startLabel(g)}
+                    {startLabel()}
                   </Link>
                 </div>
               );

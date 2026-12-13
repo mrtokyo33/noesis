@@ -121,6 +121,34 @@ export function rateRun(
 }
 
 /**
+ * The account's public profile keeps every game's rating as last reported by any device
+ * (rankings read it). Where it holds more runs than this device knows (progress made
+ * before automatic sync, or on a device whose copy was lost), lift the local stat to it.
+ * Returns the same object when nothing changes.
+ */
+export function liftArena(
+  local: Partial<Record<GameId, ArenaStat>>,
+  server: Record<string, { r: number; n: number }> | undefined,
+): Partial<Record<GameId, ArenaStat>> {
+  if (!server) return local;
+  let out = local;
+  for (const [g, s] of Object.entries(server)) {
+    if (!s || typeof s.r !== 'number' || typeof s.n !== 'number') continue;
+    const cur = local[g as GameId];
+    if (cur && cur.n >= s.n) continue;
+    if (out === local) out = { ...local };
+    out[g as GameId] = {
+      rating: s.r,
+      n: s.n,
+      peak: s.n >= PLACEMENT_RUNS ? Math.max(cur?.peak ?? -1, tierIndex(s.r)) : -1,
+      bestT: cur?.bestT ?? 0,
+      lastDate: cur?.lastDate ?? '',
+    };
+  }
+  return out;
+}
+
+/**
  * The game focused training suggests: unplaced games first, then the lowest rating,
  * then the one played least recently. Only the quick games (not the long sudoku).
  */

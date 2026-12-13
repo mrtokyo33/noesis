@@ -67,11 +67,7 @@ function RunPanel({
                   : t('arena.top')}
               </span>
             </>
-          ) : (
-            <span className="small muted">
-              {t('arena.placingBody', { n: PLACEMENT_RUNS - r.n })}
-            </span>
-          )}
+          ) : null}
           {r.placedNow && (
             <div className="levelup pop">{t('arena.placed', { tier: tierName })}</div>
           )}
