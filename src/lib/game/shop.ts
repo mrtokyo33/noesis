@@ -14,7 +14,7 @@ export interface Cosmetic {
   level?: number;
   /** Free for everyone: picked in Edit profile, never sold in the Shop. */
   free?: boolean;
-  /** Limited edition: on sale until this UTC day (inclusive); owners keep it forever. */
+  /** Limited edition: on sale until this day (inclusive); owners keep it forever. */
   until?: string;
 }
 
@@ -54,7 +54,7 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'banner:aurora', slot: 'banner', cost: 30, level: 6 },
 ];
 
-/** Still on sale on `day` (YYYY-MM-DD, UTC)? */
+/** Still on sale on `day` (YYYY-MM-DD)? */
 export const onSale = (c: Cosmetic, day: string): boolean => !c.until || day <= c.until;
 
 export const cosmeticById = (id: string | null | undefined): Cosmetic | undefined =>

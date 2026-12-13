@@ -4,7 +4,7 @@ import { exportPublicKey, getDeviceKey, signPayload, canonicalJson } from './cry
 import { api, cloudAvailable } from './api';
 import { levelFromXp, liveStreak } from './game/profile';
 import { liftArena } from './game/arena';
-import { addDays, utcDateKey } from './date';
+import { addDays, todayKey } from './date';
 import type { CognitiveSessionRecord } from './records';
 import {
   mergeStates,
@@ -256,7 +256,7 @@ async function recoverFromProfile(): Promise<void> {
   if (done.includes(me.id)) return;
 
   const s = useNoesis.getState();
-  const today = utcDateKey();
+  const today = todayKey();
   const yesterday = addDays(today, -1);
   const best = Math.max(s.streak.best, me.bestStreak ?? 0, me.streak ?? 0);
   let streak = best > s.streak.best ? { ...s.streak, best } : s.streak;
@@ -314,11 +314,11 @@ export async function mergeHistory(
 function playerStats(): PlayerStats {
   const s = useNoesis.getState();
   const shields = s.shields ?? 0;
-  const since = addDays(utcDateKey(), -42);
+  const since = addDays(todayKey(), -42);
   return {
     xp: s.xp,
     level: levelFromXp(s.xp).level,
-    streak: liveStreak(s.streak, shields, utcDateKey()),
+    streak: liveStreak(s.streak, shields, todayKey()),
     bestStreak: s.streak.best,
     streakUntil: s.streak.lastDate ? addDays(s.streak.lastDate, 1 + shields) : null,
     streakDays: s.history.map((h) => h.date).filter((d) => d >= since),

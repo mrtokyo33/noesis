@@ -1,3 +1,4 @@
+import { todayKey } from '@/lib/date';
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import { useNoesis } from '@/store/useNoesis';
@@ -155,7 +156,7 @@ export default function Settings() {
             onClick={() =>
               downloadBlob(
                 new Blob([exportData()], { type: 'application/json' }),
-                `noesis-${new Date().toISOString().slice(0, 10)}.json`,
+                `noesis-${todayKey()}.json`,
               )
             }
           >

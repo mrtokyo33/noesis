@@ -6,7 +6,7 @@ import { errText, getProfile, type Profile as ProfileData, type Relation } from 
 import { levelFromXp, liveStreak, titleIndex } from '@/lib/game/profile';
 import { cosmeticClass } from '@/lib/game/shop';
 import { PLACEMENT_RUNS, tierId } from '@/lib/game/arena';
-import { addDays, utcDateKey } from '@/lib/date';
+import { addDays, todayKey } from '@/lib/date';
 import { useAuth } from '@/store/useAuth';
 import { useNoesis } from '@/store/useNoesis';
 import { GAME_IDS, type GameId } from '@/games/types';
@@ -161,7 +161,7 @@ export default function Profile() {
     year: 'numeric',
   });
   const byGame = new Map(data.games.map((g) => [g.gameId.split('-')[0] as GameId, g]));
-  const today = utcDateKey();
+  const today = todayKey();
   // Your own page uses this device's state; other people's come from their last sync.
   const streakNow = isMe ? liveStreak(localStreak, localShields, today) : u.streak;
   const since4w = addDays(today, -35);

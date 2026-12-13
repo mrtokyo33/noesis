@@ -15,7 +15,7 @@ import {
   onSale,
   type Cosmetic,
 } from '@/lib/game/shop';
-import { daysBetween, utcDateKey } from '@/lib/date';
+import { daysBetween, todayKey } from '@/lib/date';
 import { UNLOCKS, type Unlock } from '@/games/registry';
 import { Icon } from '@/components/Icon';
 import { Avatar } from '@/components/Avatar';
@@ -205,7 +205,7 @@ function FounderCard({ onBought }: { onBought: (ok: boolean, el: Element) => voi
   const buy = useNoesis((s) => s.buyCosmetic);
   const equip = useNoesis((s) => s.equip);
   const c = cosmeticById(FOUNDER_ID);
-  const today = utcDateKey();
+  const today = todayKey();
   if (!c || (!owned && !onSale(c, today))) return null;
   const left = Math.max(0, daysBetween(today, FOUNDER_UNTIL));
   const [y, m, d] = FOUNDER_UNTIL.split('-');

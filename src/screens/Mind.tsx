@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useNoesis } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
-import { addDays, utcDateKey } from '@/lib/date';
+import { addDays, todayKey } from '@/lib/date';
 import { axisSummary, decayedTheta, globalIndex, nodeStatus } from '@/lib/game/profile';
 import { mean, normalCdf } from '@/lib/psychometrics/normal';
 import { UNLOCKS } from '@/games/registry';
@@ -15,7 +15,7 @@ import './screens.css';
 
 export default function Mind() {
   const t = useT();
-  const today = utcDateKey();
+  const today = todayKey();
   const traits = useNoesis((s) => s.traits);
   const unlocks = useNoesis((s) => s.unlocks);
   const ps = useNoesis((s) => s.ps);
@@ -106,7 +106,7 @@ export default function Mind() {
 function Inspector({ sel }: { sel: GraphSelection | null }) {
   const t = useT();
   const traits = useNoesis((s) => s.traits);
-  const today = utcDateKey();
+  const today = todayKey();
   if (!sel)
     return (
       <p className="small muted" style={{ textAlign: 'center' }}>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { useLiveStreak, useNoesis } from '@/store/useNoesis';
 import { useAuth } from '@/store/useAuth';
 import { useT } from '@/lib/i18n';
-import { dayNumber, formatCountdown, msUntilNextUtcDay } from '@/lib/date';
+import { dayNumber, formatCountdown, msUntilNextDay } from '@/lib/date';
 import { levelFromXp, titleIndex } from '@/lib/game/profile';
 import { GAMES } from '@/games/registry';
 import { Icon } from '@/components/Icon';
@@ -11,9 +11,9 @@ import { TierPips, TDial } from '@/components/ui';
 import './screens.css';
 
 function useCountdown(): string {
-  const [ms, setMs] = useState(msUntilNextUtcDay());
+  const [ms, setMs] = useState(msUntilNextDay());
   useEffect(() => {
-    const id = setInterval(() => setMs(msUntilNextUtcDay()), 1000);
+    const id = setInterval(() => setMs(msUntilNextDay()), 1000);
     return () => clearInterval(id);
   }, []);
   return formatCountdown(ms);

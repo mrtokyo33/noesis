@@ -7,7 +7,7 @@ import { GameShell } from '@/components/GameShell';
 import { Icon } from '@/components/Icon';
 import type { GameId } from '@/games/types';
 
-/** Official daily battery runner: one valid attempt per game per UTC day. */
+/** Official daily battery runner: one valid attempt per game per day. */
 export default function Play() {
   const t = useT();
   const nav = useNavigate();

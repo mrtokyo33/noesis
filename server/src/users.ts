@@ -6,7 +6,7 @@ import type { Pool } from 'pg';
 export const USER_COLS = `u.id, u.username, u.display_name, u.email, u.bio, u.avatar_url,
   u.avatar_version, u.has_avatar, (u.password_hash IS NOT NULL) AS has_password,
   u.xp, u.level, u.streak, u.best_streak, u.created_at, u.frame, u.banner,
-  (u.streak_until IS NULL OR u.streak_until >= current_date) AS streak_alive,
+  (u.streak_until IS NULL OR u.streak_until >= current_date - 1) AS streak_alive,
   u.streak_days, u.shield_days, u.arena,
   u.gender, u.age_range, u.occupation, u.goal, u.cognitive`;
 

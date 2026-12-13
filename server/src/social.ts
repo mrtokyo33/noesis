@@ -368,7 +368,7 @@ export function registerSocial(app: FastifyInstance, pool: Pool | null) {
           : await pool.query<UserRow & { score: number; r: string }>(
               // The score is one of two fixed expressions, never user input. A lapsed streak counts 0.
               `WITH scored AS (SELECT ${USER_COLS},
-                                      ${board === 'xp' ? 'u.xp' : 'CASE WHEN u.streak_until IS NULL OR u.streak_until >= current_date THEN u.streak ELSE 0 END'}::float AS score
+                                      ${board === 'xp' ? 'u.xp' : 'CASE WHEN u.streak_until IS NULL OR u.streak_until >= current_date - 1 THEN u.streak ELSE 0 END'}::float AS score
                                FROM users u
                                WHERE $1::uuid[] IS NULL OR u.id = ANY($1::uuid[])),
                     ranked AS (SELECT *, rank() OVER (ORDER BY score DESC) AS r FROM scored WHERE score > 0)

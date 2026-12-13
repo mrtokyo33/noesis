@@ -1,11 +1,33 @@
-/** All daily logic runs on the UTC civil day so every player shares the same battery. */
+/**
+ * Days follow the clock of the player's own device: the daily battery, the streak and
+ * the calendar turn over at local midnight. A date key ("YYYY-MM-DD") names a civil day;
+ * everyone with the same date on their clock plays the same battery (it is seeded by the
+ * key). Arithmetic on keys (addDays, daysBetween) is pure calendar math.
+ */
 
 const EPOCH_UTC = Date.UTC(2026, 0, 1); // Noesis #1
 const DAY_MS = 86_400_000;
 
-export function utcDateKey(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Today's date key on this device's clock (local time zone). */
+export function todayKey(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+/**
+ * The battery dated `key` is still the current one. Besides today, this accepts tomorrow:
+ * a battery started under the old UTC clock (or on a device of the account further east)
+ * stays playable until the local date catches up, instead of being replaced and lost.
+ */
+export const isCurrentDay = (key: string | null | undefined, now: Date = new Date()): boolean => {
+  if (!key) return false;
+  const today = todayKey(now);
+  return key === today || key === addDays(today, 1);
+};
+
+/** Key of a UTC instant at midnight (calendar math only). */
+const keyOfUtc = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
 export function dayNumber(dateKey: string): number {
   const t = Date.parse(`${dateKey}T00:00:00Z`);
@@ -17,12 +39,13 @@ export function daysBetween(a: string, b: string): number {
 }
 
 export function addDays(dateKey: string, days: number): string {
-  return utcDateKey(new Date(Date.parse(`${dateKey}T00:00:00Z`) + days * DAY_MS));
+  return keyOfUtc(Date.parse(`${dateKey}T00:00:00Z`) + days * DAY_MS);
 }
 
-export function msUntilNextUtcDay(now: Date = new Date()): number {
-  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-  return next - now.getTime();
+/** Time left until local midnight, when the next battery opens. */
+export function msUntilNextDay(now: Date = new Date()): number {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return next.getTime() - now.getTime();
 }
 
 export function formatCountdown(ms: number): string {

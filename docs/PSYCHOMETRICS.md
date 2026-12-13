@@ -67,7 +67,7 @@ easy / hard / extreme = ln 400 / ln 1200 / ln 1900 s; the others scale the mediu
 - **Biological floor:** median RT < 120 ms → session flagged, T capped at 50, never fed to the graph;
   the server rejects such records as well.
 - **Anticipations / random clicking:** mental-rotation answers < 400 ms score 0 and trigger a time penalty.
-- **One official run per UTC day.** Practice (Arena) never updates θ, XP or Synapse points.
+- **One official run per day (the device's local date).** Practice (Arena) never updates θ, XP or Synapse points.
 
 ## 5. Longitudinal model (Cognitive Graph)
 
@@ -81,7 +81,7 @@ Node states: **locked** (no data) · **training** (< 3 sessions) · **consolidat
 ## 6. Determinism
 
 `seed = cyrb53("noesis:YYYY-MM-DD")` → Mulberry32. Each game forks a labelled sub-stream, so every
-player on Earth gets identical stimuli for the same UTC date. Verified by `src/games/generators.test.ts`.
+player gets identical stimuli for the same date on their clock. Verified by `src/games/generators.test.ts`.
 
 ## 7. Timing
 

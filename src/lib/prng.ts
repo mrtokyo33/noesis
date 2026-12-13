@@ -1,7 +1,7 @@
 /**
  * Deterministic pseudo-random generation.
  *
- * Every player on Earth receives the exact same daily stimuli: the UTC date string
+ * Everyone with the same date on their clock receives the exact same stimuli: the date string
  * ("YYYY-MM-DD") is hashed into a 32-bit seed (cyrb53 → 32 bits), which feeds a
  * Mulberry32 generator. Each mini-game forks its own sub-stream by label so that
  * adding a game never shifts the stimuli of another.

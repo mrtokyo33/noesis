@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage, type StateStorage } from 'zustand/middleware';
 import { get, set, del } from 'idb-keyval';
-import { daysBetween, utcDateKey } from '@/lib/date';
+import { daysBetween, isCurrentDay, todayKey } from '@/lib/date';
 import { reconcileBattery, selectBattery } from '@/lib/game/battery';
 import {
   computeRewards,
@@ -186,12 +186,12 @@ export const useNoesis = create<NoesisState>()(
       hydrated: false,
 
       ensureDaily: () => {
-        const today = utcDateKey();
+        const today = todayKey();
         const s = getState();
-        if (s.daily && s.daily.date === today) {
+        if (s.daily && isCurrentDay(s.daily.date)) {
           // A battery drawn by an older app version (another rule) is redrawn today,
           // as long as the switch keeps every game already played or started.
-          const games = reconcileBattery(s.daily, selectBattery(today, s.modulator));
+          const games = reconcileBattery(s.daily, selectBattery(s.daily.date, s.modulator));
           if (games === s.daily.games) return s.daily;
           const daily = { ...s.daily, games };
           setState({ daily });
@@ -348,8 +348,8 @@ export const useNoesis = create<NoesisState>()(
 
       recordArenaRun: (g, psych, ranked) => {
         const s = getState();
-        const today = utcDateKey();
-        const day = s.arenaDay?.date === today ? s.arenaDay : { date: today, ps: 0 };
+        const today = todayKey();
+        const day = isCurrentDay(s.arenaDay?.date) ? s.arenaDay : { date: today, ps: 0 };
         const capped = day.ps >= ARENA_DAILY_PS;
         // Implausible runs earn nothing and never move the rating.
         if (psych.flagged) return { ps: 0, capped, rated: null };
@@ -364,7 +364,7 @@ export const useNoesis = create<NoesisState>()(
         }
         setState({
           arena,
-          arenaDay: { date: today, ps: day.ps + (capped ? 0 : 1) },
+          arenaDay: { date: day.date, ps: day.ps + (capped ? 0 : 1) },
           ps: s.ps + ps,
         });
         return { ps, capped, rated };
@@ -386,7 +386,7 @@ export const useNoesis = create<NoesisState>()(
         const cos = s.cosmetics ?? { owned: [], frame: null, banner: null };
         if (!c || cos.owned.includes(id) || s.ps < c.cost) return false;
         if (c.level && levelFromXp(s.xp).level < c.level) return false;
-        if (c.free || !onSale(c, utcDateKey())) return false;
+        if (c.free || !onSale(c, todayKey())) return false;
         // A fresh purchase is worn right away.
         setState({
           ps: s.ps - c.cost,
@@ -496,4 +496,4 @@ export const useNoesis = create<NoesisState>()(
 
 /** The streak as it stands today: 0 once missed days outnumber the shields held. */
 export const useLiveStreak = (): number =>
-  useNoesis((s) => liveStreak(s.streak, s.shields ?? 0, utcDateKey()));
+  useNoesis((s) => liveStreak(s.streak, s.shields ?? 0, todayKey()));

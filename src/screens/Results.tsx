@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useNoesis } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
-import { dayNumber, utcDateKey } from '@/lib/date';
+import { dayNumber, isCurrentDay } from '@/lib/date';
 import { titleIndex } from '@/lib/game/profile';
 import { displayPercentile, tierOf } from '@/lib/psychometrics/scoring';
 import { buildShareSvg, buildShareText, downloadBlob, shareResult, svgToPng } from '@/lib/share';
@@ -24,7 +24,7 @@ export default function Results() {
   const [toast, show] = useToast();
   const [busy, setBusy] = useState(false);
   const levelUp = !!daily?.rewards && daily.rewards.levelAfter > daily.rewards.levelBefore;
-  const isToday = daily?.date === utcDateKey();
+  const isToday = isCurrentDay(daily?.date);
   const complete = !!daily && daily.games.every((g) => daily.results[g]);
   useEffect(() => {
     if (levelUp) sfx.levelUp();

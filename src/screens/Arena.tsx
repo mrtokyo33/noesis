@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router';
 import { useNoesis } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
-import { utcDateKey } from '@/lib/date';
+import { isCurrentDay } from '@/lib/date';
 import {
   ARENA_DAILY_PS,
   ARENA_TIERS,
@@ -31,7 +31,7 @@ export default function Arena() {
   const arena = useNoesis((s) => s.arena ?? {});
   const stats = useNoesis((s) => s.gameStats);
   const arenaDay = useNoesis((s) => s.arenaDay);
-  const earnedToday = arenaDay?.date === utcDateKey() ? arenaDay.ps : 0;
+  const earnedToday = isCurrentDay(arenaDay?.date) ? arenaDay.ps : 0;
   const pick = suggestGame(arena);
   const pickStat = arena[pick];
   const href = (g: GameId, focus: boolean) =>

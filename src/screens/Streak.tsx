@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { capitalize, useT } from '@/lib/i18n';
 import { useLiveStreak, useNoesis } from '@/store/useNoesis';
-import { daysBetween, utcDateKey } from '@/lib/date';
+import { daysBetween, todayKey } from '@/lib/date';
 import { STREAK_BONUS_EVERY, STREAK_BONUS_PS, STREAK_GOALS } from '@/lib/game/profile';
 import { SHIELD } from '@/lib/game/shop';
 import { Icon } from '@/components/Icon';
@@ -19,7 +19,7 @@ export default function Streak() {
   const shieldDays = useNoesis((s) => s.shieldDays ?? []);
   const history = useNoesis((s) => s.history);
   const live = useLiveStreak();
-  const today = utcDateKey();
+  const today = todayKey();
   const thisMonth = today.slice(0, 7);
   const [month, setMonth] = useState(thisMonth);
   const firstMonth = (history[0]?.date ?? today).slice(0, 7);
