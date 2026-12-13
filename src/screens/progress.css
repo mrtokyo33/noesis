@@ -481,21 +481,53 @@
 }
 .tier-gem {
   flex: none;
+  overflow: visible;
+}
+.tier-gem .tg-hi {
+  stop-color: color-mix(in srgb, var(--tc) 75%, #fff);
+}
+.tier-gem .tg-lo {
+  stop-color: color-mix(in srgb, var(--tc) 60%, #121316);
 }
 .tier-gem .tg-base {
-  fill: color-mix(in srgb, var(--tc) 55%, #121316);
-  stroke: var(--tc);
-  stroke-width: 1.2;
+  stroke: color-mix(in srgb, var(--tc) 55%, #fff);
+  stroke-width: 1.1;
   stroke-linejoin: round;
 }
-.tier-gem .tg-top {
-  fill: var(--tc);
-  opacity: 0.85;
+.tier-gem .tg-inner {
+  fill: rgba(18, 19, 22, 0.28);
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
 }
-.tier-gem .tg-edge {
+.tier-gem .tg-mark {
   fill: none;
-  stroke: rgba(18, 19, 22, 0.45);
-  stroke-width: 1;
+  stroke: #fff;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tier-gem .tg-solid {
+  fill: #fff;
+  stroke: none;
+}
+.tier-gem .tg-cut {
+  fill: none;
+  stroke: color-mix(in srgb, var(--tc) 70%, #121316);
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+.tier-gem .tg-wing path {
+  fill: color-mix(in srgb, var(--tc) 70%, #121316);
+  stroke: var(--tc);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.tier-gem .tg-crown {
+  fill: var(--tc);
+  stroke: color-mix(in srgb, var(--tc) 50%, #fff);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
 }
 .bar.tier-bar > i {
   background: var(--tc, var(--text));
