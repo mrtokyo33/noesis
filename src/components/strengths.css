@@ -1,0 +1,101 @@
+.strengths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.strength-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--hue) 28%, var(--line));
+  background:
+    linear-gradient(100deg, color-mix(in srgb, var(--hue) 14%, transparent), transparent 75%),
+    var(--l1);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  transition:
+    transform var(--t-fast) var(--ease),
+    border-color var(--t) var(--ease);
+}
+button.strength-pill {
+  cursor: pointer;
+}
+button.strength-pill:hover {
+  border-color: color-mix(in srgb, var(--hue) 55%, var(--line));
+}
+button.strength-pill:active {
+  transform: scale(0.97);
+}
+.strength-pill.on {
+  border-color: var(--hue);
+}
+.sp-icon {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 18%, var(--l2));
+}
+.sp-dir {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--l1);
+}
+.sp-best .sp-dir {
+  background: var(--sage);
+  color: #fff;
+}
+.sp-worst .sp-dir {
+  background: var(--l3);
+  color: var(--amber);
+}
+.sp-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.2;
+}
+.sp-text strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-label {
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.sp-t {
+  flex: none;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--hue);
+}
+.graph-card .strengths {
+  margin-top: 6px;
+}
+.profile-strength {
+  grid-template-columns: minmax(0, 320px);
+}

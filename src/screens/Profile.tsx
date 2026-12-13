@@ -20,6 +20,8 @@ import { ABOUT_COPY } from '@/content/about';
 import { chronotype, nfcLevel, type About } from '@/lib/aboutMe';
 import type { Lang } from '@/lib/i18n';
 import { useToast } from '@/components/ui';
+import { StrengthPill } from '@/components/Strengths';
+import { strengthFromGames, strengthsFromTraits } from '@/lib/game/strengths';
 import './screens.css';
 import './social.css';
 
@@ -101,6 +103,7 @@ export default function Profile() {
   const localShieldDays = useNoesis((s) => s.shieldDays ?? []);
   const localCos = useNoesis((s) => s.cosmetics);
   const localArena = useNoesis((s) => s.arena ?? {});
+  const localTraits = useNoesis((s) => s.traits);
   const local = { xp: localXp, best: localBest };
   const lang = useNoesis((s) => s.settings.lang);
   const [data, setData] = useState<ProfileData | null>(null);
@@ -162,6 +165,10 @@ export default function Profile() {
   });
   const byGame = new Map(data.games.map((g) => [g.gameId.split('-')[0] as GameId, g]));
   const today = todayKey();
+  // Strongest skill: your own graph here, other players' from their game averages.
+  const strength = isMe
+    ? strengthsFromTraits(localTraits, today).best
+    : strengthFromGames(data.games);
   // Your own page uses this device's state; other people's come from their last sync.
   const streakNow = isMe ? liveStreak(localStreak, localShields, today) : u.streak;
   const since4w = addDays(today, -35);
@@ -266,6 +273,11 @@ export default function Profile() {
           </div>
           {u.bio && <p className="profile-bio">{u.bio}</p>}
           <AboutChips about={u.about} lang={lang} />
+          {strength && (
+            <div className="strengths profile-strength">
+              <StrengthPill kind="best" axis={strength.axis} t={strength.t} />
+            </div>
+          )}
           <div className="profile-stats">
             {(
               [

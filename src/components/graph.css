@@ -284,3 +284,27 @@ html.reduce-motion .cg-burst {
     display: none;
   }
 }
+
+/* Strongest / weakest skill: a small badge on the node. */
+.cg-mark circle {
+  stroke: #121316;
+  stroke-width: 2;
+}
+.cg-mark.best circle {
+  fill: var(--sage);
+}
+.cg-mark.worst circle {
+  fill: var(--l3);
+}
+.cg-mark path {
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cg-mark.best path {
+  stroke: #fff;
+}
+.cg-mark.worst path {
+  stroke: var(--amber);
+}

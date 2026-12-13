@@ -11,6 +11,7 @@ import {
 import { UNLOCKS } from '@/games/registry';
 import { tierOf } from '@/lib/psychometrics/scoring';
 import { motionLevel } from '@/lib/juice';
+import { AXIS_HUE } from '@/lib/game/strengths';
 import { LogoMark } from './Logo';
 import { Icon } from './Icon';
 import './graph.css';
@@ -24,6 +25,9 @@ interface Props {
   today: string;
   selected: GraphSelection | null;
   onSelect: (s: GraphSelection) => void;
+  /** Strongest and weakest skill: a small up / down mark on their nodes. */
+  best?: AxisId | null;
+  worst?: AxisId | null;
 }
 
 const R_AXIS = 112;
@@ -31,15 +35,6 @@ const R_SUB = 178;
 const SPREAD = 23; // degrees between sibling sub-nodes
 /** One impulse every PERIOD seconds per branch, staggered around the graph. */
 const PERIOD = 4.2;
-
-/** Each skill has its own hue, so a branch reads as one neuron. */
-const AXIS_HUE: Record<AxisId, string> = {
-  gwm: '#7a9cc2',
-  gf: '#a497d6',
-  att: '#d4a35f',
-  gv: '#74a98c',
-  gs: '#d0837a',
-};
 
 const polar = (r: number, deg: number): [number, number] => [
   r * Math.cos((deg * Math.PI) / 180),
@@ -70,7 +65,7 @@ const FIELD = Array.from({ length: 34 }, (_, i) => {
   return { x, y, r: 0.8 + ((i * 7) % 10) / 10, d: (i * 0.37) % 4 };
 });
 
-export function CognitiveGraph({ traits, unlocks, today, selected, onSelect }: Props) {
+export function CognitiveGraph({ traits, unlocks, today, selected, onSelect, best, worst }: Props) {
   const layout = useMemo(
     () =>
       AXES.map((axis, k) => {
@@ -268,6 +263,7 @@ export function CognitiveGraph({ traits, unlocks, today, selected, onSelect }: P
             dim={!litAxis(axis)}
             onClick={() => onSelect({ kind: 'axis', id: axis })}
             glyph={axis}
+            mark={best === axis ? 'best' : worst === axis ? 'worst' : undefined}
           />
         );
       })}
@@ -402,6 +398,7 @@ function Node({
   dim,
   onClick,
   glyph,
+  mark,
 }: {
   axis: AxisId;
   x: number;
@@ -415,6 +412,7 @@ function Node({
   dim: boolean;
   onClick: () => void;
   glyph?: AxisId;
+  mark?: 'best' | 'worst';
 }) {
   const tier = t === null ? 0 : tierOf(t);
   const hue = AXIS_HUE[axis];
@@ -457,6 +455,16 @@ function Node({
           </g>
         )}
         {selected && <circle r={r + 6} className="cg-sel" />}
+        {mark && (
+          <g
+            transform={`translate(${(r * 0.72).toFixed(1)} ${(-r * 0.72).toFixed(1)})`}
+            className={`cg-mark ${mark}`}
+            pointerEvents="none"
+          >
+            <circle r={7.5} />
+            <path d={mark === 'best' ? 'M-2.6 1.2 0-1.4l2.6 2.6' : 'M-2.6-1.2 0 1.4l2.6-2.6'} />
+          </g>
+        )}
       </g>
     </g>
   );

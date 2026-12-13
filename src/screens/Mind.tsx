@@ -8,6 +8,8 @@ import { mean, normalCdf } from '@/lib/psychometrics/normal';
 import { UNLOCKS } from '@/games/registry';
 import { AXES, SUBNODES, type SubnodeId } from '@/games/types';
 import { CognitiveGraph, type GraphSelection } from '@/components/CognitiveGraph';
+import { StrengthPill } from '@/components/Strengths';
+import { strengthsFromTraits } from '@/lib/game/strengths';
 import { Icon } from '@/components/Icon';
 import { InfoTip, Term } from '@/components/InfoTip';
 import type { TermId } from '@/content/glossary';
@@ -22,6 +24,7 @@ export default function Mind() {
   const history = useNoesis((s) => s.history);
   const [sel, setSel] = useState<GraphSelection | null>({ kind: 'center' });
   const g = globalIndex(traits, today);
+  const { best, worst } = strengthsFromTraits(traits, today);
 
   return (
     <div className="stack stagger" style={{ '--gap': '16px' } as React.CSSProperties}>
@@ -39,7 +42,29 @@ export default function Mind() {
           today={today}
           selected={sel}
           onSelect={setSel}
+          best={best?.axis}
+          worst={worst?.axis}
         />
+        {best && (
+          <div className="strengths">
+            <StrengthPill
+              kind="best"
+              axis={best.axis}
+              t={best.t}
+              active={sel?.kind === 'axis' && sel.id === best.axis}
+              onClick={() => setSel({ kind: 'axis', id: best.axis })}
+            />
+            {worst && (
+              <StrengthPill
+                kind="worst"
+                axis={worst.axis}
+                t={worst.t}
+                active={sel?.kind === 'axis' && sel.id === worst.axis}
+                onClick={() => setSel({ kind: 'axis', id: worst.axis })}
+              />
+            )}
+          </div>
+        )}
         {g.t === null && (
           <p className="small muted" style={{ textAlign: 'center' }}>
             {t('mind.empty')}
