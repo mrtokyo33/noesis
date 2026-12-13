@@ -381,6 +381,11 @@ svg {
   background: var(--amber-soft);
   border-color: rgba(194, 149, 83, 0.3);
 }
+.chip.violet {
+  color: #b9addb;
+  background: var(--violet-soft);
+  border-color: rgba(138, 125, 179, 0.32);
+}
 .chip.slate {
   color: #9db6cf;
   background: var(--slate-soft);

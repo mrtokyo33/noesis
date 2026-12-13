@@ -38,7 +38,12 @@ function simulate(
 const meanT = (theta: number, n = 60) => {
   let sum = 0;
   for (let k = 0; k < n; k++) {
-    const run = simulate(theta, STROOP_ENDLESS.perLevel, (l) => stairItem(l, STROOP_ENDLESS), `s${k}`);
+    const run = simulate(
+      theta,
+      STROOP_ENDLESS.perLevel,
+      (l) => stairItem(l, STROOP_ENDLESS),
+      `s${k}`,
+    );
     sum += scoreOutcome(endlessOutcome(run)).tScore;
   }
   return sum / n;

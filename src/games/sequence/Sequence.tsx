@@ -140,7 +140,7 @@ export default function Sequence({ rng, level, endless, onComplete }: GameProps)
           <span className="chip">{t('seq.next')}</span>
         </div>
       )}
-      {s.limitMs && mark === null && <TimeBar key={i} ms={s.limitMs} />}
+      {s.limitMs && mark === null && <TimeBar key={`tb${i}`} ms={s.limitMs} />}
 
       <div className="sq-row num" key={i}>
         {s.terms.map((x, k) => (

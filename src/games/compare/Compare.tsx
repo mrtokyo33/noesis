@@ -191,7 +191,7 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
           </button>
         ))}
       </div>
-      {stim && !press && <TimeBar key={i} ms={windowMs} />}
+      {stim && !press && <TimeBar key={`tb${i}`} ms={windowMs} />}
     </div>
   );
 }

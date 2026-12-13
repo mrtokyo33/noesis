@@ -333,3 +333,21 @@
   background: var(--coral-soft);
   animation: shake 320ms var(--ease);
 }
+
+/* Game bar: the title shrinks (never wraps) on narrow phones. */
+.game-bar > .row {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+.game-bar > .row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-bar > .row > span.dim {
+  flex-shrink: 2;
+}
+.game-bar > .chip {
+  flex-shrink: 0;
+}

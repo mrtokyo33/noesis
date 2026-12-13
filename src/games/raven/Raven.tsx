@@ -244,7 +244,7 @@ export default function Raven({ rng, level, endless, onComplete }: GameProps) {
           </button>
         </div>
       )}
-      {m.limitMs && reveal === null && <TimeBar key={mi} ms={m.limitMs} />}
+      {m.limitMs && reveal === null && <TimeBar key={`tb${mi}`} ms={m.limitMs} />}
 
       <div className="rv-matrix" style={{ gridTemplateColumns: `repeat(${size}, ${cellPx}px)` }}>
         {m.cells.map((f, k) =>

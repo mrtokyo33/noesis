@@ -69,8 +69,9 @@ describe('Corsi', () => {
     expect(corsiNext([R(3, false)], 3)).toEqual({ length: 3 });
     expect(corsiNext([R(3, false), R(3, true)], 3)).toEqual({ length: 4 });
     expect(corsiNext([R(3, true), R(3, true), R(4, false), R(4, false)], 3)).toBeNull();
-    expect(corsiSpan([R(3, true), R(3, true), R(4, true), R(4, false), R(5, false), R(5, false)]))
-      .toEqual({ span: 4, total: 12 });
+    expect(
+      corsiSpan([R(3, true), R(3, true), R(4, true), R(4, false), R(5, false), R(5, false)]),
+    ).toEqual({ span: 4, total: 12 });
   });
   it('puts the typical forward span at about six blocks', () => {
     expect(p3pl(0, corsiItem(5))).toBeGreaterThan(0.85);

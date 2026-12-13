@@ -154,11 +154,13 @@ export function GameShell({
           )}
         </div>
         <span
-          className={`chip ${mode === 'daily' ? 'slate' : modeLabel ? 'amber' : ''}`}
+          className={`chip ${mode === 'daily' ? 'slate' : endless ? 'violet' : modeLabel ? 'amber' : ''}`}
           style={{ fontSize: 11 }}
         >
-          {modeLabel ?? (mode === 'daily' ? t('shell.official') : t('shell.practice'))}
-          {arena && ` · ${t(`diff.${endless ? 'endless' : level}`)}`}
+          {endless
+            ? t('diff.endless')
+            : (modeLabel ?? (mode === 'daily' ? t('shell.official') : t('shell.practice')))}
+          {arena && !endless && ` · ${t(`diff.${level}`)}`}
         </span>
       </div>
 

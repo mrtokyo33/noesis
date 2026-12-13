@@ -50,7 +50,6 @@ export function endlessOutcome(run: EndlessRun, extra: Highlight[] = []): GameOu
     items: run.items,
     measures: {},
     highlights: [
-      { label: 'hl.score', value: String(run.score) },
       { label: 'hl.levelReached', value: String(run.level + 1) },
       { label: 'hl.hits', value: String(run.hits) },
       ...extra,

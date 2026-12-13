@@ -275,7 +275,9 @@ export default function Mines({ rng, level, endless, onComplete }: GameProps) {
           )}
         </div>
       )}
-      {endless && p.spec.limitMs && started && !cleared && <TimeBar key={k} ms={p.spec.limitMs} />}
+      {endless && p.spec.limitMs && started && !cleared && (
+        <TimeBar key={`tb${k}`} ms={p.spec.limitMs} />
+      )}
       <span className="small muted" style={{ minHeight: 20 }}>
         {!p.board ? t('mines.firstTap') : cleared ? t('mines.cleared') : t('mines.hint')}
       </span>

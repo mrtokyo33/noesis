@@ -369,8 +369,7 @@ const en = {
   'mod.label': 'Focus: {axis}',
 
   'arena.title': 'Arena',
-  'arena.subtitle':
-    'Extra training with its own mastery: an Elo and a tier for each game. It never changes your daily scores or XP.',
+  'arena.subtitle': 'One Elo per game. It never touches your daily battery or XP.',
   'arena.play': 'Play',
 
   'settings.title': 'Settings',
@@ -796,11 +795,12 @@ const en = {
   'atier.master': 'Master',
   'arena.focused': 'Focused',
   'arena.free': 'Free',
-  'arena.focusedHint':
-    'Ranked: sets of 3 rounds (one sudoku). Every run moves your Elo in that game.',
-  'arena.freeHint': 'Casual: any game, any difficulty. Your Elo stays the same.',
+  'arena.focusedHint': 'Ranked: every run moves that game\'s Elo.',
+  'arena.freeHint': 'Casual: play anything, your Elo stays put.',
+  'arena.groupDaily': 'From the daily battery',
+  'arena.groupArena': 'Arena only',
   'arena.psToday': 'synapses today',
-  'arena.suggested': 'Suggested for you',
+  'arena.suggested': 'Suggested',
   'arena.whyWeakest': 'Your lowest mastery. Training it pays off the most.',
   'arena.whyPlacement': 'Play 3 rounds to get your first tier.',
   'arena.startSet': 'Play {n} rounds',
@@ -1217,8 +1217,7 @@ const pt: Dict = {
   'mod.label': 'Foco: {axis}',
 
   'arena.title': 'Arena',
-  'arena.subtitle':
-    'Treino extra com maestria própria: um Elo e um tier para cada jogo. Nunca mexe nas suas notas do dia nem no XP.',
+  'arena.subtitle': 'Um Elo para cada jogo. Não mexe na bateria do dia nem no XP.',
   'arena.play': 'Jogar',
 
   'settings.title': 'Ajustes',
@@ -1646,11 +1645,12 @@ const pt: Dict = {
   'atier.master': 'Mestre',
   'arena.focused': 'Focado',
   'arena.free': 'Livre',
-  'arena.focusedHint':
-    'Ranqueado: séries de 3 rodadas (um sudoku). Cada partida mexe no seu Elo daquele jogo.',
-  'arena.freeHint': 'Sem pressão: qualquer jogo, qualquer dificuldade. Seu Elo não muda.',
+  'arena.focusedHint': 'Ranqueado: cada partida mexe no Elo daquele jogo.',
+  'arena.freeHint': 'Sem pressão: jogue o que quiser, o Elo não muda.',
+  'arena.groupDaily': 'Da bateria diária',
+  'arena.groupArena': 'Só na Arena',
   'arena.psToday': 'sinapses hoje',
-  'arena.suggested': 'Sugerido para você',
+  'arena.suggested': 'Sugerido',
   'arena.whyWeakest': 'Sua menor maestria. É onde treinar rende mais.',
   'arena.whyPlacement': 'Jogue 3 rodadas para ganhar seu primeiro tier.',
   'arena.startSet': 'Jogar {n} rodadas',

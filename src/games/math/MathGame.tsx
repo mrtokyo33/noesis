@@ -175,7 +175,7 @@ export default function MathGame({ rng, level, endless, onComplete }: GameProps)
           <span className="chip num">{t('math.solved', { n: correct.current })}</span>
         </div>
       )}
-      {endless && limit && mark === null && <TimeBar key={k} ms={limit} />}
+      {endless && limit && mark === null && <TimeBar key={`tb${k}`} ms={limit} />}
 
       <div className="mt-problem num" key={k}>
         <span className="mt-expr">{prob.text}</span>

@@ -231,7 +231,7 @@ export default function Rotation({ rng, level, endless, onComplete }: GameProps)
           <span className="chip num">{p.angle}°</span>
         </div>
       )}
-      {endless && p.limitMs && !locked && <TimeBar key={i} ms={p.limitMs} />}
+      {endless && p.limitMs && !locked && <TimeBar key={`tb${i}`} ms={p.limitMs} />}
 
       <div
         className={`rt-stage ${flash === 'good' ? 'flash-good' : flash === 'bad' ? 'flash-bad' : ''}`}

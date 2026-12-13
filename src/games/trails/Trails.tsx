@@ -229,7 +229,7 @@ export default function Trails({ rng, level, endless, onComplete }: GameProps) {
           </span>
         </div>
       )}
-      {endless && cur.limitMs && !between && <TimeBar key={k} ms={cur.limitMs} />}
+      {endless && cur.limitMs && !between && <TimeBar key={`tb${k}`} ms={cur.limitMs} />}
       {between ? (
         <div className="tr-between pop">
           <strong>{endless ? t('trails.nextTrail') : t('trails.nowB')}</strong>

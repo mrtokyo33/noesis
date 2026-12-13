@@ -632,3 +632,100 @@ html:not(.reduce-motion) .flame.on .flame-core {
   margin-top: 4px;
   color: var(--violet);
 }
+
+/* Arena: one row per game (tap anywhere on it). */
+.arena-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 8px;
+}
+.arena-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border-radius: var(--r);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 140ms var(--ease),
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease);
+}
+.arena-row .game-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  transition: transform 220ms var(--ease);
+}
+.arena-row:hover {
+  background: var(--l2);
+  border-color: var(--line-dim);
+}
+.arena-row:hover .game-card-icon {
+  transform: rotate(-6deg) scale(1.06);
+}
+.arena-row:active {
+  transform: scale(0.98);
+}
+.arena-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.arena-row-text strong {
+  font-weight: 620;
+  font-size: 15px;
+}
+.arena-row-text .tiny {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arena-row-text .bar {
+  height: 3px;
+  margin-top: 5px;
+  max-width: 140px;
+}
+.arena-row-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.arena-row-go {
+  color: var(--text-3);
+  transition: transform 180ms var(--ease);
+}
+.arena-row:hover .arena-row-go {
+  transform: translateX(3px);
+  color: var(--text-2);
+}
+.arena-elo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 650;
+  font-size: 15px;
+  color: var(--tc);
+}
+.endless-best {
+  font-size: 12px;
+}
+a.arena-pick {
+  color: var(--text);
+  text-decoration: none;
+  flex-wrap: nowrap;
+  transition: transform 140ms var(--ease);
+}
+a.arena-pick:active {
+  transform: scale(0.98);
+}
+a.arena-pick .grow {
+  min-width: 0;
+}
