@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { addDays } from '@/lib/date';
 import { GAMES } from '@/games/registry';
-import { AXES, DAILY_GAME_IDS } from '@/games/types';
-import { BATTERY_BUDGET, dayPicks, selectBattery } from './battery';
+import { AXES, GAME_IDS, type GameId } from '@/games/types';
+import { BATTERY_MAX, BATTERY_MIN, batteryTime, selectBattery } from './battery';
 import { computeRewards, liveStreak, nextStreak } from './profile';
 import {
   ARENA_START,
@@ -14,42 +14,49 @@ import {
 } from './arena';
 
 const days = Array.from({ length: 400 }, (_, i) => addDays('2026-01-01', i));
-const secs = (gs: string[]) => gs.reduce((s, g) => s + GAMES[g as keyof typeof GAMES].seconds, 0);
 
 describe('smart daily battery', () => {
   it('is deterministic and the same base for everyone', () => {
     for (const d of days.slice(0, 30)) expect(selectBattery(d)).toEqual(selectBattery(d));
   });
 
-  it('has 4–5 games, one per skill, within the time budget', () => {
+  it('fits 4–6 minutes of play, one game per skill, at least 3 games', () => {
     for (const d of days) {
       const b = selectBattery(d);
-      expect(b.length === 4 || b.length === 5).toBe(true);
+      expect(b.length).toBeGreaterThanOrEqual(3);
       const axes = b.map((g) => GAMES[g].axis);
       expect(new Set(axes).size).toBe(b.length);
-      expect(secs(b)).toBeLessThanOrEqual(BATTERY_BUDGET);
+      expect(batteryTime(b)).toBeLessThanOrEqual(BATTERY_MAX);
+      expect(batteryTime(b)).toBeGreaterThanOrEqual(BATTERY_MIN);
     }
   });
 
-  it('uses all five skills when the day’s games are short, four when long', () => {
-    for (const d of days) {
-      const b = selectBattery(d);
-      const picks = dayPicks(d);
-      // A 4-game day only happens when the 5 picks would not fit the budget.
-      if (b.length === 4) expect(secs(picks)).toBeGreaterThan(BATTERY_BUDGET);
-      else expect([...b].sort()).toEqual([...picks].sort());
+  it('gives every game a turn, Sudoku included, whatever its length', () => {
+    const seen = new Map<GameId, number[]>();
+    days.forEach((d, i) => {
+      for (const g of selectBattery(d)) seen.set(g, [...(seen.get(g) ?? []), i]);
+    });
+    for (const g of GAME_IDS) {
+      const at = seen.get(g) ?? [];
+      // Fourteen games share ≈ 3–4 slots a day: each one comes back within two weeks…
+      expect(at.length).toBeGreaterThan(400 / 14);
+      const gaps = at.slice(1).map((x, k) => x - (at[k] as number));
+      expect(Math.max(...gaps)).toBeLessThanOrEqual(14);
     }
-    const counts = days.map((d) => selectBattery(d).length);
-    expect(counts.filter((n) => n === 5).length).toBeGreaterThan(100);
-    expect(counts.filter((n) => n === 4).length).toBeGreaterThan(100);
+    // …and no game hogs the battery.
+    for (const [, at] of seen) expect(at.length).toBeLessThan(400 * 0.6);
   });
 
-  it('covers every game and skill regularly', () => {
-    const seen = new Map<string, number>();
-    for (const d of days) for (const g of selectBattery(d)) seen.set(g, (seen.get(g) ?? 0) + 1);
-    for (const g of DAILY_GAME_IDS) expect(seen.get(g) ?? 0).toBeGreaterThan(80);
-    // Sudoku is Arena-only: far too long for the daily battery.
-    expect(seen.get('G8') ?? 0).toBe(0);
+  it('rarely repeats yesterday’s game', () => {
+    let repeats = 0;
+    let total = 0;
+    for (let i = 1; i < days.length; i++) {
+      const y = new Set(selectBattery(days[i - 1]!));
+      const b = selectBattery(days[i]!);
+      total += b.length;
+      repeats += b.filter((g) => y.has(g)).length;
+    }
+    expect(repeats / total).toBeLessThan(0.15);
   });
 
   it('a modulator keeps its skill in and puts it first', () => {
@@ -57,8 +64,9 @@ describe('smart daily battery', () => {
       for (const d of days.slice(0, 120)) {
         const b = selectBattery(d, axis);
         expect(GAMES[b[0]!].axis).toBe(axis);
-        expect(secs(b)).toBeLessThanOrEqual(BATTERY_BUDGET);
-        expect(b.length).toBe(selectBattery(d).length);
+        expect(batteryTime(b)).toBeLessThanOrEqual(BATTERY_MAX);
+        expect(new Set(b.map((g) => GAMES[g].axis)).size).toBe(b.length);
+        expect(b.length).toBeGreaterThanOrEqual(2);
       }
     }
   });

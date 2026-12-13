@@ -444,12 +444,18 @@ export interface SudokuPuzzle {
   tier: Tier;
 }
 
+/**
+ * The daily battery's quick puzzle: about 30 empty cells, singles only, so it fits the
+ * 4–7 minute battery (≈ 2–3 min for a typical player) instead of the Arena's 12 minutes.
+ */
+const QUICK: LevelSpec = { minGivens: 50, tier: 1, attempts: 4 };
+
 /** A unique-solution puzzle graded for `level` (falls back to the closest grade found). */
-export function generateSudoku(rng: Rng, level: Difficulty): SudokuPuzzle {
-  const spec = SPEC[level];
+export function generateSudoku(rng: Rng, level: Difficulty, quick = false): SudokuPuzzle {
+  const spec = quick ? QUICK : SPEC[level];
   let fallback: SudokuPuzzle | null = null;
   for (let k = 0; k < spec.attempts; k++) {
-    const r = rng.fork(`sudoku-${level}-${k}`);
+    const r = rng.fork(quick ? `sudoku-quick-${k}` : `sudoku-${level}-${k}`);
     const solution = fullGrid(r);
     const givens = dig(r, solution, spec.minGivens);
     const tier = grade(givens);

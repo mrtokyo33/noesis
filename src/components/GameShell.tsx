@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { GAME_COMPONENTS } from '@/games/components';
-import { GAMES } from '@/games/registry';
+import { batterySeconds, GAMES } from '@/games/registry';
 import type { Difficulty, GameId, GameOutcome, Highlight, Mode, PlayLevel } from '@/games/types';
 import { NBACK_N, SCHULTE_SIZE } from '@/games/difficulty';
 import type { Rng } from '@/lib/prng';
@@ -91,6 +91,12 @@ export function GameShell({
   const n = mode === 'daily' ? nbackLevel : NBACK_N[level];
   const max = SCHULTE_SIZE[level] ** 2;
   const arena = mode !== 'daily';
+  // The daily battery may play a shorter version (Sudoku: a quick grid).
+  const secs = arena ? meta.seconds : batterySeconds(gameId);
+  const duration =
+    secs >= 120
+      ? t('shell.durationMin', { m: Math.round(secs / 60) })
+      : t('shell.duration', { s: secs });
 
   function start() {
     primeAudio();
@@ -196,9 +202,7 @@ export function GameShell({
             {t('shell.play')}
             {picker.value !== 'endless' && (
               <span className="tiny" style={{ opacity: 0.6 }}>
-                {meta.seconds >= 120
-                  ? t('shell.durationMin', { m: Math.round(meta.seconds / 60) })
-                  : t('shell.duration', { s: meta.seconds })}
+                {duration}
               </span>
             )}
           </button>
@@ -263,9 +267,7 @@ export function GameShell({
             <Icon name="play" size={16} />
             {t('shell.skipTutorial')}
             <span className="tiny" style={{ opacity: 0.55 }}>
-              {meta.seconds >= 120
-                ? t('shell.durationMin', { m: Math.round(meta.seconds / 60) })
-                : t('shell.duration', { s: meta.seconds })}
+              {duration}
             </span>
           </button>
         </div>

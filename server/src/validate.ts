@@ -9,7 +9,7 @@ export const MAX_RECORDS_PER_SYNC = 1000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
-/** Daily-battery record ids (mirrors GAME_RECORD_IDS in src/lib/records.ts). */
+/** Daily-battery record ids: every game (mirrors GAME_RECORD_IDS in src/lib/records.ts). */
 export const RECORD_GAME_IDS = new Set([
   'G1-DNB',
   'G2-RPM',
@@ -19,6 +19,12 @@ export const RECORD_GAME_IDS = new Set([
   'G6-SYL',
   'G7-TOL',
   'G8-SDK',
+  'G9-MTH',
+  'G10-CMP',
+  'G11-NSQ',
+  'G12-CBT',
+  'G13-TMT',
+  'G14-MSW',
 ]);
 const DAY = 86_400_000;
 

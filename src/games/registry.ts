@@ -6,8 +6,10 @@ export interface GameMeta {
   axis: AxisId;
   /** How strongly a session informs each Cognitive Graph sub-node (0–1). */
   contributes: Partial<Record<SubnodeId, number>>;
-  /** Rough duration in seconds, for the 3–5 minute daily budget. */
+  /** Rough duration in seconds of an Arena game (medium). */
   seconds: number;
+  /** Duration in the daily battery, when it plays a shorter version (Sudoku). */
+  dailySeconds?: number;
   keys: string[];
   /** Offers an endless run in the Arena (harder after every hit, three lives). */
   endless?: boolean;
@@ -73,12 +75,13 @@ export const GAMES: Record<GameId, GameMeta> = {
     keys: ['1', '2', '3'],
     contributes: { 'gv.planning': 1, 'gwm.update': 0.6, 'gs.motor': 0.3 },
   },
-  // Arena only: a sudoku takes minutes, so it never joins the daily battery.
+  // A full sudoku takes minutes: the daily battery plays a quick grid instead.
   G8: {
     id: 'G8',
     slug: 'sudoku',
     axis: 'gf',
     seconds: 720,
+    dailySeconds: 170,
     keys: ['1–9'],
     contributes: { 'gf.inference': 1, 'gwm.maintain': 0.4 },
   },
@@ -137,6 +140,9 @@ export const GAMES: Record<GameId, GameMeta> = {
     contributes: { 'gf.inference': 1, 'gwm.maintain': 0.4 },
   },
 };
+
+/** Expected play time of a game inside the daily battery, in seconds. */
+export const batterySeconds = (g: GameId): number => GAMES[g].dailySeconds ?? GAMES[g].seconds;
 
 export const gameBySlug = (slug: string): GameMeta | undefined =>
   Object.values(GAMES).find((g) => g.slug === slug);

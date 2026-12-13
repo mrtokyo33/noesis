@@ -40,15 +40,20 @@ interface Saved {
   mistakes: number;
   elapsed: number;
   gaps: number[];
+  /** Seed of the puzzle: the daily one only resumes on its own day. */
+  seed?: number;
 }
 
-const saveKey = (level: Difficulty) => `noesis:sudoku:${level}`;
+/** Where a game in progress is kept: one per Arena level, and one for the daily battery. */
+type Slot = Difficulty | 'daily';
+const saveKey = (slot: Slot) => `noesis:sudoku:${slot}`;
 
-function loadSaved(level: Difficulty): Saved | null {
+function loadSaved(slot: Slot, level: Difficulty, seed: number): Saved | null {
   try {
-    const s = JSON.parse(localStorage.getItem(saveKey(level)) ?? 'null') as Saved | null;
+    const s = JSON.parse(localStorage.getItem(saveKey(slot)) ?? 'null') as Saved | null;
     const ok =
       s?.level === level &&
+      (slot !== 'daily' || s.seed === seed) &&
       s.board?.values?.length === 81 &&
       s.puzzle?.solution?.length === 81 &&
       !isSolved(s.board, s.puzzle.solution);
@@ -58,10 +63,10 @@ function loadSaved(level: Difficulty): Saved | null {
   }
 }
 
-function writeSaved(s: Saved | null, level: Difficulty) {
+function writeSaved(s: Saved | null, slot: Slot) {
   try {
-    if (s) localStorage.setItem(saveKey(level), JSON.stringify(s));
-    else localStorage.removeItem(saveKey(level));
+    if (s) localStorage.setItem(saveKey(slot), JSON.stringify(s));
+    else localStorage.removeItem(saveKey(slot));
   } catch {
     // Private mode or full storage: the game still works, it just cannot resume.
   }
@@ -70,7 +75,9 @@ function writeSaved(s: Saved | null, level: Difficulty) {
 /** Classic sudoku with pen (answers), pencil (notes), eraser and undo. */
 export default function Sudoku(props: GameProps) {
   const [round, setRound] = useState(0);
-  const [saved] = useState(() => loadSaved(props.level));
+  // The daily battery plays a quick puzzle (≈ 2–3 min), the Arena a full one.
+  const slot: Slot = props.mode === 'daily' ? 'daily' : props.level;
+  const [saved] = useState(() => loadSaved(slot, props.level, props.rng.seed));
   const rng = useMemo(
     () => (round ? props.rng.fork(`again-${round}`) : props.rng),
     [props.rng, round],
@@ -81,10 +88,16 @@ export default function Sudoku(props: GameProps) {
       {...props}
       rng={rng}
       saved={round === 0 ? saved : null}
-      onRestart={() => {
-        writeSaved(null, props.level);
-        setRound((r) => r + 1);
-      }}
+      slot={slot}
+      onRestart={
+        // The official daily puzzle cannot be swapped for another one.
+        slot === 'daily'
+          ? null
+          : () => {
+              writeSaved(null, slot);
+              setRound((r) => r + 1);
+            }
+      }
     />
   );
 }
@@ -94,11 +107,15 @@ function SudokuGame({
   level,
   onComplete,
   saved,
+  slot,
   onRestart,
-}: GameProps & { saved: Saved | null; onRestart: () => void }) {
+}: GameProps & { saved: Saved | null; slot: Slot; onRestart: (() => void) | null }) {
   const t = useT();
   const haptics = useNoesis((s) => s.settings.haptics);
-  const puzzle = useMemo(() => saved?.puzzle ?? generateSudoku(rng, level), [saved, rng, level]);
+  const puzzle = useMemo(
+    () => saved?.puzzle ?? generateSudoku(rng, level, slot === 'daily'),
+    [saved, rng, level, slot],
+  );
   const [board, setBoard] = useState<Board>(() => saved?.board ?? boardFrom(puzzle.givens));
   const [history, setHistory] = useState<Board[]>([]);
   const [sel, setSel] = useState<number | null>(null);
@@ -133,10 +150,18 @@ function SudokuGame({
   useEffect(() => {
     if (done) return;
     writeSaved(
-      { level, puzzle, board, mistakes, elapsed: elapsed.current, gaps: gaps.current },
-      level,
+      {
+        level,
+        puzzle,
+        board,
+        mistakes,
+        elapsed: elapsed.current,
+        gaps: gaps.current,
+        seed: rng.seed,
+      },
+      slot,
     );
-  }, [done, level, puzzle, board, mistakes, saveTick]);
+  }, [done, level, puzzle, board, mistakes, saveTick, slot, rng]);
 
   function commit(next: Board) {
     if (next === board) return;
@@ -209,7 +234,7 @@ function SudokuGame({
 
   function finish() {
     setDone(true);
-    writeSaved(null, level);
+    writeSaved(null, slot);
     setFlash(new Set(UNITS.flat()));
     sfx.complete();
     const total = elapsed.current / 1000;
@@ -228,7 +253,10 @@ function SudokuGame({
             falseAlarms: mistakes,
           },
           items: [],
-          measures: { 'sudoku.time': total + MISTAKE_PENALTY_S * mistakes },
+          measures: {
+            [slot === 'daily' ? 'sudoku.quick' : 'sudoku.time']:
+              total + MISTAKE_PENALTY_S * mistakes,
+          },
           highlights: [
             { label: 'hl.time', value: fmtClock(total) },
             { label: 'hl.errors', value: String(mistakes) },
@@ -281,7 +309,7 @@ function SudokuGame({
         <span className={`chip num ${mistakes ? 'coral' : ''}`}>
           {t('sudoku.mistakes', { n: mistakes })}
         </span>
-        {saved && !done ? (
+        {saved && !done && onRestart ? (
           <button type="button" className="btn sm ghost" onClick={onRestart}>
             <Icon name="refresh" size={14} />
             {t('sudoku.newGame')}

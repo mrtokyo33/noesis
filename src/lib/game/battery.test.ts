@@ -13,12 +13,12 @@ describe('reconcileBattery', () => {
   });
 
   it('swaps an old-version battery that was not started', () => {
-    const old = fresh.slice(0, 3);
+    const old = fresh.slice(0, -1);
     expect(reconcileBattery({ ...base, games: old }, fresh)).toBe(fresh);
   });
 
   it('swaps when every game already played is still in the new battery', () => {
-    const old = fresh.slice(0, 3);
+    const old = fresh.slice(0, -1);
     const played = { [fresh[0] as GameId]: {} };
     expect(reconcileBattery({ ...base, games: old, results: played }, fresh)).toBe(fresh);
   });
@@ -32,7 +32,7 @@ describe('reconcileBattery', () => {
   });
 
   it('never touches a completed day', () => {
-    const old = fresh.slice(0, 3);
+    const old = fresh.slice(0, -1);
     expect(reconcileBattery({ ...base, games: old, rewards: {} }, fresh)).toBe(old);
   });
 });

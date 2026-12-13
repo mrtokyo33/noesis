@@ -54,3 +54,14 @@ describe('sudoku generator', () => {
     }
   });
 });
+
+describe('daily quick sudoku', () => {
+  it('is a unique, singles-only grid with about 30 empty cells', () => {
+    for (let k = 0; k < 4; k++) {
+      const p = generateSudoku(new Rng(`quick-${k}`), 'medium', true);
+      expect(countSolutions(p.givens, 2)).toBe(1);
+      expect(givenCount(p.givens)).toBeGreaterThanOrEqual(50);
+      expect(p.tier).toBe(1);
+    }
+  });
+});

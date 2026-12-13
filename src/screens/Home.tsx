@@ -5,7 +5,8 @@ import { useAuth } from '@/store/useAuth';
 import { useT } from '@/lib/i18n';
 import { dayNumber, formatCountdown, msUntilNextDay } from '@/lib/date';
 import { levelFromXp, titleIndex } from '@/lib/game/profile';
-import { GAMES } from '@/games/registry';
+import { batterySeconds, GAMES } from '@/games/registry';
+import { batteryTime } from '@/lib/game/battery';
 import { Icon } from '@/components/Icon';
 import { TierPips, TDial } from '@/components/ui';
 import './screens.css';
@@ -72,7 +73,7 @@ export default function Home() {
             ? t('home.welcomeBody')
             : t('home.subtitle', {
                 n: daily.games.length,
-                m: Math.round(daily.games.reduce((s, g) => s + GAMES[g].seconds, 0) / 60),
+                m: Math.round(batteryTime(daily.games) / 60),
               })}
         </p>
       </section>
@@ -132,7 +133,7 @@ export default function Home() {
                 <span className="chip slate">{t('home.upNext')}</span>
               ) : (
                 <span className="chip dim">
-                  <Icon name="clock" size={16} />~{GAMES[g].seconds}s
+                  <Icon name="clock" size={16} />~{batterySeconds(g)}s
                 </span>
               )}
             </div>

@@ -11,7 +11,7 @@ import {
   tierProgress,
 } from '@/lib/game/arena';
 import { GAMES } from '@/games/registry';
-import { DAILY_GAME_IDS, GAME_IDS, type GameId } from '@/games/types';
+import { AXES, GAME_IDS, type GameId } from '@/games/types';
 import { Icon } from '@/components/Icon';
 import { SegControl } from '@/components/ui';
 import { TierGem } from '@/components/TierBadge';
@@ -20,11 +20,11 @@ import './progress.css';
 
 type Mode = 'focus' | 'free';
 
-/** Daily-battery games first, then the ones that live only in the Arena. */
-const GROUPS: { key: string; games: readonly GameId[] }[] = [
-  { key: 'arena.groupDaily', games: DAILY_GAME_IDS },
-  { key: 'arena.groupArena', games: GAME_IDS.filter((g) => !DAILY_GAME_IDS.includes(g)) },
-];
+/** Games grouped by the skill they mainly train (every game is also in the daily battery). */
+const GROUPS: { key: string; games: readonly GameId[] }[] = AXES.map((a) => ({
+  key: `axis.${a}`,
+  games: GAME_IDS.filter((g) => GAMES[g].axis === a),
+}));
 
 export default function Arena() {
   const t = useT();
@@ -112,7 +112,11 @@ export default function Arena() {
       )}
 
       {GROUPS.map((group) => (
-        <section key={group.key} className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
+        <section
+          key={group.key}
+          className="stack"
+          style={{ '--gap': '8px' } as React.CSSProperties}
+        >
           <span className="eyebrow" style={{ padding: '0 4px' }}>
             {t(group.key)}
           </span>

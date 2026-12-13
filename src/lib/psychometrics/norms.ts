@@ -33,6 +33,7 @@ export type MeasureId =
   | 'syllogism.contradictions'
   | 'tower.excess'
   | 'sudoku.time'
+  | 'sudoku.quick'
   | 'math.rate'
   | 'compare.ies'
   | 'sequence.time'
@@ -217,6 +218,17 @@ export const NORMS: Record<MeasureId, Norm> = {
     unit: 's',
     source:
       'Solve time + 30 s per wrong digit. Casual adult players take ≈ 5–8 min on easy, 10–15 on medium, 15–25 on hard and 25–40 on expert grids (app and puzzle-book benchmarks). Provisional.',
+  },
+  'sudoku.quick': {
+    // Daily battery: ≈ 50 givens, singles only.
+    mean: Math.log(170),
+    sd: 0.45,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.55,
+    unit: 's',
+    source:
+      'Solve time + 30 s per wrong digit on the daily quick grid (≈ 31 empty cells, naked and hidden singles only). Casual players fill a singles-only cell in ≈ 4–7 s, so ≈ 2–3½ min. Provisional.',
   },
   'math.rate': {
     // Medium: tiers 1–4 (subtraction within 20, crossing the ten, tables, 2-digit sums, ÷).

@@ -34,8 +34,8 @@ export const GAME_IDS: readonly GameId[] = [
   'G13',
   'G14',
 ];
-/** Games of the daily battery. Sudoku (G8) is too long for it and lives in the Arena only. */
-export const DAILY_GAME_IDS: readonly GameId[] = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7'];
+/** Games the daily battery draws from: every game (Sudoku plays a quick grid there). */
+export const DAILY_GAME_IDS: readonly GameId[] = GAME_IDS;
 
 /** Arena difficulty. "medium" is the standard game, the one the daily battery uses. */
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'extreme';
