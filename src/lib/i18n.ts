@@ -116,6 +116,11 @@ const en = {
   'diff.hint.medium': 'The standard game, the same as the daily battery.',
   'diff.hint.hard': 'More items, less time, longer plans.',
   'diff.hint.extreme': 'For when you already master the game.',
+  'diff.endless': 'Endless',
+  'diff.hint.endless': 'No end: it gets harder with every hit. Three mistakes and it is over.',
+  'shell.howTo': 'How to play',
+  'shell.hideHowTo': 'Hide tutorial',
+  'shell.play': 'Play',
 
   'sudoku.mistakes': 'Mistakes: {n}',
   'sudoku.pen': 'Pen',
@@ -893,6 +898,11 @@ const pt: Dict = {
   'diff.hint.medium': 'O jogo padrão, igual ao da bateria diária.',
   'diff.hint.hard': 'Mais itens, menos tempo, planos mais longos.',
   'diff.hint.extreme': 'Para quando você já domina o jogo.',
+  'diff.endless': 'Infinito',
+  'diff.hint.endless': 'Sem fim: fica mais difícil a cada acerto. Três erros e acabou.',
+  'shell.howTo': 'Como jogar',
+  'shell.hideHowTo': 'Esconder tutorial',
+  'shell.play': 'Jogar',
 
   'sudoku.mistakes': 'Erros: {n}',
   'sudoku.pen': 'Caneta',

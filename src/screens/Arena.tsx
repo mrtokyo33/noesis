@@ -14,8 +14,6 @@ import { GAMES } from '@/games/registry';
 import { GAME_IDS, type GameId } from '@/games/types';
 import { Icon } from '@/components/Icon';
 import { SegControl } from '@/components/ui';
-import { DifficultyPicker } from '@/components/Difficulty';
-import { Term } from '@/components/InfoTip';
 import { TierBadge, TierGem } from '@/components/TierBadge';
 import './screens.css';
 import './progress.css';
@@ -26,8 +24,6 @@ export default function Arena() {
   const t = useT();
   const [params, setParams] = useSearchParams();
   const mode: Mode = params.get('m') === 'free' ? 'free' : 'focus';
-  const level = useNoesis((s) => s.settings.arenaLevel ?? 'medium');
-  const setSettings = useNoesis((s) => s.setSettings);
   const arena = useNoesis((s) => s.arena ?? {});
   const stats = useNoesis((s) => s.gameStats);
   const arenaDay = useNoesis((s) => s.arenaDay);
@@ -35,7 +31,7 @@ export default function Arena() {
   const pick = suggestGame(arena);
   const pickStat = arena[pick];
   const href = (g: GameId, focus: boolean) =>
-    `/arena/${GAMES[g].slug}?${focus ? 'm=focus&' : ''}d=${level}`;
+    `/arena/${GAMES[g].slug}${focus ? '?m=focus' : ''}`;
   const startLabel = () => t('arena.play');
 
   return (
@@ -63,14 +59,6 @@ export default function Arena() {
       <p className="small muted" style={{ marginTop: -6 }}>
         {mode === 'focus' ? t('arena.focusedHint') : t('arena.freeHint')}
       </p>
-
-      <section className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
-        <span className="eyebrow">
-          <Term term="difficulty">{t('diff.label')}</Term>
-        </span>
-        <DifficultyPicker value={level} onChange={(arenaLevel) => setSettings({ arenaLevel })} />
-        <p className="tiny muted">{t(`diff.hint.${level}`)}</p>
-      </section>
 
       {mode === 'focus' ? (
         <>

@@ -14,6 +14,10 @@ export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard', 'e
 export const isDifficulty = (x: unknown): x is Difficulty =>
   typeof x === 'string' && (DIFFICULTIES as readonly string[]).includes(x);
 
+/** What the Arena intro offers: a fixed difficulty, or endless (harder after every hit). */
+export type PlayLevel = Difficulty | 'endless';
+export const isPlayLevel = (x: unknown): x is PlayLevel => x === 'endless' || isDifficulty(x);
+
 /** The five primary CHC axes of the Cognitive Graph. */
 export type AxisId = 'gwm' | 'gf' | 'att' | 'gv' | 'gs';
 export const AXES: readonly AxisId[] = ['gwm', 'gf', 'att', 'gv', 'gs'];
@@ -81,5 +85,7 @@ export interface GameProps {
   level: Difficulty;
   /** Current adaptive N for the dual N-back. */
   nbackLevel: number;
+  /** Endless run: harder after every hit, over after three mistakes (games that offer it). */
+  endless?: boolean;
   onComplete: (outcome: GameOutcome) => void;
 }

@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n';
 import { Rng } from '@/lib/prng';
 import { ARENA_TIERS, focusRounds, PLACEMENT_RUNS, tierId, tierProgress } from '@/lib/game/arena';
 import { gameBySlug } from '@/games/registry';
-import { isDifficulty } from '@/games/types';
+import { isPlayLevel, type Difficulty, type PlayLevel } from '@/games/types';
 import { GameShell } from '@/components/GameShell';
 import { Icon } from '@/components/Icon';
 import { TierBadge } from '@/components/TierBadge';
@@ -107,7 +107,12 @@ export default function ArenaPlay() {
   const meta = gameBySlug(slug);
   const ranked = params.get('m') === 'focus';
   const d = params.get('d');
-  const level = isDifficulty(d) ? d : 'medium';
+  const saved = useNoesis((s) => s.settings.arenaLevel ?? 'medium');
+  const setSettings = useNoesis((s) => s.setSettings);
+  const [picked, setPicked] = useState<PlayLevel>(isPlayLevel(d) ? d : saved);
+  const play: PlayLevel = picked === 'endless' && !meta?.endless ? 'medium' : picked;
+  const endless = play === 'endless';
+  const level: Difficulty = endless ? 'medium' : play;
   const nbackLevel = useNoesis((s) => s.nbackLevel);
   const scorePractice = useNoesis((s) => s.scorePractice);
   const recordArenaRun = useNoesis((s) => s.recordArenaRun);
@@ -128,6 +133,15 @@ export default function ArenaPlay() {
       gameId={meta.id}
       mode="practice"
       level={level}
+      endless={endless}
+      picker={{
+        value: play,
+        endless: !!meta.endless,
+        onChange: (l) => {
+          setPicked(l);
+          setSettings({ arenaLevel: l });
+        },
+      }}
       rng={rng}
       nbackLevel={nbackLevel}
       autoStart={round > 0}

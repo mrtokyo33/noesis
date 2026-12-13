@@ -9,6 +9,8 @@ export interface GameMeta {
   /** Rough duration in seconds, for the 3–5 minute daily budget. */
   seconds: number;
   keys: string[];
+  /** Offers an endless run in the Arena (harder after every hit, three lives). */
+  endless?: boolean;
 }
 
 export const GAMES: Record<GameId, GameMeta> = {

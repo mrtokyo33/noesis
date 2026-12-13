@@ -102,3 +102,27 @@
 .diff-chip {
   gap: 6px;
 }
+
+.diff-picker.five {
+  grid-template-columns: repeat(5, 1fr);
+}
+.diff-inf {
+  color: var(--l3);
+}
+.diff-picker button.on .diff-inf,
+.diff-chip .diff-inf {
+  color: var(--violet);
+}
+.diff-picker button.on.d-endless {
+  box-shadow: inset 0 0 0 1px var(--violet);
+  background: var(--violet-soft);
+}
+@media (max-width: 520px) {
+  .diff-picker.five {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .diff-picker.five button.d-endless {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+}

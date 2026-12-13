@@ -26,7 +26,7 @@ import { sd } from '@/lib/psychometrics/normal';
 import { createRecord, type CognitiveSessionRecord } from '@/lib/records';
 import { uuid } from '@/lib/crypto';
 import { GAMES, RETIRED_VARIANTS, UNLOCKS } from '@/games/registry';
-import type { AxisId, Difficulty, GameId, GameOutcome, Highlight, SubnodeId } from '@/games/types';
+import type { AxisId, GameId, GameOutcome, Highlight, PlayLevel, SubnodeId } from '@/games/types';
 import type { Lang } from '@/lib/i18n';
 
 /** How much animation the interface uses: full "juice", calm (subtle) or off. */
@@ -38,8 +38,8 @@ export interface Settings {
   haptics: boolean;
   audioMode: 'voice' | 'tone';
   motion: MotionLevel;
-  /** Difficulty last picked in the Arena (kept per device). */
-  arenaLevel?: Difficulty;
+  /** Level last picked in the Arena (kept per device). */
+  arenaLevel?: PlayLevel;
 }
 
 export interface DailyGameResult {

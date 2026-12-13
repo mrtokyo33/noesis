@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { GAME_COMPONENTS } from '@/games/components';
 import { GAMES } from '@/games/registry';
-import type { Difficulty, GameId, GameOutcome, Highlight, Mode } from '@/games/types';
+import type { Difficulty, GameId, GameOutcome, Highlight, Mode, PlayLevel } from '@/games/types';
 import { NBACK_N, SCHULTE_SIZE } from '@/games/difficulty';
 import type { Rng } from '@/lib/prng';
 import type { PsychResult } from '@/lib/psychometrics/scoring';
@@ -14,7 +14,7 @@ import { TDial } from './ui';
 import { InfoTip, Term } from './InfoTip';
 import { HL_TERM } from '@/content/glossary';
 import { TUTORIALS } from '@/games/tutorial';
-import { DiffDots } from './Difficulty';
+import { DifficultyPicker, LevelMark } from './Difficulty';
 import '@/games/game.css';
 
 type Phase = 'intro' | 'countdown' | 'play' | 'scoring' | 'result';
@@ -44,6 +44,13 @@ interface Props {
   onQuit: () => void;
   /** Skip the intro (e.g. "play again"). */
   autoStart?: boolean;
+  /** Endless run (Arena): harder after every hit, over after three mistakes. */
+  endless?: boolean;
+  /**
+   * Arena: the intro is the level choice (the tutorial opens on demand). `endless` says
+   * whether the game offers an endless run.
+   */
+  picker?: { value: PlayLevel; onChange: (l: PlayLevel) => void; endless: boolean };
 }
 
 export function GameShell({
@@ -61,6 +68,8 @@ export function GameShell({
   resultExtra,
   onQuit,
   autoStart,
+  endless,
+  picker,
 }: Props) {
   const t = useT();
   const meta = GAMES[gameId];
@@ -69,6 +78,7 @@ export function GameShell({
   const [count, setCount] = useState(3);
   const [result, setResult] = useState<ShellResult | null>(null);
   const [slowTip, setSlowTip] = useState(false);
+  const [howTo, setHowTo] = useState(false);
   // The intro is always the full step-by-step tutorial.
   const Tut = TUTORIALS[gameId];
   const outcomeRef = useRef(onOutcome);
@@ -148,11 +158,56 @@ export function GameShell({
           style={{ fontSize: 11 }}
         >
           {modeLabel ?? (mode === 'daily' ? t('shell.official') : t('shell.practice'))}
-          {arena && ` · ${t(`diff.${level}`)}`}
+          {arena && ` · ${t(`diff.${endless ? 'endless' : level}`)}`}
         </span>
       </div>
 
-      {phase === 'intro' && (
+      {phase === 'intro' && picker && (
+        <div className="game-body stagger arena-intro">
+          <div className="arena-intro-head">
+            <div className="game-card-icon lg">
+              <Icon name={gameId} size={30} />
+            </div>
+            <h1>{t(`game.${gameId}.name`)}</h1>
+            <p className="muted">{t(`game.${gameId}.desc`)}</p>
+          </div>
+          <div className="arena-intro-pick">
+            <span className="eyebrow">
+              <Term term="difficulty">{t('diff.label')}</Term>
+            </span>
+            <DifficultyPicker<PlayLevel>
+              value={picker.value}
+              onChange={picker.onChange}
+              endless={picker.endless}
+            />
+            <p className="tiny muted" key={picker.value}>
+              {t(`diff.hint.${picker.value}`)}
+            </p>
+          </div>
+          <button type="button" className="btn primary lg arena-go" onClick={start}>
+            <Icon name="play" size={16} />
+            {t('shell.play')}
+            {picker.value !== 'endless' && (
+              <span className="tiny" style={{ opacity: 0.6 }}>
+                {meta.seconds >= 120
+                  ? t('shell.durationMin', { m: Math.round(meta.seconds / 60) })
+                  : t('shell.duration', { s: meta.seconds })}
+              </span>
+            )}
+          </button>
+          <button type="button" className="btn ghost sm" onClick={() => setHowTo((v) => !v)}>
+            <Icon name="info" size={16} />
+            {howTo ? t('shell.hideHowTo') : t('shell.howTo')}
+          </button>
+          {howTo && (
+            <Suspense fallback={<span className="muted">{t('common.loading')}</span>}>
+              <Tut n={n} max={max} onStart={start} />
+            </Suspense>
+          )}
+        </div>
+      )}
+
+      {phase === 'intro' && !picker && (
         <div className="game-body stagger" style={{ justifyContent: 'flex-start', paddingTop: 16 }}>
           <div
             className="stack"
@@ -171,9 +226,9 @@ export function GameShell({
             </div>
             <h1>{t(`game.${gameId}.name`)}</h1>
             {arena && (
-              <span className={`chip diff-chip d-${level}`}>
-                <DiffDots level={level} />
-                {t(`diff.${level}`)}
+              <span className={`chip diff-chip d-${endless ? 'endless' : level}`}>
+                <LevelMark level={endless ? 'endless' : level} />
+                {t(`diff.${endless ? 'endless' : level}`)}
               </span>
             )}
           </div>
@@ -237,6 +292,7 @@ export function GameShell({
               mode={mode}
               level={level}
               nbackLevel={nbackLevel}
+              endless={endless}
               onComplete={handleComplete}
             />
           </Suspense>

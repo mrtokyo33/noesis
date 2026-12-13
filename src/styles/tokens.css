@@ -16,11 +16,13 @@
   --amber: #c29553; /* attention / alert */
   --slate: #5b7b9a; /* focus / active selection */
   --coral: #a65d57; /* failure / broken inhibition */
+  --violet: #8a7db3; /* endless mode */
 
   --sage-soft: rgba(94, 138, 117, 0.16);
   --amber-soft: rgba(194, 149, 83, 0.16);
   --slate-soft: rgba(91, 123, 154, 0.18);
   --coral-soft: rgba(166, 93, 87, 0.18);
+  --violet-soft: rgba(138, 125, 179, 0.18);
 
   /* Stimulus inks (Stroop): muted but discriminable */
   --ink-red: #cf7a70;
