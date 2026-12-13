@@ -115,6 +115,7 @@ estimate over the whole run with the usual N(0, 1) prior, and T = 50 + 10θ̂ as
 | G2 Matrix | rule level → 4×4 → time limit (1 hit) | each matrix | 1.2–1.5 | level b + 0.4 (4×4) + 0.6·pressure | 1/8 |
 | G9 Math | problem tier every 2 levels, time 9 s → 3 s (3 hits) | each problem | 1.2 | −1.6 + 0.35·tier + 0.5·pressure | 0 |
 | G11 Sequence | rule type follows the level; time limit 40 s → 12 s from level 4 (1 hit) | each series | 1.4 | rule b + up to 0.5·pressure | 0 |
+| G12 Corsi | one block longer per hit; a miss repeats the length (1 hit) | each sequence | 1.5 | (length − 6.3) / 1.1 | 0 |
 | G10 Compare | tier every 2 levels, window 5 s → 1.2 s, "smaller" cues from level 6 (4 hits) | each pair | 1.2 | −1.8 + 0.3·tier + 0.6·pressure | 0.5 |
 
 ## 9. Arena games
@@ -174,3 +175,19 @@ the latent traits; they have Elo, endless records and per-level norms like every
   so θ stays comparable across levels.
 - **Endless.** One hit per level; the rule type follows the level (sometimes one step back);
   from level 4 a time limit 40 s → 12 s adds up to +0.5 to b.
+
+### G12 Corsi — visuospatial span
+
+- **Construct.** Visuospatial short-term / working memory (Gwm, spatial span): the Corsi
+  block-tapping test (Corsi, 1972; Milner, 1971), standardised by Kessels et al. (2000).
+  Backward recall adds manipulation (executive load).
+- **Task.** Nine blocks in fixed irregular places; 1 block per second (700 ms lit + 300 ms gap).
+  Two sequences per length, starting at 3 (easy: 2, slower); the test goes on while at least one of
+  the two is right. The first wrong tap ends a sequence (as in digital versions).
+- **Items.** Every sequence is a 2PL item, `a = 1.5`, `b = (L − 6.3)/1.1` (+0.5 backward, +0.8
+  backward and fast, −0.15 slow easy). This puts the typical adult forward span at ≈ 6 blocks and
+  1 SD at ≈ 1.1 blocks (Kessels et al., 2000: 6.2 ± 1.3; tablet versions ≈ 5.5–6, Brunetti et al.,
+  2014; backward ≈ 0.5–1 block lower). θ is the MAP over all sequences; the result also shows the
+  span (longest right length) and Kessels' total score (span × right sequences).
+- **Endless.** Length 2 + level; a mistake costs a life and repeats the length. Beyond nine
+  blocks a block may come back (never twice in a row).

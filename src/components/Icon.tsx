@@ -358,6 +358,15 @@ const P: Record<string, ReactNode> = {
       <path d="M3.5 20.5h17" opacity="0.5" />
     </>
   ),
+  G12: (
+    <>
+      <rect x="3" y="3.5" width="5" height="5" rx="1.4" />
+      <rect x="14.5" y="5" width="5" height="5" rx="1.4" fill="currentColor" opacity="0.35" />
+      <rect x="7.5" y="14.5" width="5" height="5" rx="1.4" />
+      <rect x="16" y="15.5" width="4.5" height="4.5" rx="1.3" />
+      <path d="M8 6.5 14.5 7.5M16.5 10l-5 4.5" strokeDasharray="1.6 2" />
+    </>
+  ),
   infinity: (
     <path d="M12 12c-1.6-2.3-3.2-3.5-4.9-3.5a3.5 3.5 0 0 0 0 7c1.7 0 3.3-1.2 4.9-3.5Zm0 0c1.6 2.3 3.2 3.5 4.9 3.5a3.5 3.5 0 0 0 0-7c-1.7 0-3.3 1.2-4.9 3.5Z" />
   ),

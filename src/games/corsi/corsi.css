@@ -1,0 +1,73 @@
+.cs-board {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 100 / 80;
+  border-radius: var(--r-lg);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.cs-block {
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 22%;
+  border: 1px solid var(--line-dim);
+  background: var(--l3);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 120ms var(--ease),
+    box-shadow 160ms var(--ease),
+    transform 120ms var(--ease);
+}
+.cs-board.locked .cs-block {
+  cursor: default;
+}
+.cs-block.lit {
+  background: var(--slate);
+  box-shadow:
+    0 0 0 4px var(--slate-soft),
+    0 0 28px -2px var(--slate);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+.cs-block.tap {
+  background: var(--sage);
+  transform: translate(-50%, -50%) scale(0.92);
+}
+.cs-block.wrong {
+  background: var(--coral);
+  animation: shake 320ms var(--ease);
+}
+.cs-label {
+  font-weight: 650;
+  font-size: 16px;
+  color: var(--text-2);
+  animation: rise 220ms var(--ease);
+}
+.cs-label.input {
+  color: var(--text);
+}
+.cs-label.good {
+  color: var(--sage);
+}
+.cs-label.bad {
+  color: var(--coral);
+}
+.cs-dots {
+  display: flex;
+  gap: 6px;
+  min-height: 8px;
+}
+.cs-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--l3);
+  transition: background var(--t-fast) var(--ease);
+}
+.cs-dots i.on {
+  background: var(--sage);
+}

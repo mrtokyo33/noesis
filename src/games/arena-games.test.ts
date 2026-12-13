@@ -4,6 +4,8 @@ import { DIFFICULTIES } from './types';
 import { makeProblem, MATH_TIERS } from './math/logic';
 import { COMPARE_TIERS, generateCompare, makeTrial } from './compare/logic';
 import { generateSequences, makeSeq, SEQ_TYPES } from './sequence/logic';
+import { corsiItem, corsiNext, corsiSpan, makeSequence } from './corsi/logic';
+import { p3pl } from '@/lib/psychometrics/irt';
 
 describe('Math problems', () => {
   it('have the right answer, never negative, on every tier', () => {
@@ -54,6 +56,32 @@ describe('Number series', () => {
       const bs = generateSequences(new Rng('x'), d).map((s) => s.item.b);
       expect(bs).toHaveLength(8);
       expect(bs[7]).toBeGreaterThanOrEqual(bs[0] as number);
+    }
+  });
+});
+
+describe('Corsi', () => {
+  it('follows the standard stop rule', () => {
+    const R = (length: number, ok: boolean) => ({ length, ok });
+    expect(corsiNext([], 3)).toEqual({ length: 3 });
+    expect(corsiNext([R(3, false)], 3)).toEqual({ length: 3 });
+    expect(corsiNext([R(3, false), R(3, true)], 3)).toEqual({ length: 4 });
+    expect(corsiNext([R(3, true), R(3, true), R(4, false), R(4, false)], 3)).toBeNull();
+    expect(corsiSpan([R(3, true), R(3, true), R(4, true), R(4, false), R(5, false), R(5, false)]))
+      .toEqual({ span: 4, total: 12 });
+  });
+  it('puts the typical forward span at about six blocks', () => {
+    expect(p3pl(0, corsiItem(5))).toBeGreaterThan(0.85);
+    expect(p3pl(0, corsiItem(6))).toBeGreaterThan(0.5);
+    expect(p3pl(0, corsiItem(7))).toBeLessThan(0.3);
+  });
+  it('never repeats a block within nine, never twice in a row beyond', () => {
+    const r = new Rng('c');
+    for (let len = 2; len <= 12; len++) {
+      const s = makeSequence(r, len);
+      expect(s).toHaveLength(len);
+      if (len <= 9) expect(new Set(s).size).toBe(len);
+      for (let i = 1; i < s.length; i++) expect(s[i]).not.toBe(s[i - 1]);
     }
   });
 });
