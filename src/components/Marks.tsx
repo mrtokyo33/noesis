@@ -95,76 +95,40 @@ export function FlameMark({ size = 20, on = true, live, className = '', ...rest 
   );
 }
 
-export function SynapseMark({ size = 20, on = true, live, className = '', ...rest }: MarkProps) {
-  const id = useId().replace(/:/g, '');
+/**
+ * The synapse: the original line icon (a body, four branches, four terminals), with a
+ * filled core and filled terminals so it reads as a currency at a glance. Plain white,
+ * grey when `muted` / `on=false`.
+ */
+export function SynapseMark({
+  size = 20,
+  on = true,
+  live: _live,
+  className = '',
+  ...rest
+}: MarkProps) {
   const lit = on && !className.split(' ').includes('muted');
-  const big = size >= 40;
-  const moving = lit && (live || big);
-  const ink = lit ? '#2a2e35' : 'var(--text-3)';
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className={`mark syn-mark ${lit ? 'lit' : 'out'} ${moving ? 'moving' : ''} ${big ? 'big' : ''} ${className}`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={size >= 40 ? 1.4 : 1.7}
+      strokeLinecap="round"
+      className={`mark syn-mark ${lit ? 'lit' : 'out'} ${className}`}
       {...rest}
     >
-      <defs>
-        <radialGradient id={`${id}-face`} cx="35%" cy="28%" r="80%">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="#e6e8eb" />
-          <stop offset="1" stopColor="#b9bec5" />
-        </radialGradient>
-        <linearGradient id={`${id}-shine`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.85" />
-          <stop offset="0.65" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <clipPath id={`${id}-clip`}>
-          <circle cx="12" cy="12" r="10.25" />
-        </clipPath>
-      </defs>
-      {/* the coin: a white face, a thin rim, a ring stamped inside */}
-      <circle
-        cx="12"
-        cy="12"
-        r="10.25"
-        fill={lit ? `url(#${id}-face)` : 'var(--l3)'}
-        stroke={lit ? 'rgba(18,19,22,0.25)' : 'var(--line-focus)'}
-        strokeWidth="0.6"
-      />
-      <circle
-        cx="12"
-        cy="12"
-        r="7.7"
-        fill="none"
-        stroke={ink}
-        strokeOpacity="0.22"
-        strokeWidth="0.8"
-      />
-      {/* stamped synapse: two terminals reaching for each other across a small gap */}
-      <g stroke={ink} strokeOpacity="0.8" strokeWidth="1.5" strokeLinecap="round" fill="none">
-        <path d="M7.6 16.4 10.9 13.1" />
-        <path d="M13.1 10.9 16.4 7.6" />
+      <path d="M12 9.2V5.3M12 14.8v3.9M9.2 12H5.3M14.8 12h3.9" />
+      <circle cx="12" cy="12" r="2.8" fill="currentColor" fillOpacity="0.28" />
+      <g fill="currentColor" stroke="none">
+        <circle cx="12" cy="3.6" r="1.7" />
+        <circle cx="12" cy="20.4" r="1.7" />
+        <circle cx="3.6" cy="12" r="1.7" />
+        <circle cx="20.4" cy="12" r="1.7" />
       </g>
-      <g fill={ink} fillOpacity="0.85">
-        <circle cx="7.3" cy="16.7" r="1.9" />
-        <circle cx="16.7" cy="7.3" r="1.9" />
-        <circle cx="12" cy="12" r="0.75" />
-      </g>
-      {moving && (
-        <g clipPath={`url(#${id}-clip)`}>
-          <rect
-            className="sm-shine"
-            x="-12"
-            y="-12"
-            width="24"
-            height="48"
-            fill={`url(#${id}-shine)`}
-          />
-        </g>
-      )}
     </svg>
   );
 }

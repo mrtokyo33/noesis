@@ -10,9 +10,6 @@
 .flame-mark.lit.big {
   filter: drop-shadow(0 6px 18px rgba(214, 128, 70, 0.35));
 }
-.syn-mark.lit.big {
-  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
-}
 
 /* Flame: three tongues that sway at different rates, so it never loops visibly. */
 .flame-mark .fm-outer,
@@ -93,22 +90,12 @@ html:not(.reduce-motion) .flame-mark.moving .fm-embers circle {
   }
 }
 
-/* Synapse coin: a light sweep crosses the face now and then. */
-.syn-mark .sm-shine {
-  transform: translateX(-24px) rotate(25deg);
-  transform-box: view-box;
+/* Synapse: plain white line art, grey when out. */
+.syn-mark.lit {
+  color: var(--text);
 }
-html:not(.reduce-motion) .syn-mark.moving .sm-shine {
-  animation: sm-shine 3.2s ease-in-out infinite;
-}
-@keyframes sm-shine {
-  0%,
-  55% {
-    transform: translateX(-24px) rotate(25deg);
-  }
-  100% {
-    transform: translateX(30px) rotate(25deg);
-  }
+.syn-mark.out {
+  color: var(--text-3);
 }
 
 /* A chip that holds a mark: give the art a little room. */
