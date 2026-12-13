@@ -1289,22 +1289,37 @@ html:not(.reduce-motion) .scale-value {
   color: var(--text-3);
 }
 
-/* Synapse balance in the top bar: always visible, it opens the shop. */
-.chip-shop {
+/* Top bar counters: just the mark and the number, no box. */
+.hud-stat {
+  display: inline-flex;
+  align-items: center;
   gap: 5px;
-  border-color: color-mix(in srgb, var(--violet) 35%, var(--line));
-  background: color-mix(in srgb, var(--violet) 10%, var(--l1));
+  padding: 6px 2px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  border-radius: 8px;
+  transition:
+    opacity var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
 }
-.chip-shop-plus {
-  display: inline-grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  margin-right: -4px;
-  border-radius: 50%;
-  background: var(--violet);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1;
+.hud-stat.out {
+  color: var(--text-3);
+}
+.hud-stat:hover {
+  opacity: 0.85;
+}
+.hud-stat:active {
+  transform: scale(0.94);
+}
+.hud-stat:focus-visible {
+  outline: 2px solid var(--line-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 400px) {
+  .hud-stat.hide-xs {
+    display: none;
+  }
 }

@@ -183,7 +183,7 @@ export default function Home() {
         <Link to="/shop" className="card stat-card stat-shop interactive">
           <div className="row between">
             <Icon name="synapse" size={22} />
-            <span className="chip slate shop-go">
+            <span className="chip shop-go">
               <Icon name="shop" size={12} />
               {t('nav.shop')}
             </span>

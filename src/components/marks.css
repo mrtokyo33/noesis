@@ -11,7 +11,7 @@
   filter: drop-shadow(0 6px 18px rgba(214, 128, 70, 0.35));
 }
 .syn-mark.lit.big {
-  filter: drop-shadow(0 6px 18px rgba(138, 125, 179, 0.35));
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.35));
 }
 
 /* Flame: three tongues that sway at different rates, so it never loops visibly. */
@@ -93,53 +93,21 @@ html:not(.reduce-motion) .flame-mark.moving .fm-embers circle {
   }
 }
 
-/* Synapse: a spark runs down each dendrite and lights its terminal. */
-.syn-mark .sm-pulses path {
-  stroke-dasharray: 0.18 1;
-  stroke-dashoffset: 0.18;
-  opacity: 0;
+/* Synapse coin: a light sweep crosses the face now and then. */
+.syn-mark .sm-shine {
+  transform: translateX(-24px) rotate(25deg);
+  transform-box: view-box;
 }
-html:not(.reduce-motion) .syn-mark.moving .sm-pulses path {
-  animation: sm-pulse 1.8s ease-in infinite;
+html:not(.reduce-motion) .syn-mark.moving .sm-shine {
+  animation: sm-shine 3.2s ease-in-out infinite;
 }
-html:not(.reduce-motion) .syn-mark.moving .sm-end {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: sm-end 1.8s ease-out infinite;
-}
-html:not(.reduce-motion) .syn-mark.moving .sm-halo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: fm-glow 2.4s ease-in-out infinite;
-}
-@keyframes sm-pulse {
-  0% {
-    stroke-dashoffset: 0.18;
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  45% {
-    stroke-dashoffset: -0.95;
-    opacity: 1;
-  }
-  55%,
-  100% {
-    stroke-dashoffset: -0.95;
-    opacity: 0;
-  }
-}
-@keyframes sm-end {
+@keyframes sm-shine {
   0%,
-  38%,
-  100% {
-    transform: scale(1);
-    fill: #9db6cf;
+  55% {
+    transform: translateX(-24px) rotate(25deg);
   }
-  48% {
-    transform: scale(1.45);
-    fill: #efeaff;
+  100% {
+    transform: translateX(30px) rotate(25deg);
   }
 }
 
@@ -147,11 +115,9 @@ html:not(.reduce-motion) .syn-mark.moving .sm-halo {
 .chip .mark {
   margin: -2px 0;
 }
-.chip-link:hover .flame-mark.lit .fm-outer {
+.hud-stat:hover .flame-mark.lit .fm-outer {
   animation: fm-sway 1.2s ease-in-out infinite;
 }
-.chip-link:hover .syn-mark.lit .sm-body {
-  transform-box: fill-box;
-  transform-origin: center;
+.hud-stat:hover .syn-mark.lit {
   animation: pop-spring 400ms var(--ease);
 }

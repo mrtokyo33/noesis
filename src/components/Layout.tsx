@@ -15,7 +15,6 @@ const TABS = [
   { to: '/', icon: 'today', key: 'nav.today' },
   { to: '/mind', icon: 'mind', key: 'nav.mind' },
   { to: '/arena', icon: 'arena', key: 'nav.arena' },
-  { to: '/shop', icon: 'shop', key: 'nav.shop' },
   { to: '/ranking', icon: 'trophy', key: 'nav.ranking' },
   { to: '/settings', icon: 'settings', key: 'nav.settings' },
 ] as const;
@@ -75,35 +74,32 @@ export function Layout() {
           <NavLink to="/" aria-label="Noesis">
             <Logo />
           </NavLink>
-          <div className="row" style={{ '--gap': '6px' } as React.CSSProperties}>
+          <div className="row" style={{ '--gap': '14px' } as React.CSSProperties}>
             <Link
               to="/streak"
-              className={`chip chip-link ${streak > 0 ? 'amber' : ''}`}
+              className={`hud-stat ${streak > 0 ? 'lit' : 'out'}`}
               title={t('common.streak')}
               aria-label={`${t('common.streak')}: ${streak}`}
             >
-              <Icon name="streak" size={16} />
+              <Icon name="streak" size={20} className={streak > 0 ? undefined : 'muted'} />
               <Bump value={streak} />
             </Link>
             <Link
               to="/shop"
-              className="chip chip-link chip-shop"
+              className="hud-stat"
               title={t('nav.shop')}
               aria-label={`${t('common.synapse')}: ${ps}`}
             >
-              <Icon name="synapse" size={16} />
+              <Icon name="synapse" size={19} />
               <Bump value={ps} />
-              <span className="chip-shop-plus" aria-hidden="true">
-                +
-              </span>
             </Link>
             <Link
               to="/ranks"
-              className="chip chip-link hide-xs"
+              className="hud-stat hide-xs"
               title={t('common.level')}
               aria-label={`${t('common.level')} ${levelFromXp(xp).level}`}
             >
-              <Icon name="xp" size={16} />
+              <Icon name="xp" size={18} className="muted" />
               <Bump value={levelFromXp(xp).level} />
             </Link>
             {cloudAvailable() &&

@@ -100,26 +100,7 @@ export function SynapseMark({ size = 20, on = true, live, className = '', ...res
   const lit = on && !className.split(' ').includes('muted');
   const big = size >= 40;
   const moving = lit && (live || big);
-  // Dendrites: from the body out to three terminals (top-left, top-right, bottom).
-  // Curved dendrites with a fork each, like a neuron drawn in a textbook.
-  const dendrites = [
-    'M9.6 9.9C8.4 8.7 8.1 7 6.4 5.2',
-    'M14.5 9.7c.7-1.6 1.9-2.6 2.5-4.6',
-    'M13.2 15.9c.9 1.4.7 3 1.8 4.3',
-    'M8.9 13.6c-1.6.2-2.8 1.2-4.6 1.1',
-  ];
-  const forks = [
-    'M7.9 7.3c-1.2-.1-2.1.4-3.3.1',
-    'M16.1 7.1c1 .2 1.9.9 3 .8',
-    'M14.2 18.3c-.9.5-1.2 1.4-2.2 1.9',
-    'M6.6 14.4c-.6-.9-.6-1.9-1.4-2.6',
-  ];
-  const ends: [number, number, number][] = [
-    [6.2, 4.6, 1.35],
-    [17.1, 4.6, 1.3],
-    [15.2, 20.6, 1.3],
-    [4.1, 14.8, 1.15],
-  ];
+  const ink = lit ? '#2a2e35' : 'var(--text-3)';
   return (
     <svg
       width={size}
@@ -130,68 +111,60 @@ export function SynapseMark({ size = 20, on = true, live, className = '', ...res
       {...rest}
     >
       <defs>
-        <radialGradient id={`${id}-b`} cx="40%" cy="35%" r="70%">
-          <stop offset="0" stopColor="#efeaff" />
-          <stop offset="0.45" stopColor="#b4abd9" />
-          <stop offset="1" stopColor="#6f64a3" />
+        <radialGradient id={`${id}-face`} cx="35%" cy="28%" r="80%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.55" stopColor="#e6e8eb" />
+          <stop offset="1" stopColor="#b9bec5" />
         </radialGradient>
-        <radialGradient id={`${id}-h`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#b4abd9" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#b4abd9" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`${id}-d`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#9db6cf" />
-          <stop offset="1" stopColor="#b4abd9" />
+        <linearGradient id={`${id}-shine`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0.35" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.85" />
+          <stop offset="0.65" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
+        <clipPath id={`${id}-clip`}>
+          <circle cx="12" cy="12" r="10.25" />
+        </clipPath>
       </defs>
-      {lit && <circle className="sm-halo" cx="12" cy="12" r="8" fill={`url(#${id}-h)`} />}
-      <g
-        fill="none"
-        stroke={lit ? `url(#${id}-d)` : 'var(--line-focus)'}
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      >
-        {dendrites.map((d) => (
-          <path key={d} d={d} />
-        ))}
-        {forks.map((d) => (
-          <path key={d} d={d} strokeWidth="1.05" />
-        ))}
-      </g>
-      {moving && (
-        <g
-          className="sm-pulses"
-          fill="none"
-          stroke="#f2f3f5"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        >
-          {dendrites.map((d, i) => (
-            <path key={d} d={d} pathLength={1} style={{ animationDelay: `${i * 0.45}s` }} />
-          ))}
-        </g>
-      )}
-      {ends.map(([x, y, r], i) => (
-        <circle
-          key={i}
-          className="sm-end"
-          cx={x}
-          cy={y}
-          r={r}
-          fill={lit ? '#9db6cf' : 'var(--l3)'}
-          style={moving ? { animationDelay: `${i * 0.45 + 0.35}s` } : undefined}
-        />
-      ))}
+      {/* the coin: a white face, a thin rim, a ring stamped inside */}
       <circle
-        className="sm-body"
         cx="12"
         cy="12"
-        r="4"
-        fill={lit ? `url(#${id}-b)` : 'var(--l3)'}
-        stroke={lit ? 'none' : 'var(--line-focus)'}
-        strokeWidth={0.5}
+        r="10.25"
+        fill={lit ? `url(#${id}-face)` : 'var(--l3)'}
+        stroke={lit ? 'rgba(18,19,22,0.25)' : 'var(--line-focus)'}
+        strokeWidth="0.6"
       />
-      {lit && <circle cx="10.7" cy="10.7" r="1.1" fill="#fff" fillOpacity="0.65" />}
+      <circle
+        cx="12"
+        cy="12"
+        r="7.7"
+        fill="none"
+        stroke={ink}
+        strokeOpacity="0.22"
+        strokeWidth="0.8"
+      />
+      {/* stamped synapse: two terminals reaching for each other across a small gap */}
+      <g stroke={ink} strokeOpacity="0.8" strokeWidth="1.5" strokeLinecap="round" fill="none">
+        <path d="M7.6 16.4 10.9 13.1" />
+        <path d="M13.1 10.9 16.4 7.6" />
+      </g>
+      <g fill={ink} fillOpacity="0.85">
+        <circle cx="7.3" cy="16.7" r="1.9" />
+        <circle cx="16.7" cy="7.3" r="1.9" />
+        <circle cx="12" cy="12" r="0.75" />
+      </g>
+      {moving && (
+        <g clipPath={`url(#${id}-clip)`}>
+          <rect
+            className="sm-shine"
+            x="-12"
+            y="-12"
+            width="24"
+            height="48"
+            fill={`url(#${id}-shine)`}
+          />
+        </g>
+      )}
     </svg>
   );
 }
