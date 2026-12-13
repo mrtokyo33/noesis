@@ -8,6 +8,7 @@ import type { PsychResult } from '@/lib/psychometrics/scoring';
 import { displayPercentile, isSpeedMeasure, tierOf } from '@/lib/psychometrics/scoring';
 import type { MeasureId } from '@/lib/psychometrics/norms';
 import { useT } from '@/lib/i18n';
+import { levelSpec } from '@/games/levelSpecs';
 import { primeAudio, sfx } from '@/lib/audio';
 import { Icon } from './Icon';
 import { TDial } from './ui';
@@ -15,6 +16,7 @@ import { InfoTip, Term } from './InfoTip';
 import { HL_TERM } from '@/content/glossary';
 import { TUTORIALS } from '@/games/tutorial';
 import { DifficultyPicker, LevelMark } from './Difficulty';
+import { useNoesis } from '@/store/useNoesis';
 import '@/games/game.css';
 
 type Phase = 'intro' | 'countdown' | 'play' | 'scoring' | 'result';
@@ -72,13 +74,15 @@ export function GameShell({
   picker,
 }: Props) {
   const t = useT();
+  const lang = useNoesis((s) => s.settings.lang);
   const meta = GAMES[gameId];
   const Game = GAME_COMPONENTS[gameId];
   const [phase, setPhase] = useState<Phase>(autoStart ? 'countdown' : 'intro');
   const [count, setCount] = useState(3);
   const [result, setResult] = useState<ShellResult | null>(null);
   const [slowTip, setSlowTip] = useState(false);
-  const [howTo, setHowTo] = useState(false);
+  // The tutorial is open by default; the player can fold it away.
+  const [howTo, setHowTo] = useState(true);
   // The intro is always the full step-by-step tutorial.
   const Tut = TUTORIALS[gameId];
   const outcomeRef = useRef(onOutcome);
@@ -181,6 +185,7 @@ export function GameShell({
               value={picker.value}
               onChange={picker.onChange}
               endless={picker.endless}
+              spec={(d) => levelSpec(gameId, d, t, lang)}
             />
             <p className="tiny muted" key={picker.value}>
               {t(`diff.hint.${picker.value}`)}
@@ -234,15 +239,21 @@ export function GameShell({
               </span>
             )}
           </div>
-          <Suspense
-            fallback={
-              <div className="card" style={{ width: '100%', maxWidth: 560, minHeight: 360 }}>
-                <span className="muted">{t('common.loading')}</span>
-              </div>
-            }
-          >
-            <Tut n={n} max={max} onStart={start} />
-          </Suspense>
+          {howTo && (
+            <Suspense
+              fallback={
+                <div className="card" style={{ width: '100%', maxWidth: 560, minHeight: 360 }}>
+                  <span className="muted">{t('common.loading')}</span>
+                </div>
+              }
+            >
+              <Tut n={n} max={max} onStart={start} />
+            </Suspense>
+          )}
+          <button type="button" className="btn ghost sm" onClick={() => setHowTo((v) => !v)}>
+            <Icon name="info" size={16} />
+            {howTo ? t('shell.hideHowTo') : t('shell.howTo')}
+          </button>
           <button
             type="button"
             className="btn lg tut-skip"

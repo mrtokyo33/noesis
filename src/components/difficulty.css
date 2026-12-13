@@ -138,3 +138,42 @@
     flex-direction: row;
   }
 }
+
+/* With specs: each option is a small card, the level name over what it changes. */
+.diff-picker.specs {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.diff-picker.specs button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 8px 12px;
+  text-align: left;
+}
+.diff-picker.specs button.d-endless {
+  grid-column: 1 / -1;
+}
+.diff-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.diff-spec {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  line-height: 1.25;
+  transition: color var(--t-fast) var(--ease);
+}
+.diff-picker.specs button.on .diff-spec {
+  color: var(--text-2);
+}
+@media (min-width: 640px) {
+  .diff-picker.specs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
