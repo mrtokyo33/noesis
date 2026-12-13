@@ -15,6 +15,7 @@ const TABS = [
   { to: '/', icon: 'today', key: 'nav.today' },
   { to: '/mind', icon: 'mind', key: 'nav.mind' },
   { to: '/arena', icon: 'arena', key: 'nav.arena' },
+  { to: '/shop', icon: 'shop', key: 'nav.shop' },
   { to: '/ranking', icon: 'trophy', key: 'nav.ranking' },
   { to: '/settings', icon: 'settings', key: 'nav.settings' },
 ] as const;
@@ -86,16 +87,19 @@ export function Layout() {
             </Link>
             <Link
               to="/shop"
-              className="chip chip-link hide-xs"
+              className="chip chip-link chip-shop"
               title={t('nav.shop')}
               aria-label={`${t('common.synapse')}: ${ps}`}
             >
               <Icon name="synapse" size={16} />
               <Bump value={ps} />
+              <span className="chip-shop-plus" aria-hidden="true">
+                +
+              </span>
             </Link>
             <Link
               to="/ranks"
-              className="chip chip-link"
+              className="chip chip-link hide-xs"
               title={t('common.level')}
               aria-label={`${t('common.level')} ${levelFromXp(xp).level}`}
             >

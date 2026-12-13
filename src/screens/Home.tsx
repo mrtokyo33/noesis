@@ -174,10 +174,16 @@ export default function Home() {
             {lv.into} / {lv.span} XP
           </div>
         </Link>
-        <Link to="/shop" className="card stat-card interactive">
-          <Icon name="synapse" size={20} className="muted" />
+        <Link to="/shop" className="card stat-card stat-shop interactive">
+          <div className="row between">
+            <Icon name="synapse" size={22} />
+            <span className="chip slate shop-go">
+              <Icon name="shop" size={12} />
+              {t('nav.shop')}
+            </span>
+          </div>
           <div className="value num">{ps}</div>
-          <div className="tiny muted">{t('common.synapse')}</div>
+          <div className="tiny muted">{t('home.spend')}</div>
         </Link>
       </section>
 

@@ -714,6 +714,8 @@ const en = {
   'share.streak': 'Streak',
   'share.days': 'd',
   'nav.shop': 'Shop',
+  'home.spend': 'Synapses · spend them',
+  'results.toShop': 'Spend in the Shop',
   'mind.shopHint': 'Variants, modulators, shields and profile looks.',
 
   'streak.title': 'Streak',
@@ -1598,6 +1600,8 @@ const pt: Dict = {
   'share.streak': 'Sequência',
   'share.days': 'd',
   'nav.shop': 'Loja',
+  'home.spend': 'Sinapses · gaste na loja',
+  'results.toShop': 'Gastar na Loja',
   'mind.shopHint': 'Variações, moduladores, escudos e visual do perfil.',
 
   'streak.title': 'Sequência',

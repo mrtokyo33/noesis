@@ -248,3 +248,21 @@
   background: var(--amber);
   box-shadow: 0 0 0 3px var(--amber-soft);
 }
+
+/* Shop entry on Home: the balance is a door to the shop. */
+.stat-shop {
+  background: linear-gradient(160deg, var(--violet-soft), transparent 70%), var(--l1);
+  border-color: color-mix(in srgb, var(--violet) 30%, var(--line));
+}
+.stat-shop .shop-go {
+  height: 22px;
+  font-size: 11px;
+  gap: 4px;
+  transition: transform var(--t) var(--ease);
+}
+.stat-shop:hover .shop-go {
+  transform: translateX(2px);
+}
+.results-shop {
+  align-self: center;
+}

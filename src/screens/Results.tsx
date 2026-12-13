@@ -130,6 +130,11 @@ export default function Results() {
             {t('results.shieldUsed', { n: rw.shieldsUsed })}
           </span>
         )}
+        <Link to="/shop" className="btn sm results-shop">
+          <Icon name="shop" size={14} />
+          {t('results.toShop')}
+          <Icon name="arrowRight" size={14} />
+        </Link>
         {rw.psParts && rw.psParts.length > 0 && (
           <ul className="ps-parts">
             {rw.psParts.map((p) => (

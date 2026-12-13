@@ -18,6 +18,7 @@ import {
 import { daysBetween, todayKey } from '@/lib/date';
 import { UNLOCKS, type Unlock } from '@/games/registry';
 import { Icon } from '@/components/Icon';
+import { SynapseMark } from '@/components/Marks';
 import { Avatar } from '@/components/Avatar';
 import { InfoTip, Term } from '@/components/InfoTip';
 import { useToast } from '@/components/ui';
@@ -300,7 +301,7 @@ export default function Shop() {
       <section className="card shop-balance">
         <div className="row" style={{ '--gap': '14px' } as React.CSSProperties}>
           <span className="shop-coin">
-            <Icon name="synapse" size={26} />
+            <SynapseMark size={34} live />
           </span>
           <div className="grow">
             <span className="eyebrow">
@@ -317,7 +318,11 @@ export default function Shop() {
           <ul className="earn-list">
             {earn.map(([icon, label, value]) => (
               <li key={label}>
-                <Icon name={icon} size={16} className="muted" />
+                <Icon
+                  name={icon}
+                  size={16}
+                  className={icon === 'streak' || icon === 'synapse' ? undefined : 'muted'}
+                />
                 <span className="grow small">{label}</span>
                 <span className="chip slate num">{value}</span>
               </li>

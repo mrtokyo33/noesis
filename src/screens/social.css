@@ -1288,3 +1288,23 @@ html:not(.reduce-motion) .scale-value {
 .quiz-skip .btn {
   color: var(--text-3);
 }
+
+/* Synapse balance in the top bar: always visible, it opens the shop. */
+.chip-shop {
+  gap: 5px;
+  border-color: color-mix(in srgb, var(--violet) 35%, var(--line));
+  background: color-mix(in srgb, var(--violet) 10%, var(--l1));
+}
+.chip-shop-plus {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+  border-radius: 50%;
+  background: var(--violet);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}

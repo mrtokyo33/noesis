@@ -245,6 +245,11 @@ svg {
     padding: 10px 16px;
   }
 }
+@media (max-width: 400px) {
+  .tab {
+    padding: 10px 13px;
+  }
+}
 
 /* ── Surfaces ──────────────────────────────────────────────────────── */
 .card {
