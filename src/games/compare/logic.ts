@@ -28,6 +28,13 @@ export interface CompareTrial {
   tier: number;
 }
 
+/** The number as plain text ("4/11", "0,37"), as the card shows it. */
+export function numText(v: NumVal, lang: string): string {
+  if (v.kind === 'frac') return `${v.num}/${v.den}`;
+  const text = v.kind === 'dec' ? v.text : String(v.value);
+  return lang === 'pt' ? text.replace('.', ',') : text;
+}
+
 export const COMPARE_TIERS = 8;
 export const COMPARE_TRIALS = 30;
 

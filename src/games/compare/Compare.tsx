@@ -8,6 +8,7 @@ import {
   endlessMinShare,
   generateCompare,
   makeTrial,
+  numText,
   scoreCompare,
   type CompareTrial,
   type NumVal,
@@ -20,6 +21,21 @@ import { useT } from '@/lib/i18n';
 import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
 import { Kbd, Segments } from '@/components/ui';
+
+function CueArrow({ up }: { up: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        d={up ? 'M8 13V3M3.5 7.5 8 3l4.5 4.5' : 'M8 3v10M3.5 8.5 8 13l4.5-4.5'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 import './compare.css';
 
 const ITI_MS = 350;
@@ -33,8 +49,13 @@ export function NumCard({ v, lang }: { v: NumVal; lang: string }) {
         <span>{v.den}</span>
       </span>
     );
-  const text = v.kind === 'dec' ? v.text : String(v.value);
-  return <span className="cp-int num">{lang === 'pt' ? text.replace('.', ',') : text}</span>;
+  return <span className="cp-int num">{numText(v, lang)}</span>;
+}
+
+/** "0,37 < 0,4": the two numbers of the trial in increasing order. */
+function orderLine(tr: CompareTrial, lang: string): string {
+  const [lo, hi] = tr.left.value < tr.right.value ? [tr.left, tr.right] : [tr.right, tr.left];
+  return `${numText(lo, lang)} < ${numText(hi, lang)}`;
 }
 
 /**
@@ -54,7 +75,7 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
   const trials = endless ? chain : fixed;
   const [i, setI] = useState(0);
   const [phase, setPhase] = useState<'iti' | 'stim'>('iti');
-  const [press, setPress] = useState<{ side: 0 | 1; ok: boolean } | null>(null);
+  const [press, setPress] = useState<{ side: 0 | 1 | null; ok: boolean } | null>(null);
   const [windowMs, setWindowMs] = useState(endless ? endlessCompareWindow(0) : COMPARE_WINDOW_MS);
   const responses = useRef<{ ok: boolean; rt: number | null }[]>([]);
   const actions = useRef<string[]>([]);
@@ -67,9 +88,10 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
 
   useEffect(() => {
     if (!trials[i]) return;
-    answered.current = false;
     setPhase('iti');
     const id = later(() => {
+      // Answers open only once the numbers are on screen (never on the previous pair's frame).
+      answered.current = false;
       setPhase('stim');
       stampOnset((ts) => (onset.current = ts));
       deadline.current = later(() => answer(null, performance.now()), windowMs);
@@ -90,7 +112,7 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
     const ok = side === tr.answer && rt !== null;
     responses.current.push({ ok, rt });
     actions.current.push(`${i}:${side ?? '-'}:${rt === null ? '' : Math.round(rt)}`);
-    setPress(side === null ? null : { side, ok });
+    setPress({ side, ok });
     let over = false;
     if (ok) sfx.tap();
     else {
@@ -106,6 +128,8 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
     later(
       () => {
         setPress(null);
+        // Hide the numbers in the same render that moves to the next pair.
+        setPhase('iti');
         if (over) return finish();
         if (endless) {
           const lv = e.now().level;
@@ -115,7 +139,8 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
         } else if (i + 1 < trials.length) setI(i + 1);
         else finish();
       },
-      ok ? 160 : 520,
+      // A mistake stays up long enough to read why.
+      ok ? 160 : 1100,
     );
   }
 
@@ -157,6 +182,8 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
 
   if (!tr) return null;
   const stim = phase === 'stim';
+  // The cue changed from the previous pair: flash it so it is not missed.
+  const switched = i > 0 && trials[i - 1]?.ask !== tr.ask;
 
   return (
     <div className="game-body">
@@ -170,11 +197,15 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
           <div style={{ width: 160 }}>
             <Segments total={10} done={Math.floor((i / trials.length) * 10)} />
           </div>
-          <span className="chip">{t('compare.short')}</span>
         </div>
       )}
 
-      <div className={`cp-cue ${tr.ask}`} key={`c${i}`}>
+      <div
+        className={`cp-cue ${tr.ask} ${switched ? 'switched' : ''}`}
+        key={`c${i}`}
+        aria-live="polite"
+      >
+        <CueArrow up={tr.ask === 'max'} />
         {t(tr.ask === 'max' ? 'compare.tapMax' : 'compare.tapMin')}
       </div>
 
@@ -183,7 +214,7 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
           <button
             key={side}
             type="button"
-            className={`cp-card ${stim ? 'on' : ''} ${press?.side === side ? (press.ok ? 'good' : 'bad') : ''}`}
+            className={`cp-card ${stim ? 'on' : ''} ${press?.side === side ? (press.ok ? 'good' : 'bad') : ''} ${press && !press.ok && tr.answer === side ? 'want' : ''}`}
             onPointerDown={(ev) => answer(side, eventTime(ev))}
           >
             {stim && <NumCard v={side === 0 ? tr.left : tr.right} lang={lang} />}
@@ -192,6 +223,16 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
         ))}
       </div>
       {stim && !press && <TimeBar key={`tb${i}`} ms={windowMs} />}
+      {press && !press.ok && (
+        <p className="cp-why" role="status">
+          <strong className="num">{orderLine(tr, lang)}</strong>
+          <span>
+            {press.side === null
+              ? t('compare.timeout')
+              : t(tr.ask === 'max' ? 'compare.wantedMax' : 'compare.wantedMin')}
+          </span>
+        </p>
+      )}
     </div>
   );
 }

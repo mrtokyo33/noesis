@@ -35,6 +35,18 @@ describe('Compare trials', () => {
         else expect(pick).toBeLessThan(other);
       }
   });
+  it('judge by the numbers shown on the cards, not a hidden value', () => {
+    const shown = (v: ReturnType<typeof makeTrial>['left']) =>
+      v.kind === 'frac' ? v.num / v.den : v.kind === 'dec' ? Number(v.text) : v.value;
+    const r = new Rng('cmp-shown');
+    for (let tier = 0; tier < COMPARE_TIERS; tier++)
+      for (let k = 0; k < 500; k++) {
+        const t = makeTrial(r, tier, 0.5);
+        const [pick, other] =
+          t.answer === 0 ? [shown(t.left), shown(t.right)] : [shown(t.right), shown(t.left)];
+        expect(t.ask === 'max' ? pick > other : pick < other).toBe(true);
+      }
+  });
   it('draws 30 trials on every level', () => {
     for (const d of DIFFICULTIES) expect(generateCompare(new Rng('x'), d)).toHaveLength(30);
   });
