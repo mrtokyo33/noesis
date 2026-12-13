@@ -140,8 +140,15 @@ describe('arena Elo', () => {
       G5: s(1000),
       G6: s(1050),
       G7: s(1150),
+      G9: s(1000),
+      G10: s(1250),
+      G12: s(1100),
+      G13: s(950),
     };
     expect(suggestGame(all)).toBe('G2');
+    // A new game nobody has placed yet comes first; long games are never suggested.
+    expect(suggestGame({ ...all, G9: undefined })).toBe('G9');
+    expect(suggestGame({ ...all, G2: s(1400) })).toBe('G13');
     expect(suggestGame({ ...all, G5: s(ARENA_START, 1) })).toBe('G5');
   });
 });

@@ -9,7 +9,7 @@ import { PLACEMENT_RUNS, tierId } from '@/lib/game/arena';
 import { addDays, todayKey } from '@/lib/date';
 import { useAuth } from '@/store/useAuth';
 import { useNoesis } from '@/store/useNoesis';
-import { GAME_IDS, type GameId } from '@/games/types';
+import { DAILY_GAME_IDS, GAME_IDS, type GameId } from '@/games/types';
 import { Avatar } from '@/components/Avatar';
 import { Icon } from '@/components/Icon';
 import { FriendButton } from '@/components/FriendButton';
@@ -331,7 +331,10 @@ export default function Profile() {
       <section className="stack">
         <h3 style={{ padding: '0 2px' }}>{t('profile.games')}</h3>
         <div className="game-stat-grid">
-          {GAME_IDS.map((g) => {
+          {GAME_IDS.filter(
+            // Arena-only games show once they have something to show.
+            (g) => DAILY_GAME_IDS.includes(g) || byGame.has(g) || arenaOf(g),
+          ).map((g) => {
             const s = byGame.get(g);
             const ar = arenaOf(g);
             return (

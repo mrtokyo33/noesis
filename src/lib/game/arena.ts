@@ -1,5 +1,5 @@
 import { normalCdf } from '@/lib/psychometrics/normal';
-import { DAILY_GAME_IDS, type GameId } from '@/games/types';
+import { GAME_IDS, type GameId } from '@/games/types';
 
 /**
  * Arena mastery: one Elo-style rating per game, fed only by focused (ranked) runs.
@@ -14,8 +14,9 @@ export const ARENA_START = 1000;
 export const PLACEMENT_RUNS = 3;
 /** Rounds in one focused set. */
 export const FOCUS_ROUNDS = 3;
-/** A sudoku takes minutes, so one puzzle is a whole focused set. */
-export const focusRounds = (g: GameId): number => (g === 'G8' ? 1 : FOCUS_ROUNDS);
+/** Long games (a sudoku, a minefield, eight series) are a whole focused set on their own. */
+const LONG_GAMES: readonly GameId[] = ['G8', 'G11', 'G14'];
+export const focusRounds = (g: GameId): number => (LONG_GAMES.includes(g) ? 1 : FOCUS_ROUNDS);
 /** Daily cap of Synapse points from Arena runs (1 per run). */
 export const ARENA_DAILY_PS = 5;
 /** Synapse points for finishing placement or reaching a new tier. */
@@ -150,10 +151,10 @@ export function liftArena(
 
 /**
  * The game focused training suggests: unplaced games first, then the lowest rating,
- * then the one played least recently. Only the quick games (not the long sudoku).
+ * then the one played least recently. Only the quick games (not the long ones).
  */
 export function suggestGame(stats: Partial<Record<GameId, ArenaStat>>): GameId {
-  return [...DAILY_GAME_IDS].sort((a, b) => {
+  return GAME_IDS.filter((g) => !LONG_GAMES.includes(g)).sort((a, b) => {
     const sa = stats[a];
     const sb = stats[b];
     if (!sa || !sb || !placed(sa) || !placed(sb)) {
