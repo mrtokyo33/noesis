@@ -15,4 +15,5 @@ export const GAME_COMPONENTS: Record<GameId, LazyExoticComponent<ComponentType<G
   G10: lazy(() => import('./compare/Compare')),
   G11: lazy(() => import('./sequence/Sequence')),
   G12: lazy(() => import('./corsi/Corsi')),
+  G13: lazy(() => import('./trails/Trails')),
 };

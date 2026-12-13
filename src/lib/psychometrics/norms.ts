@@ -35,7 +35,9 @@ export type MeasureId =
   | 'sudoku.time'
   | 'math.rate'
   | 'compare.ies'
-  | 'sequence.time';
+  | 'sequence.time'
+  | 'trails.a'
+  | 'trails.b';
 
 export interface Norm {
   mean: number;
@@ -247,6 +249,27 @@ export const NORMS: Record<MeasureId, Norm> = {
     source:
       'Mean solving time of correctly completed number series. As for matrices, time carries little unique variance beyond accuracy (Goldhammer et al., 2015), so it is weighted lightly; accuracy is scored by IRT per rule type. Provisional.',
   },
+  'trails.a': {
+    // Medium: 25 circles, as on paper.
+    mean: Math.log(27),
+    sd: 0.3,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.75,
+    unit: 's',
+    source:
+      'TMT part A, 25 circles. Adults 18–34: ≈ 23–26 ± 7–9 s on paper (Tombaugh, 2004); tablet versions are similar or slightly slower (Fellows et al., 2017). Provisional, web/touch.',
+  },
+  'trails.b': {
+    mean: Math.log(58),
+    sd: 0.32,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.8,
+    unit: 's',
+    source:
+      'TMT part B, 25 circles (1–13, A–L). Adults 18–34: ≈ 47–51 ± 12–14 s on paper (Tombaugh, 2004); test–retest r ≈ .8 (Wagner et al., 2011). Provisional, web/touch.',
+  },
 };
 
 /**
@@ -296,6 +319,15 @@ export const LEVEL_NORMS: Partial<Record<MeasureId, Partial<Record<Difficulty, P
     easy: { mean: Math.log(11) },
     hard: { mean: Math.log(21) },
     extreme: { mean: Math.log(26) },
+  },
+  'trails.a': {
+    easy: { mean: Math.log(17) },
+    extreme: { mean: Math.log(35) },
+  },
+  'trails.b': {
+    easy: { mean: Math.log(34) },
+    hard: { mean: Math.log(76) },
+    extreme: { mean: Math.log(95) },
   },
   'sudoku.time': {
     easy: { mean: Math.log(400) },

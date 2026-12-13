@@ -116,6 +116,7 @@ estimate over the whole run with the usual N(0, 1) prior, and T = 50 + 10θ̂ as
 | G9 Math | problem tier every 2 levels, time 9 s → 3 s (3 hits) | each problem | 1.2 | −1.6 + 0.35·tier + 0.5·pressure | 0 |
 | G11 Sequence | rule type follows the level; time limit 40 s → 12 s from level 4 (1 hit) | each series | 1.4 | rule b + up to 0.5·pressure | 0 |
 | G12 Corsi | one block longer per hit; a miss repeats the length (1 hit) | each sequence | 1.5 | (length − 6.3) / 1.1 | 0 |
+| G13 Trails | trails alternate A/B, 8 + 3 circles per level, 2.6 → 1.3 s per circle (1 hit) | each trail; each wrong tap or timeout | 1.0 | −1.6 + 0.25·level | 0 |
 | G10 Compare | tier every 2 levels, window 5 s → 1.2 s, "smaller" cues from level 6 (4 hits) | each pair | 1.2 | −1.8 + 0.3·tier + 0.6·pressure | 0.5 |
 
 ## 9. Arena games
@@ -191,3 +192,21 @@ the latent traits; they have Elo, endless records and per-level norms like every
   span (longest right length) and Kessels' total score (span × right sequences).
 - **Endless.** Length 2 + level; a mistake costs a life and repeats the length. Beyond nine
   blocks a block may come back (never twice in a row).
+
+### G13 Trails — Trail Making Test (digital)
+
+- **Construct.** Part A: visual search and processing speed (Gs). Part B: the same plus
+  set-shifting between two sequences (executive function, attention switching). The TMT is one of
+  the most used neuropsychological tests (Reitan, 1958); B − A and B / A isolate the switching
+  component (Arbuthnott & Frank, 2000; Sánchez-Cubillo et al., 2009).
+- **Task.** Part A (1 → 25) then part B (1-A-2-B … 13-L) on the same board size, circles scattered
+  without overlap. A wrong tap flashes; as on paper, the error costs the time it takes to find the
+  right circle. Easy 15 + 15, medium 25 + 25 (standard), hard 25 + 31, extra hard 31 + 37.
+- **Score.** Two Gaussian measures: `trails.a` and `trails.b` (log completion times). B carries more
+  weight through its higher reliability (test–retest r ≈ .8; Wagner et al., 2011). The ratio B ÷ A
+  is shown but not scored (ratios are unreliable).
+- **Norms (provisional).** Adults 18–34 on paper: A ≈ 23–26 ± 7–9 s, B ≈ 47–51 ± 12–14 s
+  (Tombaugh, 2004); medium centred at A 27 s, B 58 s (log-SD 0.3) for touch screens.
+- **Endless.** One trail per level, alternating A and B, 8 + 3 circles per level, with a time limit
+  of 2.6 s → 1.3 s per circle. Each finished trail is a right item; each wrong tap or timeout a
+  wrong one (and a lost life).

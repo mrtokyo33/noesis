@@ -1,0 +1,71 @@
+.tr-board {
+  width: 100%;
+  max-width: 420px;
+  max-height: 62vh;
+  aspect-ratio: 100 / 125;
+  border-radius: var(--r-lg);
+  background: var(--l1);
+  border: 1px solid var(--line);
+  touch-action: manipulation;
+  user-select: none;
+}
+.tr-line {
+  fill: none;
+  stroke: var(--slate);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+.tr-dot {
+  cursor: pointer;
+}
+.tr-dot .tr-hit {
+  fill: transparent;
+  stroke: none;
+}
+.tr-dot circle:not(.tr-hit) {
+  fill: var(--l2);
+  stroke: var(--line-focus);
+  stroke-width: 0.5;
+  transition:
+    fill 120ms var(--ease),
+    stroke 120ms var(--ease);
+}
+.tr-dot text {
+  fill: var(--text);
+  font-size: 4.6px;
+  font-weight: 650;
+  text-anchor: middle;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.tr-dot.first circle:not(.tr-hit) {
+  stroke: var(--slate);
+  stroke-width: 0.9;
+}
+.tr-dot.done circle:not(.tr-hit) {
+  fill: var(--slate);
+  stroke: transparent;
+}
+.tr-dot.wrong circle:not(.tr-hit) {
+  fill: var(--coral);
+}
+.tr-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+.tr-next strong {
+  color: var(--text);
+  font-size: 18px;
+}
+.tr-between {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  min-height: 24px;
+}

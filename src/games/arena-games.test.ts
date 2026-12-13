@@ -6,6 +6,7 @@ import { COMPARE_TIERS, generateCompare, makeTrial } from './compare/logic';
 import { generateSequences, makeSeq, SEQ_TYPES } from './sequence/logic';
 import { corsiItem, corsiNext, corsiSpan, makeSequence } from './corsi/logic';
 import { p3pl } from '@/lib/psychometrics/irt';
+import { BOARD_H, BOARD_W, DOT_R, layoutTrail, trailLabels } from './trails/logic';
 
 describe('Math problems', () => {
   it('have the right answer, never negative, on every tier', () => {
@@ -82,6 +83,31 @@ describe('Corsi', () => {
       expect(s).toHaveLength(len);
       if (len <= 9) expect(new Set(s).size).toBe(len);
       for (let i = 1; i < s.length; i++) expect(s[i]).not.toBe(s[i - 1]);
+    }
+  });
+});
+
+describe('Trails', () => {
+  it('labels part B as 1-A-2-B…', () => {
+    expect(trailLabels('B', 6)).toEqual(['1', 'A', '2', 'B', '3', 'C']);
+    expect(trailLabels('A', 3)).toEqual(['1', '2', '3']);
+  });
+  it('lays out up to 37 circles inside the board without overlaps', () => {
+    for (const n of [15, 25, 31, 37]) {
+      const dots = layoutTrail(new Rng(`t${n}`), 'B', n);
+      expect(dots).toHaveLength(n);
+      for (const d of dots) {
+        expect(d.x - DOT_R).toBeGreaterThan(0);
+        expect(d.x + DOT_R).toBeLessThan(BOARD_W);
+        expect(d.y - DOT_R).toBeGreaterThan(0);
+        expect(d.y + DOT_R).toBeLessThan(BOARD_H);
+      }
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++) {
+          const a = dots[i]!;
+          const b = dots[j]!;
+          expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(2 * DOT_R + 1);
+        }
     }
   });
 });

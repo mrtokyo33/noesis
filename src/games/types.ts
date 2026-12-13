@@ -2,9 +2,9 @@ import type { ItemResponse } from '@/lib/psychometrics/irt';
 import type { Rng } from '@/lib/prng';
 import type { MeasureId } from '@/lib/psychometrics/norms';
 
-export type GameId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'G11' | 'G12';
+export type GameId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'G11' | 'G12' | 'G13';
 /** Every game (Arena, rankings, profile). */
-export const GAME_IDS: readonly GameId[] = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12'];
+export const GAME_IDS: readonly GameId[] = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12', 'G13'];
 /** Games of the daily battery. Sudoku (G8) is too long for it and lives in the Arena only. */
 export const DAILY_GAME_IDS: readonly GameId[] = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7'];
 
