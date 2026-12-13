@@ -27,7 +27,8 @@ describe('Compare trials', () => {
     const r = new Rng('cmp');
     for (let tier = 0; tier < COMPARE_TIERS; tier++)
       for (let k = 0; k < 300; k++) {
-        const t = makeTrial(r, tier, 0.5);
+        const t = makeTrial(r, tier);
+        expect(t.ask).toBe('max');
         expect(t.left.value).not.toBe(t.right.value);
         const pick = t.answer === 0 ? t.left.value : t.right.value;
         const other = t.answer === 0 ? t.right.value : t.left.value;
@@ -41,7 +42,7 @@ describe('Compare trials', () => {
     const r = new Rng('cmp-shown');
     for (let tier = 0; tier < COMPARE_TIERS; tier++)
       for (let k = 0; k < 500; k++) {
-        const t = makeTrial(r, tier, 0.5);
+        const t = makeTrial(r, tier);
         const [pick, other] =
           t.answer === 0 ? [shown(t.left), shown(t.right)] : [shown(t.right), shown(t.left)];
         expect(t.ask === 'max' ? pick > other : pick < other).toBe(true);

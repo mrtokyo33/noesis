@@ -5,7 +5,6 @@ import {
   compareItem,
   endlessCompareTier,
   endlessCompareWindow,
-  endlessMinShare,
   generateCompare,
   makeTrial,
   numText,
@@ -22,11 +21,11 @@ import { sfx, haptic } from '@/lib/audio';
 import { useNoesis } from '@/store/useNoesis';
 import { Kbd, Segments } from '@/components/ui';
 
-function CueArrow({ up }: { up: boolean }) {
+function CueArrow() {
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
       <path
-        d={up ? 'M8 13V3M3.5 7.5 8 3l4.5 4.5' : 'M8 3v10M3.5 8.5 8 13l4.5-4.5'}
+        d="M8 13V3M3.5 7.5 8 3l4.5 4.5"
         fill="none"
         stroke="currentColor"
         strokeWidth="2.2"
@@ -61,7 +60,7 @@ function orderLine(tr: CompareTrial, lang: string): string {
 /**
  * Normal run: 30 comparisons (5 s each), scored by inverse efficiency (median correct RT /
  * accuracy). Endless: the numbers get harder (close values, fractions, decimals), the
- * window shrinks and the cue may ask for the smaller one; a mistake or a timeout costs a life.
+ * window shrinks; a mistake or a timeout costs a life. It is always "tap the larger".
  */
 export default function Compare({ rng, level, endless, onComplete }: GameProps) {
   const t = useT();
@@ -70,7 +69,7 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
   const e = useEndless(COMPARE_ENDLESS.perLevel);
   const fixed = useMemo(() => (endless ? [] : generateCompare(rng, level)), [rng, level, endless]);
   const endlessTrial = (k: number, lv: number) =>
-    makeTrial(rng.fork(`compare-e${k}`), endlessCompareTier(lv), endlessMinShare(lv));
+    makeTrial(rng.fork(`compare-e${k}`), endlessCompareTier(lv));
   const [chain, setChain] = useState<CompareTrial[]>(() => (endless ? [endlessTrial(0, 0)] : []));
   const trials = endless ? chain : fixed;
   const [i, setI] = useState(0);
@@ -182,8 +181,6 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
 
   if (!tr) return null;
   const stim = phase === 'stim';
-  // The cue changed from the previous pair: flash it so it is not missed.
-  const switched = i > 0 && trials[i - 1]?.ask !== tr.ask;
 
   return (
     <div className="game-body">
@@ -200,13 +197,9 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
         </div>
       )}
 
-      <div
-        className={`cp-cue ${tr.ask} ${switched ? 'switched' : ''}`}
-        key={`c${i}`}
-        aria-live="polite"
-      >
-        <CueArrow up={tr.ask === 'max'} />
-        {t(tr.ask === 'max' ? 'compare.tapMax' : 'compare.tapMin')}
+      <div className="cp-cue max" key={`c${i}`} aria-live="polite">
+        <CueArrow />
+        {t('compare.tapMax')}
       </div>
 
       <div className="cp-pair">
@@ -226,11 +219,7 @@ export default function Compare({ rng, level, endless, onComplete }: GameProps) 
       {press && !press.ok && (
         <p className="cp-why" role="status">
           <strong className="num">{orderLine(tr, lang)}</strong>
-          <span>
-            {press.side === null
-              ? t('compare.timeout')
-              : t(tr.ask === 'max' ? 'compare.wantedMax' : 'compare.wantedMin')}
-          </span>
+          <span>{press.side === null ? t('compare.timeout') : t('compare.wantedMax')}</span>
         </p>
       )}
     </div>

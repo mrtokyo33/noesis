@@ -24,14 +24,14 @@ Code: `src/lib/psychometrics/` (`irt.ts`, `norms.ts`, `scoring.ts`, `sdt.ts`, `n
   `I(θ) = D²a² · (Q/P) · ((P − c)/(1 − c))²`.
 - **Partial credit** (second attempt, sub-optimal solutions) enters as a fractional score.
 
-| Game | Item | a | b | c |
-|---|---|---|---|---|
-| G2 Matrix | level 1 / 2 / 3 | 1.2 / 1.4 / 1.5 | −1.0 / 0.1 / 1.0 | 1/8 (8 options) |
-| G4 Rotation | 45° / 90° / 135° (+0.15 mirror) | 1.1 | −0.9 / −0.3 / 0.4 | 0.5 (binary) |
-| G6 Deduction | 3×3 / 4×4 puzzle | 1.2 / 1.3 | 0.2 / 1.2 | 0 |
-| G7 Tower | 4 / 5 / 7 moves (BFS optimum) | 1.2 | −0.6 / 0 / 0.9 | 0 |
+| Game         | Item                            | a               | b                 | c               |
+| ------------ | ------------------------------- | --------------- | ----------------- | --------------- |
+| G2 Matrix    | level 1 / 2 / 3                 | 1.2 / 1.4 / 1.5 | −1.0 / 0.1 / 1.0  | 1/8 (8 options) |
+| G4 Rotation  | 45° / 90° / 135° (+0.15 mirror) | 1.1             | −0.9 / −0.3 / 0.4 | 0.5 (binary)    |
+| G6 Deduction | 3×3 / 4×4 puzzle                | 1.2 / 1.3       | 0.2 / 1.2         | 0               |
+| G7 Tower     | 4 / 5 / 7 moves (BFS optimum)   | 1.2             | −0.6 / 0 / 0.9    | 0               |
 
-Item parameters are *provisional priors*; Phase 3 calibrates them on aggregated responses.
+Item parameters are _provisional priors_; Phase 3 calibrates them on aggregated responses.
 Arena difficulty levels reuse these items (e.g. Matrix "hard" = levels 2/3/3, Tower "extreme" =
 7/8/8 moves, B_BY_MOVES 3–8); Deduction adds b = −0.4 for the easy (direct-facts) 3×3 puzzle and
 b = 1.8 for the extreme 4×4 puzzle with no direct facts.
@@ -42,19 +42,19 @@ Each continuous measure is standardised, `z = ±(f(x) − μ)/σ` (`f = ln` for 
 the posterior as `z_obs = θ + ε`, `Var(ε) = (1 − r)/r`, where `r` is the measure's reliability. Noisy
 measures (switch cost, r ≈ .5) move θ less than stable ones.
 
-| Measure | μ | σ | r | Anchor |
-|---|---|---|---|---|
-| Dual 2-back d′ (log-linear corrected) | 2.0 | 0.9 | .70 | Jaeggi et al. 2008; Lawlor-Savage & Goghari 2016 |
-| Dual 3-back d′ | 1.3 | 0.8 | .70 | 3-back < 2-back (n-back ALE meta-analysis) |
-| Switch cost (ms) | 140 | 95 | .50 | 115 ± 92 ms young adults (Front. Aging Neurosci. 2023) + simultaneous-cue encoding |
-| Stroop inverse efficiency (RT/acc) | ln 957 | 0.25 | .75 | Townsend & Ashby 1983 |
-| Schulte 5×5 time (s) | ln 42 | 0.33 | .75 | practice bands 20–35 s advanced, 35–60 s intermediate |
-| Mental rotation correct RT (ms) | ln 3200 | 0.35 | .80 | Shepard & Metzler 1971 (≈ 17–20 ms/°) |
-| Matrix solve time (s) | ln 32 | 0.45 | .55 | Goldhammer et al. 2015 |
-| Tower excess moves | 2.5 | 2.5 | .60 | Tower of London adult norms (PEBL; Michalec et al. 2017) |
-| Sudoku solve time + 30 s/error (s) | ln 720 | 0.50 | .60 | casual players ≈ 10–15 min on medium grids (provisional) |
+| Measure                               | μ       | σ    | r   | Anchor                                                                             |
+| ------------------------------------- | ------- | ---- | --- | ---------------------------------------------------------------------------------- |
+| Dual 2-back d′ (log-linear corrected) | 2.0     | 0.9  | .70 | Jaeggi et al. 2008; Lawlor-Savage & Goghari 2016                                   |
+| Dual 3-back d′                        | 1.3     | 0.8  | .70 | 3-back < 2-back (n-back ALE meta-analysis)                                         |
+| Switch cost (ms)                      | 140     | 95   | .50 | 115 ± 92 ms young adults (Front. Aging Neurosci. 2023) + simultaneous-cue encoding |
+| Stroop inverse efficiency (RT/acc)    | ln 957  | 0.25 | .75 | Townsend & Ashby 1983                                                              |
+| Schulte 5×5 time (s)                  | ln 42   | 0.33 | .75 | practice bands 20–35 s advanced, 35–60 s intermediate                              |
+| Mental rotation correct RT (ms)       | ln 3200 | 0.35 | .80 | Shepard & Metzler 1971 (≈ 17–20 ms/°)                                              |
+| Matrix solve time (s)                 | ln 32   | 0.45 | .55 | Goldhammer et al. 2015                                                             |
+| Tower excess moves                    | 2.5     | 2.5  | .60 | Tower of London adult norms (PEBL; Michalec et al. 2017)                           |
+| Sudoku solve time + 30 s/error (s)    | ln 720  | 0.50 | .60 | casual players ≈ 10–15 min on medium grids (provisional)                           |
 
-**Arena difficulty.** Each level is compared with what a typical player does *on that level*
+**Arena difficulty.** Each level is compared with what a typical player does _on that level_
 (`LEVEL_NORMS` in `norms.ts`; N-back N and Schulte size have their own measure ids). A T of 50
 means "typical for this level" on any of them, so the Arena Elo needs no per-level correction.
 Level means: Schulte 4×4 / 6×6 / 7×7 = ln 22.5 / ln 70 / ln 108 s; dual 1-back d′ 2.9; Sudoku
@@ -108,17 +108,17 @@ estimate over the whole run with the usual N(0, 1) prior, and T = 50 + 10θ̂ as
 - **Score vs. T.** The points (1 + level per hit) are the game score and the personal record;
   the T-score is the measurement. Endless runs never change the Elo.
 
-| Game | Climbs by | Item | a | b | c |
-|---|---|---|---|---|---|
-| G3 Switch | answer window −150 ms per level (5 hits) | each card | 1.0 | −1.6 + 0.09·level | 1/3 |
-| G4 Rotation | angle → cubes → time limit (2 hits) | each pair | 1.1 | angle b + 0.1·(cubes − 9) + 0.6·pressure | 0.5 |
-| G2 Matrix | rule level → 4×4 → time limit (1 hit) | each matrix | 1.2–1.5 | level b + 0.4 (4×4) + 0.6·pressure | 1/8 |
-| G9 Math | problem tier every 2 levels, time 9 s → 3 s (3 hits) | each problem | 1.2 | −1.6 + 0.35·tier + 0.5·pressure | 0 |
-| G11 Sequence | rule type follows the level; time limit 40 s → 12 s from level 4 (1 hit) | each series | 1.4 | rule b + up to 0.5·pressure | 0 |
-| G12 Corsi | one block longer per hit; a miss repeats the length (1 hit) | each sequence | 1.5 | (length − 6.3) / 1.1 | 0 |
-| G13 Trails | trails alternate A/B, 8 + 3 circles per level, 2.6 → 1.3 s per circle (1 hit) | each trail; each wrong tap or timeout | 1.0 | −1.6 + 0.25·level | 0 |
-| G14 Minesweeper | a board per level, 6×6 → 10×13, 10 % → 22 % mines, time limit from level 4 (1 hit) | each board; each mine hit or timeout | 1.0 | −1.4 + 0.3·level | 0 |
-| G10 Compare | tier every 2 levels, window 5 s → 1.2 s, "smaller" cues from level 6 (4 hits) | each pair | 1.2 | −1.8 + 0.3·tier + 0.6·pressure | 0.5 |
+| Game            | Climbs by                                                                          | Item                                  | a       | b                                        | c   |
+| --------------- | ---------------------------------------------------------------------------------- | ------------------------------------- | ------- | ---------------------------------------- | --- |
+| G3 Switch       | answer window −150 ms per level (5 hits)                                           | each card                             | 1.0     | −1.6 + 0.09·level                        | 1/3 |
+| G4 Rotation     | angle → cubes → time limit (2 hits)                                                | each pair                             | 1.1     | angle b + 0.1·(cubes − 9) + 0.6·pressure | 0.5 |
+| G2 Matrix       | rule level → 4×4 → time limit (1 hit)                                              | each matrix                           | 1.2–1.5 | level b + 0.4 (4×4) + 0.6·pressure       | 1/8 |
+| G9 Math         | problem tier every 2 levels, time 9 s → 3 s (3 hits)                               | each problem                          | 1.2     | −1.6 + 0.35·tier + 0.5·pressure          | 0   |
+| G11 Sequence    | rule type follows the level; time limit 40 s → 12 s from level 4 (1 hit)           | each series                           | 1.4     | rule b + up to 0.5·pressure              | 0   |
+| G12 Corsi       | one block longer per hit; a miss repeats the length (1 hit)                        | each sequence                         | 1.5     | (length − 6.3) / 1.1                     | 0   |
+| G13 Trails      | trails alternate A/B, 8 + 3 circles per level, 2.6 → 1.3 s per circle (1 hit)      | each trail; each wrong tap or timeout | 1.0     | −1.6 + 0.25·level                        | 0   |
+| G14 Minesweeper | a board per level, 6×6 → 10×13, 10 % → 22 % mines, time limit from level 4 (1 hit) | each board; each mine hit or timeout  | 1.0     | −1.4 + 0.3·level                         | 0   |
+| G10 Compare     | tier every 2 levels, window 5 s → 1.2 s (4 hits)                                   | each pair                             | 1.2     | −1.8 + 0.3·tier + 0.6·pressure           | 0.5 |
 
 ## 9. Arena games
 
@@ -148,8 +148,8 @@ the latent traits; they have Elo, endless records and per-level norms like every
   larger than 0.5"; Resnick et al., 1989; Siegler, Thompson & Schneider, 2011). Symbolic
   comparison predicts math achievement (r ≈ .30; Schneider et al., 2017, meta-analysis). In CHC
   terms: decision speed (Gs) with a quantitative-knowledge component (Gq).
-- **Task.** 30 pairs, 5 s each; tap the larger (on hard levels the cue sometimes asks for the
-  smaller, which adds a rule check). Tiers: 0 single digits far apart · 1 two digits, different
+- **Task.** 30 pairs, 5 s each; always tap the larger (the rule never flips, so the score
+  reflects magnitude access, not rule switching). Tiers: 0 single digits far apart · 1 two digits, different
   decades · 2 two digits, close · 3 same-denominator / unit fractions · 4 decimals where the longer
   is smaller · 5 different denominators · 6 fraction vs decimal · 7 close fractions.
 - **Score.** `compare.ies` = median correct RT / accuracy (inverse efficiency; Townsend & Ashby,
@@ -157,8 +157,7 @@ the latent traits; they have Elo, endless records and per-level norms like every
   accuracy on fractions and decimals.
 - **Norms (provisional).** Medium ≈ 1250 ms at 94 %; easy ≈ 850 ms at 97 %; hard ≈ 1650 ms at
   90 %; extra hard ≈ 2200 ms at 85 % (log-SD ≈ 0.3).
-- **Endless.** Four hits per level; tier every two levels; window 5 s → 1.2 s; from level 6,
-  40 % of the cues ask for the smaller one.
+- **Endless.** Four hits per level; tier every two levels; window 5 s → 1.2 s.
 
 ### G11 Sequence — number series completion
 

@@ -5,8 +5,8 @@ import { MIN_PLAUSIBLE_RT_MS } from '@/lib/psychometrics/scoring';
 import type { Difficulty } from '../types';
 
 /**
- * Compare (symbolic magnitude comparison). Two numbers, tap the larger (or, when the cue
- * says so, the smaller). Classic findings it builds on:
+ * Compare (symbolic magnitude comparison). Two numbers, always tap the larger one (the rule
+ * never flips: the task measures magnitude, not rule switching). Classic findings it builds on:
  * - the distance effect: close numbers take longer (Moyer & Landauer, 1967);
  * - fractions and decimals are harder than whole numbers, and "longer looks larger"
  *   misleads on decimals (whole-number bias; Resnick et al., 1989; Siegler et al., 2011);
@@ -21,8 +21,8 @@ export type NumVal =
 export interface CompareTrial {
   left: NumVal;
   right: NumVal;
-  /** Which one to tap. */
-  ask: 'max' | 'min';
+  /** Which one to tap: always the larger. */
+  ask: 'max';
   /** 0 = left, 1 = right. */
   answer: 0 | 1;
   tier: number;
@@ -38,12 +38,12 @@ export function numText(v: NumVal, lang: string): string {
 export const COMPARE_TIERS = 8;
 export const COMPARE_TRIALS = 30;
 
-/** Tiers drawn on each difficulty, and the share of "tap the smaller" trials. */
-export const COMPARE_LEVEL: Record<Difficulty, { tiers: number[]; minShare: number }> = {
-  easy: { tiers: [0, 1, 2], minShare: 0 },
-  medium: { tiers: [1, 2, 3, 4], minShare: 0 },
-  hard: { tiers: [2, 3, 4, 5, 6], minShare: 0.25 },
-  extreme: { tiers: [4, 5, 6, 7], minShare: 0.5 },
+/** Tiers drawn on each difficulty. */
+export const COMPARE_LEVEL: Record<Difficulty, { tiers: number[] }> = {
+  easy: { tiers: [0, 1, 2] },
+  medium: { tiers: [1, 2, 3, 4] },
+  hard: { tiers: [2, 3, 4, 5, 6] },
+  extreme: { tiers: [4, 5, 6, 7] },
 };
 
 const int = (value: number): NumVal => ({ kind: 'int', value });
@@ -126,17 +126,16 @@ function pair(r: Rng, tier: number): [NumVal, NumVal] {
   }
 }
 
-/** One trial: `[smaller, larger]` shuffled left/right, asking for the max or the min. */
-export function makeTrial(r: Rng, tier: number, minShare: number): CompareTrial {
+/** One trial: `[smaller, larger]` shuffled left/right; the answer is the larger one. */
+export function makeTrial(r: Rng, tier: number): CompareTrial {
   const t = Math.max(0, Math.min(COMPARE_TIERS - 1, tier));
   const [lo, hi] = pair(r, t);
   const flip = r.chance(0.5);
-  const ask = r.chance(minShare) ? 'min' : 'max';
   const left = flip ? hi : lo;
   const right = flip ? lo : hi;
   const leftIsHi = flip;
-  const answer: 0 | 1 = ask === 'max' ? (leftIsHi ? 0 : 1) : leftIsHi ? 1 : 0;
-  return { left, right, ask, answer, tier: t };
+  const answer: 0 | 1 = leftIsHi ? 0 : 1;
+  return { left, right, ask: 'max', answer, tier: t };
 }
 
 export function generateCompare(
@@ -145,12 +144,12 @@ export function generateCompare(
   count = COMPARE_TRIALS,
 ): CompareTrial[] {
   const r = rng.fork(`compare-${level}`);
-  const { tiers, minShare } = COMPARE_LEVEL[level];
+  const { tiers } = COMPARE_LEVEL[level];
   // Every tier of the level appears equally often, in random order.
   const plan = r.shuffle(
     Array.from({ length: count }, (_, i) => tiers[i % tiers.length] as number),
   );
-  return plan.map((tier) => makeTrial(r, tier, minShare));
+  return plan.map((tier) => makeTrial(r, tier));
 }
 
 /** Time to answer a normal trial before it counts as missed. */
@@ -183,7 +182,7 @@ export function scoreCompare(
 
 /**
  * Endless: four hits per level; the tier climbs every two levels, the answer window shrinks
- * from 5 s to 1.2 s and, from level 6, 40 % of trials ask for the smaller one.
+ * from 5 s to 1.2 s.
  * b = −1.8 + 0.3·tier + 0.6·pressure (2AFC, c = 0.5): a typical adult starts erring on
  * fractions with different denominators under time pressure (tier 5–6), where b ≈ 0.
  */
@@ -191,7 +190,6 @@ export const COMPARE_ENDLESS = { perLevel: 4 };
 export const endlessCompareTier = (level: number) =>
   Math.min(COMPARE_TIERS - 1, Math.floor(level / 2));
 export const endlessCompareWindow = (level: number) => Math.max(1200, 5000 - 250 * level);
-export const endlessMinShare = (level: number) => (level >= 6 ? 0.4 : 0);
 
 export function compareItem(tier: number, windowMs: number): Item {
   const pressure = (5000 - windowMs) / 3800;

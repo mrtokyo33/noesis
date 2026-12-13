@@ -17,26 +17,6 @@
   border-color: color-mix(in srgb, var(--sage) 45%, transparent);
   background: var(--sage-soft);
 }
-.cp-cue.min {
-  color: var(--amber);
-  border-color: color-mix(in srgb, var(--amber) 50%, transparent);
-  background: var(--amber-soft);
-}
-/* The cue flipped since the last pair: a short pulse so it is never missed. */
-.cp-cue.switched {
-  animation:
-    pop-spring 240ms var(--ease),
-    cp-cue-pulse 900ms var(--ease) 1;
-}
-@keyframes cp-cue-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-  35% {
-    box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 22%, transparent);
-  }
-}
 .cp-why {
   display: flex;
   flex-direction: column;
