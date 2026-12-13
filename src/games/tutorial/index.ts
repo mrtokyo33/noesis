@@ -13,4 +13,5 @@ export const TUTORIALS: Record<GameId, LazyExoticComponent<ComponentType<Tutoria
   G7: lazy(() => import('./tower')),
   G8: lazy(() => import('./sudoku')),
   G9: lazy(() => import('./math')),
+  G10: lazy(() => import('./compare')),
 };

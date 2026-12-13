@@ -91,6 +91,15 @@ export const GAMES: Record<GameId, GameMeta> = {
     keys: ['0–9'],
     contributes: { 'gs.decision': 0.8, 'gwm.update': 0.4 },
   },
+  G10: {
+    id: 'G10',
+    endless: true,
+    slug: 'compare',
+    axis: 'gs',
+    seconds: 75,
+    keys: ['←', '→'],
+    contributes: { 'gs.decision': 1, 'gf.inference': 0.3 },
+  },
 };
 
 export const gameBySlug = (slug: string): GameMeta | undefined =>

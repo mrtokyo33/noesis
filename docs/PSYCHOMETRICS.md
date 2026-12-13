@@ -114,6 +114,7 @@ estimate over the whole run with the usual N(0, 1) prior, and T = 50 + 10θ̂ as
 | G4 Rotation | angle → cubes → time limit (2 hits) | each pair | 1.1 | angle b + 0.1·(cubes − 9) + 0.6·pressure | 0.5 |
 | G2 Matrix | rule level → 4×4 → time limit (1 hit) | each matrix | 1.2–1.5 | level b + 0.4 (4×4) + 0.6·pressure | 1/8 |
 | G9 Math | problem tier every 2 levels, time 9 s → 3 s (3 hits) | each problem | 1.2 | −1.6 + 0.35·tier + 0.5·pressure | 0 |
+| G10 Compare | tier every 2 levels, window 5 s → 1.2 s, "smaller" cues from level 6 (4 hits) | each pair | 1.2 | −1.8 + 0.3·tier + 0.6·pressure | 0.5 |
 
 ## 9. Arena games
 
@@ -135,3 +136,22 @@ the latent traits; they have Elo, endless records and per-level norms like every
   extra hard ≈ 6.
 - **Endless.** Three hits per level, the tier climbs every two levels and the time per problem
   shrinks 9 s → 3 s; a wrong answer or a timeout costs a life.
+
+### G10 Larger or smaller — symbolic magnitude comparison
+
+- **Construct.** Access to numerical magnitude from symbols. Comparison time shows the distance
+  effect (Moyer & Landauer, 1967); fractions and decimals add the whole-number bias ("0.45 looks
+  larger than 0.5"; Resnick et al., 1989; Siegler, Thompson & Schneider, 2011). Symbolic
+  comparison predicts math achievement (r ≈ .30; Schneider et al., 2017, meta-analysis). In CHC
+  terms: decision speed (Gs) with a quantitative-knowledge component (Gq).
+- **Task.** 30 pairs, 5 s each; tap the larger (on hard levels the cue sometimes asks for the
+  smaller, which adds a rule check). Tiers: 0 single digits far apart · 1 two digits, different
+  decades · 2 two digits, close · 3 same-denominator / unit fractions · 4 decimals where the longer
+  is smaller · 5 different denominators · 6 fraction vs decimal · 7 close fractions.
+- **Score.** `compare.ies` = median correct RT / accuracy (inverse efficiency; Townsend & Ashby,
+  1983), only when accuracy ≥ 65 % (fast guessing is never rewarded). The result also shows the
+  accuracy on fractions and decimals.
+- **Norms (provisional).** Medium ≈ 1250 ms at 94 %; easy ≈ 850 ms at 97 %; hard ≈ 1650 ms at
+  90 %; extra hard ≈ 2200 ms at 85 % (log-SD ≈ 0.3).
+- **Endless.** Four hits per level; tier every two levels; window 5 s → 1.2 s; from level 6,
+  40 % of the cues ask for the smaller one.

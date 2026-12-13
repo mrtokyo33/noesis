@@ -1,0 +1,86 @@
+.cp-cue {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--l1);
+  animation: pop-spring 240ms var(--ease);
+}
+.cp-cue.max {
+  color: var(--sage);
+  border-color: color-mix(in srgb, var(--sage) 45%, transparent);
+}
+.cp-cue.min {
+  color: var(--amber);
+  border-color: color-mix(in srgb, var(--amber) 50%, transparent);
+  background: var(--amber-soft);
+}
+.cp-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 460px;
+}
+.cp-card {
+  position: relative;
+  aspect-ratio: 1 / 1.05;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--l1);
+  color: var(--text);
+  font: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 110ms var(--ease),
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.cp-card .kbd {
+  position: absolute;
+  bottom: 10px;
+  opacity: 0.5;
+}
+.cp-card.on > :first-child {
+  animation: pop-spring 220ms var(--ease);
+}
+.cp-card:active {
+  transform: scale(0.96);
+}
+.cp-card.good {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+.cp-card.bad {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  animation: shake 300ms var(--ease);
+}
+.cp-int {
+  font-size: clamp(40px, 13vw, 64px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.cp-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(32px, 10vw, 48px);
+  font-weight: 650;
+  line-height: 1.05;
+}
+.cp-frac i {
+  display: block;
+  width: 1.3em;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  margin: 4px 0;
+}

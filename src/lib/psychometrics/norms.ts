@@ -33,7 +33,8 @@ export type MeasureId =
   | 'syllogism.contradictions'
   | 'tower.excess'
   | 'sudoku.time'
-  | 'math.rate';
+  | 'math.rate'
+  | 'compare.ies';
 
 export interface Norm {
   mean: number;
@@ -224,6 +225,17 @@ export const NORMS: Record<MeasureId, Norm> = {
     source:
       'Correct answers per minute on typed mental arithmetic. Timed arithmetic fluency is among the most reliable short tests (WJ-III Math Fluency r ≈ .90; French Kit Number Facility). Adults solve single-operation problems at ≈ 2–4 s each when typing; centred at 15/min. Provisional.',
   },
+  'compare.ies': {
+    // Medium: two-digit numbers (far and close), simple fractions and decimals.
+    mean: Math.log(1250 / 0.94),
+    sd: 0.3,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.75,
+    unit: 'ms',
+    source:
+      'Inverse efficiency (median correct RT / accuracy) of symbolic comparison. Two-digit comparison ≈ 600–900 ms in the lab with a distance effect (Moyer & Landauer, 1967; Dehaene et al., 1990); fraction comparison is markedly slower and less accurate (Siegler et al., 2011). Touch/web adds ≈ 150–250 ms. Provisional.',
+  },
 };
 
 /**
@@ -263,6 +275,11 @@ export const LEVEL_NORMS: Partial<Record<MeasureId, Partial<Record<Difficulty, P
     easy: { mean: Math.log(22) },
     hard: { mean: Math.log(9) },
     extreme: { mean: Math.log(6) },
+  },
+  'compare.ies': {
+    easy: { mean: Math.log(850 / 0.97) },
+    hard: { mean: Math.log(1650 / 0.9) },
+    extreme: { mean: Math.log(2200 / 0.85), sd: 0.32 },
   },
   'sudoku.time': {
     easy: { mean: Math.log(400) },
