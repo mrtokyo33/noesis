@@ -334,6 +334,13 @@ const P: Record<string, ReactNode> = {
       <path d="M14.6 15.2a1.6 1.6 0 1 1 2.6 1.2l-2.6 2.4h3.1" />
     </>
   ),
+  G9: (
+    <>
+      <path d="M7 4v6M4 7h6M14 7h6M4.9 14.9l4.2 4.2M9.1 14.9l-4.2 4.2M14 17h6" />
+      <circle cx="17" cy="14.25" r="0.9" fill="currentColor" stroke="none" />
+      <circle cx="17" cy="19.75" r="0.9" fill="currentColor" stroke="none" />
+    </>
+  ),
   infinity: (
     <path d="M12 12c-1.6-2.3-3.2-3.5-4.9-3.5a3.5 3.5 0 0 0 0 7c1.7 0 3.3-1.2 4.9-3.5Zm0 0c1.6 2.3 3.2 3.5 4.9 3.5a3.5 3.5 0 0 0 0-7c-1.7 0-3.3 1.2-4.9 3.5Z" />
   ),

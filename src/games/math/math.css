@@ -1,0 +1,15 @@
+.mt-problem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: clamp(34px, 9vw, 52px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  min-height: 1.6em;
+  animation: pop-spring 260ms var(--ease);
+}
+.mt-eq {
+  color: var(--text-3);
+}

@@ -82,6 +82,15 @@ export const GAMES: Record<GameId, GameMeta> = {
     keys: ['1–9'],
     contributes: { 'gf.inference': 1, 'gwm.maintain': 0.4 },
   },
+  G9: {
+    id: 'G9',
+    endless: true,
+    slug: 'math',
+    axis: 'gs',
+    seconds: 60,
+    keys: ['0–9'],
+    contributes: { 'gs.decision': 0.8, 'gwm.update': 0.4 },
+  },
 };
 
 export const gameBySlug = (slug: string): GameMeta | undefined =>

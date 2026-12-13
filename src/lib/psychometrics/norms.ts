@@ -32,7 +32,8 @@ export type MeasureId =
   | 'syllogism.time'
   | 'syllogism.contradictions'
   | 'tower.excess'
-  | 'sudoku.time';
+  | 'sudoku.time'
+  | 'math.rate';
 
 export interface Norm {
   mean: number;
@@ -212,6 +213,17 @@ export const NORMS: Record<MeasureId, Norm> = {
     source:
       'Solve time + 30 s per wrong digit. Casual adult players take ≈ 5–8 min on easy, 10–15 on medium, 15–25 on hard and 25–40 on expert grids (app and puzzle-book benchmarks). Provisional.',
   },
+  'math.rate': {
+    // Medium: tiers 1–4 (subtraction within 20, crossing the ten, tables, 2-digit sums, ÷).
+    mean: Math.log(15),
+    sd: 0.35,
+    log: true,
+    higherIsBetter: true,
+    reliability: 0.8,
+    unit: '/min',
+    source:
+      'Correct answers per minute on typed mental arithmetic. Timed arithmetic fluency is among the most reliable short tests (WJ-III Math Fluency r ≈ .90; French Kit Number Facility). Adults solve single-operation problems at ≈ 2–4 s each when typing; centred at 15/min. Provisional.',
+  },
 };
 
 /**
@@ -246,6 +258,11 @@ export const LEVEL_NORMS: Partial<Record<MeasureId, Partial<Record<Difficulty, P
     easy: { mean: 1.5, sd: 2 },
     hard: { mean: 4, sd: 3.5 },
     extreme: { mean: 5, sd: 4 },
+  },
+  'math.rate': {
+    easy: { mean: Math.log(22) },
+    hard: { mean: Math.log(9) },
+    extreme: { mean: Math.log(6) },
   },
   'sudoku.time': {
     easy: { mean: Math.log(400) },

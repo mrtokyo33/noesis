@@ -106,6 +106,13 @@ const en = {
   'game.G8.name': 'Sudoku',
   'game.G8.tag': 'Classic 9×9',
   'game.G8.desc': '1 to 9 in every row, column and box. Pen for answers, pencil for notes.',
+  'game.G9.name': 'Math',
+  'game.G9.tag': 'Arithmetic fluency',
+  'game.G9.desc': 'Quick mental math. Type the answer, it checks itself.',
+  'hl.perMinute': 'Per minute',
+  'hl.correct': 'Correct',
+  'hl.medianTime': 'Median time',
+  'math.solved': '{n} right',
 
   'diff.label': 'Difficulty',
   'diff.easy': 'Easy',
@@ -898,6 +905,13 @@ const pt: Dict = {
   'game.G8.tag': 'Clássico 9×9',
   'game.G8.desc':
     'De 1 a 9 em cada linha, coluna e bloco. Caneta para a resposta, lápis para anotar.',
+  'game.G9.name': 'Contas',
+  'game.G9.tag': 'Fluência aritmética',
+  'game.G9.desc': 'Contas rápidas de cabeça. Digite o resultado, ele confere sozinho.',
+  'hl.perMinute': 'Por minuto',
+  'hl.correct': 'Acertos',
+  'hl.medianTime': 'Tempo mediano',
+  'math.solved': '{n} certas',
 
   'diff.label': 'Dificuldade',
   'diff.easy': 'Fácil',

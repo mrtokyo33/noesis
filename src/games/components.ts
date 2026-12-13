@@ -11,4 +11,5 @@ export const GAME_COMPONENTS: Record<GameId, LazyExoticComponent<ComponentType<G
   G6: lazy(() => import('./syllogism/Syllogism')),
   G7: lazy(() => import('./tower/Tower')),
   G8: lazy(() => import('./sudoku/Sudoku')),
+  G9: lazy(() => import('./math/MathGame')),
 };

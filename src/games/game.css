@@ -268,3 +268,68 @@
     background: var(--coral);
   }
 }
+
+/* Number pad (Math, Sequence). */
+.numpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+  user-select: none;
+  touch-action: manipulation;
+}
+.np-key {
+  min-height: 56px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--l1);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    transform 90ms var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.np-key:active:not(:disabled) {
+  transform: scale(0.93);
+  background: var(--l3);
+}
+.np-key:disabled {
+  opacity: 0.45;
+}
+.np-back,
+.np-ok {
+  color: var(--text-2);
+  background: var(--l0);
+}
+
+/* The prompt and the typed answer (Math, Sequence). */
+.typed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.2em;
+  padding: 0 10px;
+  height: 1.35em;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line-focus);
+  color: var(--text);
+}
+.typed.filled {
+  border-style: solid;
+  border-color: var(--slate);
+}
+.typed.good {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+.typed.bad {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  animation: shake 320ms var(--ease);
+}

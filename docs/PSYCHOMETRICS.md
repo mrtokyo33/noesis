@@ -90,3 +90,48 @@ Stimulus onset is stamped in the `requestAnimationFrame` callback after the Reac
 `pointerdown`/`keydown`.
 
 > Scores are for training and entertainment. Noesis is not a clinical or diagnostic instrument.
+
+## 8. Endless runs (Arena)
+
+An endless run climbs a difficulty staircase until the third mistake. Every answer is a
+dichotomous IRT item whose difficulty `b` grows with the level it was asked at; θ̂ is the MAP
+estimate over the whole run with the usual N(0, 1) prior, and T = 50 + 10θ̂ as everywhere else.
+
+- **Why it measures well.** The staircase keeps raising `b` until the player starts failing, so
+  most items land near θ, where a 2PL/3PL item gives the most information. A long run yields a
+  small SE; a run that ends early yields an honest, wide SE (shown on the result as ±T).
+- **The stopping rule is ignorable.** Stopping after three errors depends only on observed
+  responses, so the likelihood (and therefore MAP) is unaffected by it (Mislevy & Chang, 2000).
+  `src/games/endless.test.ts` checks that simulated players of θ = −1, 0, +1 are recovered.
+- **Calibration.** Each game anchors its staircase so that a typical adult (θ = 0) fails around
+  the level that matches the standard game's typical accuracy (details per game below).
+- **Score vs. T.** The points (1 + level per hit) are the game score and the personal record;
+  the T-score is the measurement. Endless runs never change the Elo.
+
+| Game | Climbs by | Item | a | b | c |
+|---|---|---|---|---|---|
+| G3 Switch | answer window −150 ms per level (5 hits) | each card | 1.0 | −1.6 + 0.09·level | 1/3 |
+| G4 Rotation | angle → cubes → time limit (2 hits) | each pair | 1.1 | angle b + 0.1·(cubes − 9) + 0.6·pressure | 0.5 |
+| G2 Matrix | rule level → 4×4 → time limit (1 hit) | each matrix | 1.2–1.5 | level b + 0.4 (4×4) + 0.6·pressure | 1/8 |
+| G9 Math | problem tier every 2 levels, time 9 s → 3 s (3 hits) | each problem | 1.2 | −1.6 + 0.35·tier + 0.5·pressure | 0 |
+
+## 9. Arena games
+
+Games added for the Arena only (they are not part of the daily battery, so they never touch
+the latent traits; they have Elo, endless records and per-level norms like every Arena game).
+
+### G9 Math — arithmetic fluency
+
+- **Construct.** Number Facility, the speeded-arithmetic factor of the ETS Kit of Factor-Referenced
+  Tests (Ekstrom et al., 1976); in CHC it is a narrow ability of processing speed (Gs-N) with a
+  quantitative component (Gq). Same format as the Woodcock–Johnson Math Fluency subtest.
+- **Task.** 60 s of single problems; the answer is typed and checks itself when it has as many
+  digits as the right one (no options, so no guessing). Tiers: 0 single-digit sums · 1 subtraction
+  within 20 · 2 crossing the ten · 3 times tables · 4 two-digit sums / exact division ·
+  5 borrowing / 2-digit × 1-digit · 6 three terms · 7 beyond the tables.
+- **Score.** `math.rate` = correct answers per minute, log-normal; a wrong answer only costs its
+  own time (the standard fluency rule). Reliability of timed arithmetic is high (r ≈ .8–.9).
+- **Norms (provisional).** Medium (tiers 1–4) ≈ 15/min (log-SD 0.35); easy ≈ 22, hard ≈ 9,
+  extra hard ≈ 6.
+- **Endless.** Three hits per level, the tier climbs every two levels and the time per problem
+  shrinks 9 s → 3 s; a wrong answer or a timeout costs a life.
