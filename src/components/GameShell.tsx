@@ -17,6 +17,7 @@ import { HL_TERM } from '@/content/glossary';
 import { TUTORIALS } from '@/games/tutorial';
 import { DifficultyPicker, LevelMark } from './Difficulty';
 import { useNoesis } from '@/store/useNoesis';
+import { celebrateScore } from '@/lib/celebrate';
 import '@/games/game.css';
 
 type Phase = 'intro' | 'countdown' | 'play' | 'scoring' | 'result';
@@ -24,6 +25,8 @@ type Phase = 'intro' | 'countdown' | 'play' | 'scoring' | 'result';
 export interface ShellResult {
   psych: PsychResult;
   highlights: Highlight[];
+  /** The screen already pushed its own moment (battery done, new division…). */
+  celebrated?: boolean;
 }
 
 interface Props {
@@ -139,12 +142,18 @@ export function GameShell({
       setResult(r);
       sfx.complete();
       setPhase('result');
+      // A strong or a rough game gets its beat (endless runs and screens with their own
+      // moment handle it themselves; implausible runs get nothing).
+      if (!r.celebrated && !endless && !r.psych.flagged) celebrateScore(r.psych.tScore);
     },
-    [level],
+    [level, endless],
   );
 
   return (
-    <div className="container game-stage">
+    <div
+      className="container game-stage"
+      data-measuring={phase === 'countdown' || phase === 'play' || phase === 'scoring'}
+    >
       <div className="game-bar">
         <button
           type="button"

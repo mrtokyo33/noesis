@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useNoesis, type ArenaRunResult } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
@@ -9,8 +9,7 @@ import { isPlayLevel, type Difficulty, type PlayLevel } from '@/games/types';
 import { GameShell } from '@/components/GameShell';
 import { Icon } from '@/components/Icon';
 import { TierBadge } from '@/components/TierBadge';
-import { confetti } from '@/lib/juice';
-import { sfx } from '@/lib/audio';
+import { celebrate } from '@/lib/celebrate';
 import './progress.css';
 
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
@@ -27,13 +26,6 @@ function RunPanel({
 }) {
   const t = useT();
   const r = res.rated;
-  const big = !!r && (r.placedNow || r.promoted);
-  useEffect(() => {
-    if (!big) return;
-    sfx.levelUp();
-    const id = window.setTimeout(() => confetti(1.2), 300);
-    return () => clearTimeout(id);
-  }, [big]);
 
   const tierName = r ? t(`atier.${tierId(r.after)}`) : '';
   const prog = r ? tierProgress(r.after) : null;
@@ -107,12 +99,6 @@ function EndlessPanel({
 }) {
   const t = useT();
   const record = score > prevBest && score > 0;
-  useEffect(() => {
-    if (!record) return;
-    sfx.levelUp();
-    const id = window.setTimeout(() => confetti(prevBest > 0 ? 1.2 : 0.7), 300);
-    return () => clearTimeout(id);
-  }, [record, prevBest]);
   return (
     <div className="card arena-run endless-run">
       <div className="row between">
@@ -210,13 +196,39 @@ export default function ArenaPlay() {
         const psych = scorePractice(o);
         const res = recordArenaRun(meta.id, psych, ranked);
         setLast(res);
+        let celebrated = false;
         if (endless) {
           const score = Number(o.meta?.score ?? 0);
-          setEndlessRes({ score, ...recordEndless(meta.id, score) });
+          const rec = recordEndless(meta.id, score);
+          setEndlessRes({ score, ...rec });
+          // An endless run always ends in a fall; a new best turns it into a win.
+          celebrate(
+            score > rec.prevBest && rec.prevBest > 0
+              ? {
+                  kind: 'win',
+                  title: 'cel.record',
+                  sub: 'cel.recordSub',
+                  value: score,
+                  label: t('cel.pts'),
+                }
+              : { kind: 'lose', title: 'cel.over', sub: 'cel.overSub', value: score },
+          );
+          celebrated = true;
+        }
+        if (res.rated?.promoted || res.rated?.placedNow) {
+          const tier = tierId(res.rated.after);
+          celebrate({
+            kind: 'tierUp',
+            title: res.rated.placedNow ? 'cel.placed' : 'cel.tierUp',
+            sub: 'cel.tierUpSub',
+            tier,
+            vars: { tier: t(`atier.${tier}`), game: t(`game.${meta.id}.name`) },
+          });
+          celebrated = true;
         }
         const d = res.rated?.delta ?? 0;
         setDeltas((prev) => (inSet === 0 ? [d] : [...prev, d]));
-        return { psych, highlights: o.highlights };
+        return { psych, highlights: o.highlights, celebrated };
       }}
       resultExtra={
         endless && endlessRes && last ? (

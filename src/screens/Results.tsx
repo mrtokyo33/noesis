@@ -6,8 +6,8 @@ import { dayNumber, isCurrentDay } from '@/lib/date';
 import { titleIndex } from '@/lib/game/profile';
 import { displayPercentile, tierOf } from '@/lib/psychometrics/scoring';
 import { buildShareSvg, buildShareText, downloadBlob, shareResult, svgToPng } from '@/lib/share';
-import { sfx } from '@/lib/audio';
 import { confetti } from '@/lib/juice';
+import { checkOvertakes } from '@/lib/overtake';
 import { GAMES } from '@/games/registry';
 import { Icon } from '@/components/Icon';
 import { TDial, TierPips, useToast } from '@/components/ui';
@@ -27,7 +27,8 @@ export default function Results() {
   const isToday = isCurrentDay(daily?.date);
   const complete = !!daily && daily.games.every((g) => daily.results[g]);
   useEffect(() => {
-    if (levelUp) sfx.levelUp();
+    // Friends passed thanks to today's XP and streak get their moment.
+    if (complete) void checkOvertakes({ xp: useNoesis.getState().xp, streak });
     // Celebrate a finished battery once per day (not on every revisit).
     const key = `noesis:celebrated:${daily?.date}`;
     if (isToday && complete && !sessionStorage.getItem(key)) {
@@ -37,7 +38,7 @@ export default function Results() {
       }, 450);
       return () => clearTimeout(id);
     }
-  }, [levelUp, isToday, complete, daily?.date]);
+  }, [levelUp, isToday, complete, daily?.date, streak]);
   const text = useMemo(
     () => (daily && complete ? buildShareText(daily, lang, streak) : ''),
     [daily, complete, lang, streak],

@@ -29,6 +29,7 @@ import { API_URL, cloudAvailable } from './lib/api';
 import { startAutoSync, watchAccount } from './lib/sync';
 import { AppUpdate } from './components/AppInstall';
 import { refreshMe } from './lib/social';
+import { CelebrationLayer } from './components/CelebrationLayer';
 
 function Splash() {
   return (
@@ -125,6 +126,7 @@ export default function App() {
       <CloudSync />
       <PageTitle />
       <UpdateBar />
+      <CelebrationLayer />
       <Routes>
         <Route path="login" element={<Auth mode="login" />} />
         <Route path="signup" element={<Auth mode="signup" />} />

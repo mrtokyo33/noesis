@@ -8,6 +8,7 @@ import { levelFromXp, titleIndex } from '@/lib/game/profile';
 import { batterySeconds, GAMES } from '@/games/registry';
 import { batteryTime } from '@/lib/game/battery';
 import { Icon } from '@/components/Icon';
+import { checkOvertakes } from '@/lib/overtake';
 import { TierPips, TDial } from '@/components/ui';
 import './screens.css';
 
@@ -38,6 +39,11 @@ export default function Home() {
   useEffect(() => {
     ensureDaily();
   }, [ensureDaily]);
+
+  // Keeps the friends snapshot fresh, and celebrates a friend passed since last time.
+  useEffect(() => {
+    if (signedIn) void checkOvertakes({ xp: useNoesis.getState().xp, streak });
+  }, [signedIn, streak]);
 
   if (!daily) return null;
   const doneCount = daily.games.filter((g) => daily.results[g]).length;

@@ -1,0 +1,355 @@
+/* Full-screen moments (CelebrationLayer). Confetti draws above (z 200). */
+.cel {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(18, 19, 22, 0.55),
+    rgba(10, 11, 13, 0.88) 70%
+  );
+  backdrop-filter: blur(8px) saturate(1.2);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  cursor: pointer;
+  animation: cel-in 260ms var(--ease) both;
+  --cel: var(--sage);
+}
+.cel.leaving {
+  animation: cel-out 220ms ease-in both;
+}
+.cel-win {
+  --cel: #8fbfa6;
+}
+.cel-lose {
+  --cel: var(--coral);
+}
+.cel-levelUp {
+  --cel: #b4abd9;
+}
+.cel-streak {
+  --cel: #e39a56;
+}
+.cel-tierUp {
+  --cel: #ddb67c;
+}
+.cel-overtake {
+  --cel: #9db6cf;
+}
+
+.cel-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  max-width: 420px;
+}
+.cel-emblem {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+.cel-emblem > * {
+  grid-area: 1 / 1;
+}
+.cel-rays {
+  width: 220px;
+  height: 220px;
+  color: var(--cel);
+  opacity: 0.22;
+  animation:
+    cel-rays-in 600ms var(--ease) both,
+    spin 14s linear infinite;
+}
+.cel-ring {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid var(--cel);
+  opacity: 0;
+  animation: cel-ring 1100ms var(--ease) 120ms both;
+}
+.cel-ring.r2 {
+  animation-delay: 420ms;
+}
+
+/* Win and lose: a disc with the score or a falling trend. */
+.cel-disc {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  color: #fff;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.35), transparent 45%),
+    linear-gradient(160deg, var(--cel), color-mix(in srgb, var(--cel) 55%, #121316));
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--cel) 22%, transparent),
+    0 18px 50px color-mix(in srgb, var(--cel) 45%, transparent);
+  animation: cel-pop 620ms cubic-bezier(0.34, 1.56, 0.64, 1) 80ms both;
+}
+.cel-disc small {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+  margin-bottom: -6px;
+}
+.cel-disc b {
+  font-size: 46px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.cel-lose .cel-disc {
+  filter: saturate(0.6);
+  animation:
+    cel-drop 620ms cubic-bezier(0.34, 1.4, 0.64, 1) both,
+    cel-wobble 700ms ease-in-out 620ms both;
+}
+.cel-lose .cel-stage {
+  animation: cel-shake 420ms ease-in-out 520ms both;
+}
+
+/* Level up: a hexagon whose number rolls to the new level. */
+.cel-hex {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-items: center;
+  animation: cel-spin-in 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  filter: drop-shadow(0 18px 40px rgba(138, 125, 179, 0.5));
+}
+.cel-hex > * {
+  grid-area: 1 / 1;
+}
+.cel-hex svg {
+  width: 100%;
+  height: 100%;
+}
+.cel-hex b,
+.cel-flame b {
+  position: relative;
+  font-size: 50px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  animation: cel-count 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Streak: the flame with the day count inside. */
+.cel-flame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: cel-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.cel-flame > * {
+  grid-area: 1 / 1;
+}
+.cel-flame b {
+  font-size: 34px;
+  margin-top: 46px;
+  color: #3a1d10;
+  text-shadow: none;
+}
+
+.cel-gem {
+  animation: cel-spin-in 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  filter: drop-shadow(0 18px 40px rgba(221, 182, 124, 0.45));
+}
+
+/* Overtake: your avatar climbs over your friend's. */
+.ot-wrap {
+  position: relative;
+  width: 160px;
+  height: 200px;
+}
+.ot-wrap .ot-them,
+.ot-wrap .ot-me {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+}
+.ot-wrap .ot-them {
+  top: 16px;
+  transform: translateX(-90%);
+  animation: ot-them 1100ms var(--ease) 300ms both;
+  opacity: 0.9;
+}
+.ot-wrap .ot-me {
+  top: 104px;
+  transform: translateX(-10%);
+  box-shadow:
+    0 0 0 4px var(--cel),
+    0 14px 36px rgba(157, 182, 207, 0.5);
+  animation: ot-me 1100ms cubic-bezier(0.34, 1.4, 0.64, 1) 300ms both;
+  z-index: 1;
+}
+.ot-wrap .ot-arrow {
+  position: absolute;
+  right: -6px;
+  top: 40px;
+  width: 22px;
+  height: 120px;
+  color: var(--cel);
+  stroke-dasharray: 80;
+  animation: ot-arrow 900ms var(--ease) 350ms both;
+}
+
+.cel-title {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  animation: rise-spring 520ms var(--ease) 260ms both;
+}
+.cel-sub {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.45;
+  animation: rise-spring 520ms var(--ease) 360ms both;
+}
+.cel-tap {
+  color: var(--text-3);
+  margin-top: 10px;
+  animation: page-fade 400ms ease 1200ms both;
+}
+
+@keyframes cel-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cel-out {
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+@keyframes cel-rays-in {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes cel-ring {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes cel-pop {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes cel-spin-in {
+  0% {
+    transform: scale(0.2) rotate(-200deg);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+@keyframes cel-count {
+  0% {
+    transform: translateY(18px) scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes cel-drop {
+  0% {
+    transform: translateY(-90px) scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes cel-wobble {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes cel-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  45% {
+    transform: translateX(7px);
+  }
+  70% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes ot-them {
+  to {
+    transform: translate(-90%, 100px) scale(0.85);
+    opacity: 0.55;
+  }
+}
+@keyframes ot-me {
+  to {
+    transform: translate(-30%, -96px) scale(1.08);
+  }
+}
+@keyframes ot-arrow {
+  from {
+    stroke-dashoffset: 80;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+html.reduce-motion .cel,
+html.reduce-motion .cel *,
+html.motion-calm .cel-rays {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cel,
+  .cel * {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
