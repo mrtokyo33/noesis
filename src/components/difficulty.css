@@ -106,8 +106,20 @@
 .diff-picker.five {
   grid-template-columns: repeat(5, 1fr);
 }
+/* Five options: mark above the label, so "Extra difícil" stays on one line. */
+.diff-picker.five button {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 54px;
+  text-align: center;
+}
+@media (min-width: 521px) {
+  .diff-picker.five button {
+    white-space: nowrap;
+  }
+}
 .diff-inf {
-  color: var(--l3);
+  color: var(--text-3);
 }
 .diff-picker button.on .diff-inf,
 .diff-chip .diff-inf {
