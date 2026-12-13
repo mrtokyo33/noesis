@@ -532,10 +532,19 @@
 .bar.tier-bar > i {
   background: var(--tc, var(--text));
 }
-.tier-ladder {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* Big rank on a run's result: the emblem, then the name in its colour. */
+.tier-badge.big {
+  height: auto;
+  gap: 10px;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+  background: none;
+  border: 0;
+}
+.tier-badge.big .tier-gem {
+  filter: drop-shadow(0 4px 12px color-mix(in srgb, var(--tc) 40%, transparent));
 }
 .arena-card.mastery {
   min-height: 250px;
@@ -570,9 +579,17 @@
 .arena-mini {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 4px;
-  color: var(--text-2);
+  gap: 8px;
+  margin-top: 8px;
+  line-height: 1.2;
+}
+.arena-mini strong {
+  font-size: 13.5px;
+  font-weight: 680;
+  color: var(--tc);
+}
+.arena-mini .tier-gem {
+  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--tc) 30%, transparent));
 }
 .game-picker {
   display: flex;
@@ -702,7 +719,7 @@
 .arena-elo {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   font-weight: 650;
   font-size: 15px;
   color: var(--tc);

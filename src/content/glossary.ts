@@ -170,7 +170,7 @@ const pt: Record<TermId, Term> = {
   difficulty: {
     title: 'Dificuldade',
     short:
-      'Cada jogo da Arena tem 4 níveis. Sua nota compara você com quem joga no mesmo nível, então o Elo é justo em qualquer um. A bateria diária usa sempre o Médio.',
+      'Cada jogo da Arena tem 4 níveis. Sua nota compara você com quem joga no mesmo nível, então os pontos são justos em qualquer um. A bateria diária usa sempre o Médio.',
   },
   modulator: {
     title: 'Moduladores',
@@ -183,9 +183,9 @@ const pt: Record<TermId, Term> = {
       'Item da Loja. Se você perder um dia, ele é usado sozinho e a sequência continua. Dá para ter até 2.',
   },
   elo: {
-    title: 'Elo e tiers da Arena',
+    title: 'Elos da Arena',
     short:
-      'Sua maestria em cada jogo, só no modo focado. Começa em 1000 e sobe quando você supera mais pessoas. Tiers: Bronze, Prata, Ouro, Platina, Diamante e Mestre.',
+      'Sua maestria em cada jogo, só no modo focado. Começa em 1000 pontos e sobe quando você supera mais pessoas. Elos: Bronze, Prata, Ouro, Platina, Diamante e Mestre.',
   },
   dprime: {
     title: 'Sensibilidade d′ (d-linha)',
@@ -385,9 +385,9 @@ const en: Record<TermId, Term> = {
       'A Shop item. Miss a day and it is used by itself, so the streak goes on. You can hold 2.',
   },
   elo: {
-    title: 'Arena Elo and tiers',
+    title: 'Arena Elo and ranks',
     short:
-      'Your mastery in each game, from focused mode only. It starts at 1000 and rises as you beat more people. Tiers: Bronze, Silver, Gold, Platinum, Diamond and Master.',
+      'Your mastery in each game, from focused mode only. It starts at 1000 and rises as you beat more people. Ranks: Bronze, Silver, Gold, Platinum, Diamond and Master.',
   },
   dprime: {
     title: 'Sensitivity d′ (d-prime)',

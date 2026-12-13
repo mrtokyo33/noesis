@@ -2,19 +2,13 @@ import { Link, useSearchParams } from 'react-router';
 import { useNoesis } from '@/store/useNoesis';
 import { useT } from '@/lib/i18n';
 import { isCurrentDay } from '@/lib/date';
-import {
-  ARENA_DAILY_PS,
-  ARENA_TIERS,
-  placed,
-  suggestGame,
-  tierId,
-  tierProgress,
-} from '@/lib/game/arena';
+import { ARENA_DAILY_PS, placed, suggestGame, tierId, tierProgress } from '@/lib/game/arena';
 import { GAMES } from '@/games/registry';
 import { AXES, GAME_IDS, type GameId } from '@/games/types';
 import { Icon } from '@/components/Icon';
 import { SegControl } from '@/components/ui';
 import { TierGem } from '@/components/TierBadge';
+import { EloJourney } from '@/components/EloJourney';
 import './screens.css';
 import './progress.css';
 
@@ -54,7 +48,7 @@ export default function Arena() {
         ) : null}
         {focus && s && placed(s) ? (
           <span className={`arena-elo num tb-${tierId(s.rating)}`}>
-            <TierGem tier={tierId(s.rating)} size={18} />
+            <TierGem tier={tierId(s.rating)} size={34} />
             {s.rating}
           </span>
         ) : !focus && stats[g]?.bestT ? (
@@ -147,17 +141,12 @@ export default function Arena() {
       ))}
 
       {focus && (
-        <section className="card stack" style={{ '--gap': '10px' } as React.CSSProperties}>
-          <h3>{t('arena.tiersTitle')}</h3>
-          <div className="tier-ladder">
-            {ARENA_TIERS.map((tier) => (
-              <span key={tier.id} className={`tier-badge tb-${tier.id}`}>
-                <TierGem tier={tier.id} size={16} />
-                {t(`atier.${tier.id}`)}
-                <span className="dim num">{tier.min || '<900'}</span>
-              </span>
-            ))}
+        <section className="card stack elo-card" style={{ '--gap': '12px' } as React.CSSProperties}>
+          <div className="stack" style={{ '--gap': '4px' } as React.CSSProperties}>
+            <h3>{t('arena.tiersTitle')}</h3>
+            <p className="small muted">{t('arena.journeySub')}</p>
           </div>
+          <EloJourney arena={arena} />
           <p className="small muted">{t('arena.tiersBody')}</p>
           <Link to="/ranking?board=arena" className="btn sm" style={{ alignSelf: 'flex-start' }}>
             <Icon name="trophy" size={16} />

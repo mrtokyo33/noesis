@@ -362,9 +362,12 @@ export default function Profile() {
                       : t(`game.${g}.tag`)}
                   </div>
                   {ar && (
-                    <div className="tiny arena-mini">
-                      <TierGem tier={tierId(ar.r)} size={14} />
-                      {t(`atier.${tierId(ar.r)}`)} · {ar.r}
+                    <div className={`arena-mini tb-${tierId(ar.r)}`}>
+                      <TierGem tier={tierId(ar.r)} size={34} />
+                      <span className="stack" style={{ '--gap': '0px' } as React.CSSProperties}>
+                        <strong>{t(`atier.${tierId(ar.r)}`)}</strong>
+                        <span className="tiny muted num">{ar.r} pts</span>
+                      </span>
                     </div>
                   )}
                 </div>

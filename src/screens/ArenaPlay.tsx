@@ -36,7 +36,10 @@ function RunPanel({
       {ranked && r ? (
         <>
           <div className="row between">
-            <TierBadge stat={{ rating: r.after, n: r.n, peak: 0, bestT: 0, lastDate: '' }} />
+            <TierBadge
+              stat={{ rating: r.after, n: r.n, peak: 0, bestT: 0, lastDate: '' }}
+              size={52}
+            />
             {r.n > PLACEMENT_RUNS || r.placedNow ? (
               <span className={`delta num ${r.delta >= 0 ? 'up' : 'down'}`}>{signed(r.delta)}</span>
             ) : null}
@@ -48,7 +51,7 @@ function RunPanel({
                 style={{ alignItems: 'baseline', '--gap': '6px' } as React.CSSProperties}
               >
                 <span className="big-num num">{r.after}</span>
-                <span className="tiny muted">Elo</span>
+                <span className="tiny muted">{t('rank.unit.arena')}</span>
               </div>
               <div className={`bar tier-bar tb-${tierId(r.after)}`}>
                 <i style={{ width: `${(prog?.p ?? 1) * 100}%` }} />

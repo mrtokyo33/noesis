@@ -55,7 +55,7 @@ function Row({ e, unit, elo }: { e: Entry; unit: string; elo?: boolean }) {
           @{e.user.username} · Lv {e.user.level}
         </div>
       </div>
-      {elo && <TierGem tier={tierId(e.score)} size={18} />}
+      {elo && <TierGem tier={tierId(e.score)} size={28} />}
       <span className="rank-score">
         {elo ? e.score : e.score.toLocaleString()}
         <small>{unit}</small>

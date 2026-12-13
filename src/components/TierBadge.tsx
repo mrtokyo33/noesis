@@ -21,7 +21,16 @@ const RANK: Record<ArenaTierId, number> = {
  * crest: one, two, three chevrons (bronze, silver, gold), then wings and a star
  * (platinum), a cut gem (diamond) and a crown (master).
  */
-export function TierGem({ tier, size = 18 }: { tier: ArenaTierId; size?: number }) {
+export function TierGem({
+  tier,
+  size = 18,
+  shine = false,
+}: {
+  tier: ArenaTierId;
+  size?: number;
+  /** A band of light sweeps across the shield now and then. */
+  shine?: boolean;
+}) {
   const id = useId().replace(/:/g, '');
   const k = RANK[tier];
   const chevrons = Math.min(3, k + 1);
@@ -38,6 +47,11 @@ export function TierGem({ tier, size = 18 }: { tier: ArenaTierId; size?: number 
           <stop offset="0" className="tg-hi" />
           <stop offset="1" className="tg-lo" />
         </linearGradient>
+        {shine && (
+          <clipPath id={`${id}-c`}>
+            <path d={SHIELD} />
+          </clipPath>
+        )}
       </defs>
       {k >= 3 && (
         <g className="tg-wing">
@@ -65,18 +79,23 @@ export function TierGem({ tier, size = 18 }: { tier: ArenaTierId; size?: number 
         </g>
       )}
       {k === 5 && <path className="tg-solid" d={STAR} transform="translate(0 1)" />}
+      {shine && (
+        <g clipPath={`url(#${id}-c)`}>
+          <rect className="tg-shine" x="-14" y="-4" width="9" height="40" />
+        </g>
+      )}
     </svg>
   );
 }
 
 /** Tier name with its gem; nothing until the game has a tier. */
-export function TierBadge({ stat }: { stat: ArenaStat | undefined }) {
+export function TierBadge({ stat, size = 16 }: { stat: ArenaStat | undefined; size?: number }) {
   const t = useT();
   if (!stat || !placed(stat)) return null;
   const id = tierId(stat.rating);
   return (
-    <span className={`tier-badge tb-${id}`}>
-      <TierGem tier={id} size={16} />
+    <span className={`tier-badge tb-${id}${size > 24 ? ' big' : ''}`}>
+      <TierGem tier={id} size={size} shine={size > 24} />
       {t(`atier.${id}`)}
     </span>
   );

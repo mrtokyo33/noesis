@@ -503,7 +503,7 @@ const PT: Guide = {
     {
       icon: 'arena',
       title: 'Maestria na Arena',
-      text: 'No modo focado, cada jogo tem um Elo (começa em 1000) e um tier, de Bronze a Mestre. O modo livre não mexe no Elo.',
+      text: 'No modo focado, cada jogo tem seus pontos (começa em 1000) e um Elo, de Bronze a Mestre. O modo livre não mexe nos pontos.',
     },
     {
       icon: 'mind',
@@ -638,7 +638,7 @@ const EN: Guide = {
     {
       icon: 'arena',
       title: 'Arena mastery',
-      text: 'In focused mode each game has an Elo (starts at 1000) and a tier, from Bronze to Master. Free mode leaves the Elo alone.',
+      text: 'In focused mode each game has an Elo (starts at 1000) and a rank, from Bronze to Master. Free mode leaves the Elo alone.',
     },
     {
       icon: 'mind',
