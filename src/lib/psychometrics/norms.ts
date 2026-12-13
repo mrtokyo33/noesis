@@ -34,7 +34,8 @@ export type MeasureId =
   | 'tower.excess'
   | 'sudoku.time'
   | 'math.rate'
-  | 'compare.ies';
+  | 'compare.ies'
+  | 'sequence.time';
 
 export interface Norm {
   mean: number;
@@ -236,6 +237,16 @@ export const NORMS: Record<MeasureId, Norm> = {
     source:
       'Inverse efficiency (median correct RT / accuracy) of symbolic comparison. Two-digit comparison ≈ 600–900 ms in the lab with a distance effect (Moyer & Landauer, 1967; Dehaene et al., 1990); fraction comparison is markedly slower and less accurate (Siegler et al., 2011). Touch/web adds ≈ 150–250 ms. Provisional.',
   },
+  'sequence.time': {
+    mean: Math.log(16),
+    sd: 0.45,
+    log: true,
+    higherIsBetter: false,
+    reliability: 0.5,
+    unit: 's',
+    source:
+      'Mean solving time of correctly completed number series. As for matrices, time carries little unique variance beyond accuracy (Goldhammer et al., 2015), so it is weighted lightly; accuracy is scored by IRT per rule type. Provisional.',
+  },
 };
 
 /**
@@ -280,6 +291,11 @@ export const LEVEL_NORMS: Partial<Record<MeasureId, Partial<Record<Difficulty, P
     easy: { mean: Math.log(850 / 0.97) },
     hard: { mean: Math.log(1650 / 0.9) },
     extreme: { mean: Math.log(2200 / 0.85), sd: 0.32 },
+  },
+  'sequence.time': {
+    easy: { mean: Math.log(11) },
+    hard: { mean: Math.log(21) },
+    extreme: { mean: Math.log(26) },
   },
   'sudoku.time': {
     easy: { mean: Math.log(400) },

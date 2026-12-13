@@ -114,6 +114,7 @@ estimate over the whole run with the usual N(0, 1) prior, and T = 50 + 10θ̂ as
 | G4 Rotation | angle → cubes → time limit (2 hits) | each pair | 1.1 | angle b + 0.1·(cubes − 9) + 0.6·pressure | 0.5 |
 | G2 Matrix | rule level → 4×4 → time limit (1 hit) | each matrix | 1.2–1.5 | level b + 0.4 (4×4) + 0.6·pressure | 1/8 |
 | G9 Math | problem tier every 2 levels, time 9 s → 3 s (3 hits) | each problem | 1.2 | −1.6 + 0.35·tier + 0.5·pressure | 0 |
+| G11 Sequence | rule type follows the level; time limit 40 s → 12 s from level 4 (1 hit) | each series | 1.4 | rule b + up to 0.5·pressure | 0 |
 | G10 Compare | tier every 2 levels, window 5 s → 1.2 s, "smaller" cues from level 6 (4 hits) | each pair | 1.2 | −1.8 + 0.3·tier + 0.6·pressure | 0.5 |
 
 ## 9. Arena games
@@ -155,3 +156,21 @@ the latent traits; they have Elo, endless records and per-level norms like every
   90 %; extra hard ≈ 2200 ms at 85 % (log-SD ≈ 0.3).
 - **Endless.** Four hits per level; tier every two levels; window 5 s → 1.2 s; from level 6,
   40 % of the cues ask for the smaller one.
+
+### G11 Sequence — number series completion
+
+- **Construct.** Inductive reasoning (Gf-I): find the rule, extrapolate. Number series are a
+  classic Gf marker (Thurstone, 1938; ETS Kit "Number Series"; WJ Number Series). Difficulty is
+  driven by rule complexity: how many relations must be held at once and whether the rule is a
+  constant difference or a relation between terms (Simon & Kotovsky, 1963; Holzman, Pellegrino &
+  Glaser, 1983).
+- **Task.** Eight series per run, easiest first; type the next term and confirm (an OK key, so the
+  answer's length gives nothing away); 60 s cap per series.
+- **Items (2PL, typed so c = 0, a = 1.4).** `+k` −1.8 · `−k` −1.5 · `×k` −1.0 · growing
+  differences −0.5 · Fibonacci-like 0.0 · alternating operations +0.3 · two interleaved series
+  +0.5 · shifted squares +0.7 · `2x ± c` +1.0.
+- **Score.** θ from the items (primary) plus `sequence.time` (mean solving time of correct
+  series, r ≈ .5, weighted lightly). Levels change which rules appear, not the item parameters,
+  so θ stays comparable across levels.
+- **Endless.** One hit per level; the rule type follows the level (sometimes one step back);
+  from level 4 a time limit 40 s → 12 s adds up to +0.5 to b.

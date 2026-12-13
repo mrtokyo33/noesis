@@ -3,6 +3,7 @@ import { Rng } from '@/lib/prng';
 import { DIFFICULTIES } from './types';
 import { makeProblem, MATH_TIERS } from './math/logic';
 import { COMPARE_TIERS, generateCompare, makeTrial } from './compare/logic';
+import { generateSequences, makeSeq, SEQ_TYPES } from './sequence/logic';
 
 describe('Math problems', () => {
   it('have the right answer, never negative, on every tier', () => {
@@ -32,5 +33,27 @@ describe('Compare trials', () => {
   });
   it('draws 30 trials on every level', () => {
     for (const d of DIFFICULTIES) expect(generateCompare(new Rng('x'), d)).toHaveLength(30);
+  });
+});
+
+describe('Number series', () => {
+  it('are whole, non-negative, not constant and fit the number pad', () => {
+    const r = new Rng('seq');
+    for (let type = 0; type < SEQ_TYPES.length; type++)
+      for (let k = 0; k < 300; k++) {
+        const s = makeSeq(r, type);
+        const all = [...s.terms, s.answer];
+        for (const x of all) expect(Number.isInteger(x) && x >= 0).toBe(true);
+        expect(new Set(all).size).toBeGreaterThan(2);
+        expect(String(s.answer).length).toBeLessThanOrEqual(5);
+        expect(s.terms.length).toBeGreaterThanOrEqual(4);
+      }
+  });
+  it('gets harder through a normal run', () => {
+    for (const d of DIFFICULTIES) {
+      const bs = generateSequences(new Rng('x'), d).map((s) => s.item.b);
+      expect(bs).toHaveLength(8);
+      expect(bs[7]).toBeGreaterThanOrEqual(bs[0] as number);
+    }
   });
 });

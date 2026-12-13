@@ -100,6 +100,15 @@ export const GAMES: Record<GameId, GameMeta> = {
     keys: ['←', '→'],
     contributes: { 'gs.decision': 1, 'gf.inference': 0.3 },
   },
+  G11: {
+    id: 'G11',
+    endless: true,
+    slug: 'sequence',
+    axis: 'gf',
+    seconds: 120,
+    keys: ['0–9', 'Enter'],
+    contributes: { 'gf.inference': 1, 'gf.relational': 0.5 },
+  },
 };
 
 export const gameBySlug = (slug: string): GameMeta | undefined =>

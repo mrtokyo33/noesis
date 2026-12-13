@@ -1,0 +1,29 @@
+.sq-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  min-height: 64px;
+}
+.sq-term {
+  min-width: 52px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--l1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  animation: rise-spring 320ms var(--ease) both;
+}
+.sq-term.typed {
+  height: 52px;
+  min-width: 64px;
+  border-width: 1.5px;
+}

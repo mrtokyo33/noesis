@@ -64,7 +64,7 @@ export const ABOUT = {
   sleep: new Set(['lt6', '6-7', '7-8', 'gt8']),
 };
 export const BIO_MAX = 600;
-export const ARENA_GAMES = new Set(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10']);
+export const ARENA_GAMES = new Set(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11']);
 /** Focused runs before an Arena rating is shown or ranked. */
 export const ARENA_PLACEMENT = 3;
 
